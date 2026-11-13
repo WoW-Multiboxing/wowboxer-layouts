@@ -24,10 +24,10 @@
                     <StackPanel>
                         <TextBlock Style="{StaticResource H2}" Text="Get help" />
                         <TextBlock Style="{StaticResource Explain}" Margin="0,8,0,0"
-                                   Text="Ask in #setup-help on the WoWBoxer Discord. Report a problem builds a short report of what the app sees – with your Windows user name, WoW account and character names hidden. You see all of it first, and paste it yourself." />
+                                   Text="Ask in the #help forum on the WoWBoxer Discord. Report a problem builds a short report of what the app sees – with your Windows user name, WoW account and character names hidden. You see all of it first, and paste it yourself." />
                         <Button Style="{StaticResource EnterWorldButton}" Command="{Binding ReportProblemCommand}" HorizontalAlignment="Left" Margin="0,16,0,0" Padding="22,8"
                                 AutomationProperties.AutomationId="ReportProblem" AutomationProperties.Name="Report a problem"
-                                ToolTip="Shows the report, copies it as one Discord message and opens #setup-help. Nothing is posted for you.">
+                                ToolTip="Shows the report, copies it as one Discord message and opens the #help forum. Nothing is posted for you.">
                             <TextBlock Text="REPORT A PROBLEM" />
                         </Button>
                         <TextBlock Style="{StaticResource Body}" Margin="0,22,0,8" Text="Join the WoWBoxer Discord – tips, layouts and help." />
