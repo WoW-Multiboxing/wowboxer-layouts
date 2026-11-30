@@ -116,4 +116,27 @@ public sealed record LayoutOptions
     /// 2026-10-27), and the second, asynchronous resize could get lost and leave a window 2 px too small.
     /// </summary>
     public bool ResizeNudge { get; init; }
+
+    /// <summary>
+    /// The window rules a new layout gets in the app (the normal app and the Dev build alike): narrowest shape 4:3 (the
+    /// full Classic action bar), windows above the taskbar, title bars kept, no resize nudge. The CLI and layout files
+    /// without a value keep <see cref="Geometry.DefaultMinAspect"/> (5:4).
+    /// </summary>
+    public static LayoutOptions Defaults { get; } = new() { MinAspect = 4.0 / 3 };
+
+    /// <summary>The window rules of <paramref name="options"/> that differ from <see cref="Defaults"/>, as short texts ("Narrowest shape 5:4 (default 4:3)").</summary>
+    public static IReadOnlyList<string> DifferencesFromDefaults(LayoutOptions options)
+    {
+        var d = Defaults;
+        var list = new List<string>();
+        if (Math.Abs(options.MinAspect - d.MinAspect) > 0.001) list.Add($"Narrowest shape {AspectName(options.MinAspect)} (default {AspectName(d.MinAspect)})");
+        if (options.UseTaskbarArea != d.UseTaskbarArea) list.Add(options.UseTaskbarArea ? "Cover the taskbar area: on" : "Cover the taskbar area: off");
+        if (options.Borderless != d.Borderless) list.Add(options.Borderless ? "Remove title bars: on" : "Remove title bars: off");
+        if (options.ResizeNudge != d.ResizeNudge) list.Add(options.ResizeNudge ? "Resize nudge after placing: on" : "Resize nudge after placing: off");
+        if (options.Fit != d.Fit) list.Add("Shorten windows that are too narrow: off");
+        return list;
+    }
+
+    private static string AspectName(double aspect) =>
+        aspect <= 0 ? "off" : Math.Abs(aspect - 4.0 / 3) < 0.001 ? "4:3" : Math.Abs(aspect - 1.25) < 0.001 ? "5:4" : $"{aspect:0.00}";
 }

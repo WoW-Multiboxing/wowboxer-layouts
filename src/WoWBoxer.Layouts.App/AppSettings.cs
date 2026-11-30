@@ -100,7 +100,7 @@ public sealed class AppSettings
         try
         {
             Directory.CreateDirectory(Folder);
-            File.WriteAllText(FilePath, JsonSerializer.Serialize(this, Options));
+            SafeFile.WriteAllText(FilePath, JsonSerializer.Serialize(this, Options));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

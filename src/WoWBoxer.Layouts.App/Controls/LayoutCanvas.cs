@@ -180,7 +180,7 @@ public sealed class LayoutCanvas : FrameworkElement
         if (on != _pulse.IsEnabled) _pulse.IsEnabled = on;
     }
 
-    private LayoutOptions Options => Profile?.Options ?? new LayoutOptions();
+    private LayoutOptions Options => Profile?.Options ?? LayoutOptions.Defaults;
     private double Padding => Compact ? 4 : 18;
     private double LabelSpace => Compact ? 0 : 22;
 

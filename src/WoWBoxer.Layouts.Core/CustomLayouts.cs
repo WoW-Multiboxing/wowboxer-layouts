@@ -131,9 +131,7 @@ public sealed class CustomDraftStore(string folder)
                 ["custom"] = JsonNode.Parse(ProfileJson.Serialize(draft.Custom)),
                 ["before"] = draft.Before is null ? null : JsonNode.Parse(ProfileJson.Serialize(draft.Before)),
             };
-            var temp = path + ".tmp";
-            File.WriteAllText(temp, o.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
-            File.Move(temp, path, overwrite: true);
+            SafeFile.WriteAllText(path, o.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true }));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

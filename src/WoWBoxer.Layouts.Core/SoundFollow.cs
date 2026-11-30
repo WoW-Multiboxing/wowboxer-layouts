@@ -65,6 +65,13 @@ public sealed class SoundFollower(Dictionary<string, AudioState> originals, Acti
         return percent == 0 ? new AudioState(normal.Volume, true) : new AudioState(normal.Volume * percent / 100f, false);
     }
 
+    /// <summary>The follower slider's caption: "Followers: 0 % – muted" or "Followers: 35 %".</summary>
+    public static string FollowerLabel(int followerPercent)
+    {
+        var p = Math.Clamp(followerPercent, 0, 100);
+        return p == 0 ? "Followers: 0 % – muted" : $"Followers: {p} %";
+    }
+
     public static string Key(string exePath) => exePath.Trim().ToLowerInvariant();
 
     /// <summary>
@@ -83,6 +90,17 @@ public sealed class SoundFollower(Dictionary<string, AudioState> originals, Acti
         var sessions = mixer.Sessions();
         var changed = 0;
         var saved = false;
+        // A client exe seen for the first time: its own level is taken from one of its clients that is NOT muted – a
+        // follower that another WoWBoxer (or a crash) left muted would otherwise make "muted" its normal level, and
+        // turning the feature off would mute every client (found in the live test, 2026-11-30). All muted: muted it is.
+        foreach (var group in sessions.Where(s => s.Pid != 0 && clients.TryGetValue(s.Pid, out var e) && e.Length > 0)
+                     .GroupBy(s => Key(clients[s.Pid])))
+        {
+            if (originals.ContainsKey(group.Key)) continue;
+            var first = group.FirstOrDefault(s => !s.State.Muted) ?? group.First();
+            originals[group.Key] = first.State;
+            saved = true;
+        }
         foreach (var s in sessions)
         {
             if (s.Pid == 0 || !clients.TryGetValue(s.Pid, out var exe) || exe.Length == 0) continue;

@@ -23,6 +23,7 @@ public partial class MainWindow : Window, IUserDialogs
         ViewModel.FirstRunRequested += () => FirstRunWindow.Show(this);
         ViewModel.ReportRequested += () => ReportWindow.Show(this, ViewModel.BuildReport(), ViewModel.SaveFullReport, Community.Links.DiscordHelp, url => ViewModel.OpenUrlCommand.Execute(url));
         DataContext = ViewModel;
+        SlideOpen.Animate = () => ViewModel.Animations;
 
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
         Closed += (_, _) => SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;

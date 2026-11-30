@@ -2,7 +2,8 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:c="clr-namespace:WoWBoxer.Layouts.App.Controls"
-             xmlns:app="clr-namespace:WoWBoxer.Layouts.App">
+             xmlns:app="clr-namespace:WoWBoxer.Layouts.App"
+             xmlns:views="clr-namespace:WoWBoxer.Layouts.App.Views">
     <!-- Plug and play (v0.2.4): clients, layout and monitors on the left, the map in the middle, "Your squad" on the right
          (one compact row per window, grouped by party above 5 clients, ▾ for details), one primary button in the footer
          that follows the squad's state. v0.4.0: 1–10 clients and a Monitors choice (v0.4.2: the layout cards are back, owner preferred them). -->
@@ -848,7 +849,7 @@
                         <DockPanel>
                             <ToggleButton DockPanel.Dock="Left" Style="{StaticResource RibbonToggle}" IsChecked="{Binding Enabled}" VerticalAlignment="Center" Margin="0,0,8,0"
                                           AutomationProperties.AutomationId="SoundToggle" AutomationProperties.Name="Sound follows the main window"
-                                          ToolTip="Sound follows the main window: only the client in the main slot plays, the other WoW clients are muted. Windows' volume mixer only – nothing is sent to the game.">
+                                          ToolTip="Sound follows the main window: the client in the main slot plays, the other WoW clients are muted or turned down (the Followers slider). Windows' volume mixer only – nothing is sent to the game.">
                                 <Grid>
                                     <TextBlock Text="&#xE74F;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="13" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"
                                                Visibility="{Binding Enabled, Converter={x:Static app:BoolVisibility.Instance}, ConverterParameter=not}" />
@@ -858,6 +859,8 @@
                             </ToggleButton>
                             <TextBlock Text="Sound follows the main window" FontSize="13" VerticalAlignment="Center" />
                         </DockPanel>
+                        <!-- the follower volume slides open under the toggle while it is on (same control and value as in Settings) -->
+                        <views:FollowerVolume Tag="SoundFollowerPercentSetup" Margin="36,6,4,0" />
                         <TextBlock Margin="36,4,0,0" FontSize="11.5" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" Text="{Binding StatusText}"
                                    Visibility="{Binding Enabled, Converter={x:Static app:BoolVisibility.Instance}}" />
                         <TextBlock Margin="36,4,0,0" FontSize="11.5" TextWrapping="Wrap" Foreground="{StaticResource WarnBrush}" Text="{Binding HintText}"

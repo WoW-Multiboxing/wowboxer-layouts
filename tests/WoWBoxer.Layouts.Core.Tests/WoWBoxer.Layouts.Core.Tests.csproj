@@ -17,6 +17,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Update="DefaultPresetGeometry.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\WoWBoxer.Layouts.Core\WoWBoxer.Layouts.Core.csproj" />
   </ItemGroup>
 

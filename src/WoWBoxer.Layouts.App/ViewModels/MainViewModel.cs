@@ -277,7 +277,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             if (!Set(ref _current, value)) return;
             SyncSwapToLayout();
-            foreach (var name in new[] { nameof(Borderless), nameof(CoverTaskbar), nameof(SelectedAspect), nameof(ClientCount), nameof(LayoutTitle), nameof(SavedText) })
+            foreach (var name in new[] { nameof(Borderless), nameof(CoverTaskbar), nameof(SelectedAspect), nameof(OptionsDifferText), nameof(OptionsDiffer), nameof(ClientCount), nameof(LayoutTitle), nameof(SavedText) })
                 OnPropertyChanged(name);
             RefreshScreens();
             if ((value?.Slots.Count ?? 0) != _slotChoices.Count)
@@ -478,7 +478,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         try
         {
-            options ??= Current?.Options ?? new LayoutOptions { MinAspect = 4.0 / 3 };
+            options ??= Current?.Options ?? LayoutOptions.Defaults;
             screens ??= ChosenScreens.Count > 0 ? ChosenScreens : [Core.Monitors.Primary(Monitors)];
             var span = mainSpans ?? Current?.MainSpans ?? false;
             // the main over both monitors: monitor 1 as chosen, then the next connected one
@@ -512,16 +512,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             if (Current is null || Current.Options.Borderless == value) return;
             ResetSwap(quiet: true);   // the layout changes at home
-            var options = Current.Options with { Borderless = value };
-            if (Current.Preset is { } kind && IsUntouchedPreset(kind) && TryPreset(kind, Current.Clients, out var preset, quiet: false, options: options))
-            {
-                var slots = preset.Slots
-                    .Select((s, i) => i < Current.Slots.Count ? s with { Name = Current.Slots[i].Name, Class = Current.Slots[i].Class, CombatRole = Current.Slots[i].CombatRole } : s)
-                    .ToList();
-                Update(Current with { Options = options, Slots = slots, Screens = preset.Screens, Split = preset.Split, FollowersOnSecond = preset.FollowersOnSecond });
-            }
-            else
-                EditOptions(_ => options);
+            ApplyOptions(Current.Options with { Borderless = value });
             if (_paused)
                 Status.Info(value ? "Remove title bars: on. The windows change when you press Start (stopped = every window is left alone)."
                     : "Remove title bars: off. The windows get their title bars back when you press Start.");
@@ -530,6 +521,41 @@ public sealed partial class MainViewModel : ObservableObject
             OnPropertyChanged();
         }
     }
+
+    /// <summary>
+    /// New window rules for the layout. A layout that is still its preset is rebuilt with them (the preset maths depends
+    /// on the frame and the narrowest shape), so it looks exactly like a new layout with these rules; a layout whose
+    /// windows were moved by hand keeps them (only the rules change).
+    /// </summary>
+    private void ApplyOptions(LayoutOptions options)
+    {
+        if (Current is null) return;
+        if (Current.Preset is { } kind && IsUntouchedPreset(kind) && TryPreset(kind, Current.Clients, out var preset, quiet: false, options: options))
+        {
+            var slots = preset.Slots
+                .Select((s, i) => i < Current.Slots.Count ? s with { Name = Current.Slots[i].Name, Class = Current.Slots[i].Class, CombatRole = Current.Slots[i].CombatRole } : s)
+                .ToList();
+            Update(Current with { Options = options, Slots = slots, Screens = preset.Screens, Split = preset.Split, FollowersOnSecond = preset.FollowersOnSecond });
+        }
+        else
+            EditOptions(_ => options);
+    }
+
+    /// <summary>Settings › Window rules: "Settings differ from the defaults: …" ("" when they are the defaults).</summary>
+    public string OptionsDifferText => Current is null ? "" : string.Join(" · ", LayoutOptions.DifferencesFromDefaults(Current.Options));
+
+    public bool OptionsDiffer => OptionsDifferText.Length > 0;
+
+    /// <summary>Puts this layout's window rules back to the defaults a new layout gets (an untouched preset is rebuilt with them).</summary>
+    public ICommand UseDefaultRulesCommand => new RelayCommand(() =>
+    {
+        if (Current is null || !OptionsDiffer) return;
+        var borderless = Current.Options.Borderless;
+        ResetSwap(quiet: true);
+        ApplyOptions(LayoutOptions.Defaults);
+        if (borderless && !_paused) ApplyBorderlessChrome();
+        Status.Ok("Window rules: back to the defaults (narrowest shape 4:3, windows above the taskbar, title bars kept). Ctrl+Z brings yours back.");
+    });
 
     /// <summary>True when every slot still sits exactly where the preset puts it (nothing dragged or resized by hand).</summary>
     private bool IsUntouchedPreset(PresetKind kind)
@@ -547,7 +573,8 @@ public sealed partial class MainViewModel : ObservableObject
         get => Current?.Options.UseTaskbarArea ?? false;
         set
         {
-            EditOptions(o => o with { UseTaskbarArea = value });
+            if (Current is null || Current.Options.UseTaskbarArea == value) return;
+            ApplyOptions(Current.Options with { UseTaskbarArea = value });
             OnPropertyChanged(nameof(TaskbarHint));
         }
     }
@@ -563,7 +590,8 @@ public sealed partial class MainViewModel : ObservableObject
         get => Current is null ? null : AspectChoices.MinBy(c => Math.Abs(c.Value - Current.Options.MinAspect));
         set
         {
-            if (value is not null) EditOptions(o => o with { MinAspect = value.Value });
+            if (value is null || Current is null || Math.Abs(value.Value - Current.Options.MinAspect) < 0.001) return;
+            ApplyOptions(Current.Options with { MinAspect = value.Value });
         }
     }
 
@@ -1219,7 +1247,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             // First start: a ready-to-use layout for 3 clients.
             var name = _store.UniqueName("My squad");
-            var profile = Presets.Create(PresetKind.Side, 3, Monitors, options: new LayoutOptions { MinAspect = 4.0 / 3 }) with { Name = name };
+            var profile = Presets.Create(PresetKind.Side, 3, Monitors, options: LayoutOptions.Defaults) with { Name = name };
             stored.Add(new StoredProfile(_store.Save(profile), profile));
         }
         _selectedProfile = null;
@@ -1430,6 +1458,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
         var borderless = open.All(w => (w.Style & 0x00C00000) == 0);
         var profile = ProfileCapture.FromWindows(open.Select(w => WindowFinder.VisibleRectOf(w.Handle)).ToList(), Monitors, borderless, "Captured layout");
+        profile = profile with { Options = profile.Options with { MinAspect = LayoutOptions.Defaults.MinAspect } };   // the app's rules, as for a new layout
         AddAndSelect(profile);
         Status.Ok($"Captured {open.Count} windows as \"{SelectedProfile!.Name}\".");
     }

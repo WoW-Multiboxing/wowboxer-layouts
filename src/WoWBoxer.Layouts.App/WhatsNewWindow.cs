@@ -12,6 +12,12 @@ internal static class WhatsNewWindow
     /// <summary>The newest changes first. Keep it to what a player notices; only the first <see cref="Shown"/> are listed.</summary>
     public static readonly (string Title, string Text)[] Changes =
     [
+        ("Follower volume slider",
+            "Turn on Sound follows the main window and a Followers slider opens right under it (Setup and Settings): 0 % mutes the other clients, 100 % plays them at their own level – live while you drag, and remembered. The main window always plays at its own level. Only Windows' volume mixer changes."),
+        ("Same preset, same sizes",
+            "Each layout keeps its own window rules, and a preset's sizes follow them. Settings › Window rules now says when a layout's rules differ from the defaults (for example Narrowest shape 5:4) and puts them back with one click."),
+        ("Swap hotkeys: says which WoWBoxer has them",
+            "With two WoWBoxers open (for example a test build), a swap hotkey the other one holds now says so, with Take over to ask it to let go. When it quits, your hotkeys work again by themselves."),
         ("The WoWBoxer Offhand companion (alpha)",
             "Your squad's bags, quests, gold and XP on another monitor: tick \"Use the WoWBoxer Offhand companion\" under the layout. It runs in your leader's client through the WoWBoxer Team Screen add-on (WoWBoxer checks it is installed), keeps the game on monitor 1, and shows +1 on the client count. Only windows move – nothing is sent to the game."),
         ("Action bars: the WoWBoxer AddOn fits them",

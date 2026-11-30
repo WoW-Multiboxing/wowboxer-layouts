@@ -205,3 +205,42 @@ public static class Hotkeys
         return clashes;
     }
 }
+
+/// <summary>One running WoWBoxer (normal app, beta or Dev build) and the swap hotkeys it holds now.</summary>
+/// <param name="Window">Its hotkey message window: where "release them" is sent.</param>
+/// <param name="Keys">The combinations it has registered, as text ("Ctrl+Alt+Shift+Right").</param>
+public sealed record HotkeyHolder(int Pid, string Name, long Window, IReadOnlyList<string> Keys);
+
+/// <summary>
+/// Swap hotkeys between several WoWBoxer installs (owner, 2026-11-30: with the Dev build and the normal app open, the
+/// second one found all 13 hotkeys "used by another program"). Each running WoWBoxer lists what it holds; a hotkey that
+/// Windows refuses is put down to another WoWBoxer when one lists it (or, for an older one that lists nothing, when one is
+/// running at all) – else it really is another program. Windows does not say which program holds a hotkey.
+/// </summary>
+public static class HotkeySharing
+{
+    /// <summary>Why a hotkey is not ours.</summary>
+    /// <param name="Holder">The WoWBoxer that lists it (it can be asked to let go), else null.</param>
+    /// <param name="OtherWoWBoxer">A WoWBoxer that does not list hotkeys (an older version) is running: probably that one.</param>
+    public sealed record Conflict(HotkeyHolder? Holder, string? OtherWoWBoxer)
+    {
+        public bool IsWoWBoxer => Holder is not null || OtherWoWBoxer is not null;
+
+        /// <summary>The note for the hotkey's row and the status line.</summary>
+        public string Text => Holder is { } h
+            ? $"Used by {h.Name} (running) – close it or turn its swap hotkeys off, or press Take over"
+            : OtherWoWBoxer is { } o
+                ? $"Probably used by {o} (running) – close it or turn its swap hotkeys off"
+                : "Used by another program (Windows does not say which one)";
+    }
+
+    /// <summary>Who has <paramref name="key"/>: a listed WoWBoxer, an unlisted one that is running, or another program.</summary>
+    /// <param name="others">The other running WoWBoxers' lists (not this one's).</param>
+    /// <param name="unlisted">Other running WoWBoxers that keep no list (older versions), by name.</param>
+    public static Conflict OwnerOf(Hotkey key, IEnumerable<HotkeyHolder> others, IReadOnlyList<string> unlisted)
+    {
+        var text = key.ToString();
+        var holder = others.FirstOrDefault(h => h.Keys.Contains(text, StringComparer.OrdinalIgnoreCase));
+        return new Conflict(holder, holder is null && unlisted.Count > 0 ? unlisted[0] : null);
+    }
+}

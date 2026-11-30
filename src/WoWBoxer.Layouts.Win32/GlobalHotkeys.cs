@@ -30,6 +30,19 @@ public static partial class GlobalHotkeys
     /// <summary>The window that has the keyboard now (read only; used to pick "the active window's party").</summary>
     public static nint ForegroundWindow() => GetForegroundWindow();
 
+    /// <summary>A message id shared by every WoWBoxer on this PC (RegisterWindowMessage), for the swap-hotkey notices between installs.</summary>
+    public static int SharedMessage(string name) => Sandbox.Active ? 0 : (int)RegisterWindowMessageW(name);
+
+    /// <summary>Posts a notice to another WoWBoxer's hotkey window (it never goes to a game window). False if it is gone.</summary>
+    public static bool Notify(nint hwnd, int msg, nint wParam) => msg != 0 && hwnd != 0 && PostMessageW(hwnd, (uint)msg, wParam, 0);
+
+    [LibraryImport("user32.dll", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial uint RegisterWindowMessageW(string name);
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool PostMessageW(nint hwnd, uint msg, nint wParam, nint lParam);
+
     [LibraryImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool RegisterHotKey(nint hWnd, int id, uint fsModifiers, uint vk);

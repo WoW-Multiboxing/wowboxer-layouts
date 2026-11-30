@@ -19,6 +19,12 @@ public sealed partial class MainViewModel
     private int _swapCursor = -1;
     private SwapHotkeyHost? _hotkeys;
     private IReadOnlyDictionary<string, string> _hotkeyFailures = new Dictionary<string, string>();
+    /// <summary>The WoWBoxer that holds some of our hotkeys and can be asked to let go (Take over), else null.</summary>
+    private HotkeyHolder? _hotkeyHolder;
+    /// <summary>Another WoWBoxer took our hotkeys over (its name and pid): we do not retry until it lets go or Take back.</summary>
+    private (string Name, int Pid)? _hotkeysGivenTo;
+    /// <summary>While some hotkeys are refused: try again every 5 s (another WoWBoxer may have quit without a notice).</summary>
+    private System.Windows.Threading.DispatcherTimer? _hotkeyRetry;
     /// <summary>Hotkey edits not applied yet (null = none). Only <see cref="ApplyHotkeyChangesCommand"/> makes them work.</summary>
     private Dictionary<string, string>? _pendingKeys;
 
@@ -85,11 +91,147 @@ public sealed partial class MainViewModel
         {
             if (!_settings.SwapHotkeys) return "";
             if (Demo.On) return "Demo: hotkeys are not registered (nothing on this PC is changed).";
+            if (_hotkeysGivenTo is { } given) return $"0 hotkeys active · given to {given.Name} (it took them over) – Take back to use them here";
             var active = _hotkeys?.Active.Count ?? 0;
             var text = $"{active} hotkey{(active == 1 ? "" : "s")} active";
-            if (_hotkeyFailures.Count > 0) text += $" · {_hotkeyFailures.Count} not available (see the list)";
+            if (_hotkeyFailures.Count > 0)
+            {
+                var reasons = _hotkeyFailures.Values.Distinct().ToList();
+                text += $" · {_hotkeyFailures.Count} not available" + (reasons.Count == 1 ? $" – {reasons[0]}" : " (see the list)");
+            }
             return text;
         }
+    }
+
+    /// <summary>"Take over" (another WoWBoxer holds some of the hotkeys) or "Take back" (we gave ours away).</summary>
+    public bool CanTakeOverHotkeys => _settings.SwapHotkeys && (_hotkeyHolder is not null || _hotkeysGivenTo is not null);
+
+    public string TakeOverHotkeysLabel => _hotkeysGivenTo is not null ? "Take back" : "Take over";
+
+    public string TakeOverHotkeysTip => _hotkeysGivenTo is { } g
+        ? $"Asks {g.Name} to release the swap hotkeys, then registers them here."
+        : _hotkeyHolder is { } h ? $"Asks {h.Name} to release its swap hotkeys (it keeps running), then registers them here." : "";
+
+    /// <summary>Asks the other WoWBoxer to let go of the hotkeys (a notice to its hotkey window; nothing is closed), then registers ours.</summary>
+    public ICommand TakeOverHotkeysCommand => new RelayCommand(() =>
+    {
+        var others = SwapHotkeyHost.Others();
+        var target = _hotkeyHolder is { } h ? others.FirstOrDefault(o => o.Pid == h.Pid)
+            : _hotkeysGivenTo is { } g ? others.FirstOrDefault(o => o.Pid == g.Pid) : null;
+        _hotkeysGivenTo = null;
+        if (target is not null && target.Keys.Count > 0 && SwapHotkeyHost.AskToRelease(target))
+            Status.Info($"Swap hotkeys: asked {target.Name} to release them…");   // its "released" notice registers ours
+        else
+            ApplyHotkeys();
+        OnHotkeyStateChanged();
+    }, () => CanTakeOverHotkeys);
+
+    /// <summary>Another WoWBoxer pressed Take over: let go of every swap hotkey and tell it (no retrying until it lets go).</summary>
+    private void OnHotkeysRequested(int pid)
+    {
+        if (!_settings.SwapHotkeys || _hotkeys is null) return;
+        var name = SwapHotkeyHost.Others().FirstOrDefault(o => o.Pid == pid)?.Name ?? "another WoWBoxer";
+        _hotkeysGivenTo = (name, pid);
+        _hotkeys.Clear();   // notifies the others, so the one that asked registers them at once
+        _hotkeyFailures = new Dictionary<string, string>();
+        _hotkeyHolder = null;
+        Status.Info($"Swap hotkeys given to {name} – it asked to take them over. Settings › Advanced › Take back, or they come back when it quits.");
+        RefreshHotkeyRows();
+        OnHotkeyStateChanged();
+    }
+
+    /// <summary>Another WoWBoxer let go of its hotkeys (quit, swap off, or gave them to us): try ours again at once.</summary>
+    private void OnHotkeysReleased(int pid)
+    {
+        if (!_settings.SwapHotkeys || Demo.On) return;
+        if (_hotkeysGivenTo is { } g && g.Pid == pid) _hotkeysGivenTo = null;   // the one that took them is done with them
+        if (_hotkeysGivenTo is not null) return;
+        if (_hotkeys is null || (_hotkeys.Active.Count == 0 && _hotkeys.Missing.Count == 0)) ApplyHotkeys();
+        else RetryHotkeys();
+    }
+
+    private void RetryHotkeys()
+    {
+        if (_hotkeysGivenTo is { } g && !IsRunning(g.Pid))
+        {
+            // the WoWBoxer that took them ended without a notice (crash, killed): ours again
+            _hotkeysGivenTo = null;
+            ApplyHotkeys();
+            if (_hotkeyFailures.Count == 0) Status.Ok($"Swap hotkeys: {g.Name} is gone – they work here again.");
+            return;
+        }
+        if (_hotkeys is null || !_settings.SwapHotkeys || _hotkeysGivenTo is not null || _hotkeyFailures.Count == 0) return;
+        var before = _hotkeys.Active.Count;
+        SetFailures(_hotkeys.Retry(), warn: false);
+        if (_hotkeys.Active.Count > before)
+            Status.Ok(_hotkeyFailures.Count == 0 ? "Swap hotkeys: all available again – " + SwapStatusText + "." : "Swap hotkeys: " + SwapStatusText + ".");
+        RefreshHotkeyRows();
+        OnHotkeyStateChanged();
+    }
+
+    /// <summary>Turns Windows' refusals into texts that say who has each hotkey.</summary>
+    private void SetFailures(IReadOnlyDictionary<string, int> refused, bool warn)
+    {
+        var keys = EffectiveHotkeys();
+        IReadOnlyList<HotkeyHolder> others = refused.Count > 0 ? SwapHotkeyHost.Others() : [];
+        IReadOnlyList<string> unlisted = refused.Count > 0 ? SwapHotkeyHost.Unlisted(others) : [];
+        var texts = new Dictionary<string, string>();
+        _hotkeyHolder = null;
+        foreach (var (action, error) in refused)
+        {
+            if (error != GlobalHotkeys.ErrorAlreadyRegistered || !keys.TryGetValue(action, out var key))
+            {
+                texts[action] = $"Windows refused it (error {error})";
+                continue;
+            }
+            var conflict = HotkeySharing.OwnerOf(key, others, unlisted);
+            _hotkeyHolder ??= conflict.Holder;
+            texts[action] = conflict.Text;
+        }
+        _hotkeyFailures = texts;
+        if (warn && texts.Count > 0)
+        {
+            var reasons = texts.Values.Distinct().ToList();
+            Status.Warn(reasons.Count == 1
+                ? $"Swap hotkeys: {texts.Count} not available – {reasons[0]}."
+                : $"Swap hotkeys: {texts.Count} not available – see Settings › Advanced.");
+        }
+        UpdateRetryTimer();
+    }
+
+    private void UpdateRetryTimer()
+    {
+        var need = _settings.SwapHotkeys && (_hotkeyFailures.Count > 0 || _hotkeysGivenTo is not null) && !Demo.On;
+        if (need && _hotkeyRetry is null)
+        {
+            _hotkeyRetry = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+            _hotkeyRetry.Tick += (_, _) => RetryHotkeys();
+        }
+        if (need) _hotkeyRetry!.Start();
+        else _hotkeyRetry?.Stop();
+    }
+
+    private static bool IsRunning(int pid)
+    {
+        try
+        {
+            using var p = System.Diagnostics.Process.GetProcessById(pid);
+            return !p.HasExited;
+        }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException)
+        {
+            return false;
+        }
+    }
+
+    private void OnHotkeyStateChanged()
+    {
+        OnPropertyChanged(nameof(SwapStatusText));
+        OnPropertyChanged(nameof(CanTakeOverHotkeys));
+        OnPropertyChanged(nameof(TakeOverHotkeysLabel));
+        OnPropertyChanged(nameof(TakeOverHotkeysTip));
+        CommandManager.InvalidateRequerySuggested();
+        UpdateRetryTimer();
     }
 
     /// <summary>Shown next to the map while swap is on but a party has no main slot yet.</summary>
@@ -480,17 +622,19 @@ public sealed partial class MainViewModel
         if (Demo.On) _hotkeyFailures = new Dictionary<string, string>();
         else if (_settings.SwapHotkeys)
         {
-            _hotkeys ??= new SwapHotkeyHost(RunSwapAction);
-            _hotkeyFailures = _hotkeys.Apply(EffectiveHotkeys());
-            foreach (var (action, why) in _hotkeyFailures) Status.Warn($"Swap hotkey for \"{SwapActions.Describe(action)}\" is not available: {why}.");
+            _hotkeys ??= new SwapHotkeyHost(RunSwapAction, OnHotkeysRequested, OnHotkeysReleased);
+            if (_hotkeysGivenTo is not null) _hotkeyFailures = new Dictionary<string, string>();   // given away: wait for it
+            else SetFailures(_hotkeys.Apply(EffectiveHotkeys()), warn: true);
         }
         else
         {
             _hotkeys?.Clear();
             _hotkeyFailures = new Dictionary<string, string>();
+            _hotkeyHolder = null;
+            _hotkeysGivenTo = null;
         }
         RefreshHotkeyRows();
-        OnPropertyChanged(nameof(SwapStatusText));
+        OnHotkeyStateChanged();
     }
 
     private IReadOnlyDictionary<string, Hotkey> EffectiveHotkeys()

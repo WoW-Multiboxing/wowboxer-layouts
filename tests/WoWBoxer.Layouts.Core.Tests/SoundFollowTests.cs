@@ -19,6 +19,7 @@ public class SoundFollowTests
     [InlineData(true, 0, 0.8f, false)]
     [InlineData(false, 0, 0.8f, true)]      // muted, the level stays for later
     [InlineData(false, 25, 0.2f, false)]    // a quarter of its own level
+    [InlineData(false, 35, 0.28f, false)]   // the Followers slider at 35 %
     [InlineData(false, 100, 0.8f, false)]
     [InlineData(false, 150, 0.8f, false)]   // clamped
     public void Target_maps_the_main_and_the_followers(bool loud, int percent, float volume, bool muted)
@@ -115,6 +116,92 @@ public class SoundFollowTests
         Assert.All(Clients.Keys, p => Assert.Equal(new AudioState(0.7f, false), mixer.Of(p)));
         Assert.Equal(new AudioState(0.5f, false), mixer.Of(99));
         Assert.Empty(originals);
+    }
+
+    [Theory]
+    [InlineData(0, "Followers: 0 % – muted")]
+    [InlineData(35, "Followers: 35 %")]
+    [InlineData(100, "Followers: 100 %")]
+    [InlineData(-5, "Followers: 0 % – muted")]
+    public void The_follower_slider_says_its_value(int percent, string text) => Assert.Equal(text, SoundFollower.FollowerLabel(percent));
+
+    [Fact]
+    public void The_follower_slider_sets_each_follower_to_a_share_of_its_own_original_level_and_the_main_stays_at_its_own()
+    {
+        // two installs with different own levels: the percentage is of each client's own (saved original) level
+        const string other = @"D:\Games\World of Warcraft\_classic_era_\WowClassic.exe";
+        var mixer = new Mixer();
+        mixer.Add(11, new AudioState(0.8f, false));
+        mixer.Add(12, new AudioState(0.8f, false));
+        mixer.Add(13, new AudioState(0.6f, false));
+        var clients = new Dictionary<uint, string> { [11] = Exe, [12] = Exe, [13] = other };
+        var originals = new Dictionary<string, AudioState>();
+        var follower = new SoundFollower(originals);
+
+        foreach (var (percent, f12, f13, muted) in new[] { (0, 0.8f, 0.6f, true), (35, 0.28f, 0.21f, false), (100, 0.8f, 0.6f, false), (0, 0.8f, 0.6f, true) })
+        {
+            follower.Update(mixer, 11, clients, percent);   // a slider move writes every follower at once
+            Assert.Equal(new AudioState(0.8f, false), mixer.Of(11));
+            Assert.Equal(f12, mixer.Of(12).Volume, 3);
+            Assert.Equal(f13, mixer.Of(13).Volume, 3);
+            Assert.Equal(muted, mixer.Of(12).Muted);
+            Assert.Equal(muted, mixer.Of(13).Muted);
+        }
+
+        // a swap at 35 %: the new main plays at its own level, the old one becomes a follower at 35 % of its own
+        follower.Update(mixer, 13, clients, 35);
+        Assert.Equal(new AudioState(0.6f, false), mixer.Of(13));
+        Assert.Equal(0.28f, mixer.Of(11).Volume, 3);
+        Assert.False(mixer.Of(11).Muted);
+    }
+
+    [Fact]
+    public void After_slider_moves_and_swaps_restore_puts_every_original_level_and_mute_back()
+    {
+        var mixer = new Mixer();
+        mixer.Add(11, new AudioState(0.8f, false));
+        mixer.Add(12, new AudioState(0.8f, false));
+        mixer.Add(13, new AudioState(0.8f, false));
+        mixer.Add(99, new AudioState(0.5f, true));   // another program, muted by the user: left alone
+        var originals = new Dictionary<string, AudioState>();
+        var follower = new SoundFollower(originals);
+        foreach (var (main, percent) in new[] { (11u, 0), (11u, 35), (12u, 35), (12u, 100), (13u, 5), (13u, 0) })
+            follower.Update(mixer, main, Clients, percent);
+
+        follower.Restore(mixer, pid => Clients.GetValueOrDefault(pid, @"C:\Discord\Discord.exe"));
+
+        Assert.All(Clients.Keys, p => Assert.Equal(new AudioState(0.8f, false), mixer.Of(p)));
+        Assert.Equal(new AudioState(0.5f, true), mixer.Of(99));
+        Assert.Empty(originals);
+    }
+
+    [Fact]
+    public void A_follower_left_muted_by_another_wowboxer_does_not_become_the_clients_own_level()
+    {
+        // live test 2026-11-30: another WoWBoxer had muted clients 1 and 2; the first session read was a muted one
+        var mixer = new Mixer();
+        mixer.Add(11, new AudioState(1f, true));
+        mixer.Add(12, new AudioState(1f, true));
+        mixer.Add(13, new AudioState(1f, false));
+        var originals = new Dictionary<string, AudioState>();
+        var follower = new SoundFollower(originals);
+
+        follower.Update(mixer, 13, Clients, 35);
+        Assert.Equal(new AudioState(1f, false), originals[SoundFollower.Key(Exe)]);
+        Assert.Equal(new AudioState(0.35f, false), mixer.Of(11));
+
+        follower.Restore(mixer, pid => Clients.GetValueOrDefault(pid, ""));
+        Assert.All(Clients.Keys, p => Assert.Equal(new AudioState(1f, false), mixer.Of(p)));
+    }
+
+    [Fact]
+    public void When_every_client_is_muted_muted_is_kept_as_their_own_state()
+    {
+        var mixer = new Mixer();
+        foreach (var pid in Clients.Keys) mixer.Add(pid, new AudioState(0.6f, true));
+        var originals = new Dictionary<string, AudioState>();
+        new SoundFollower(originals).Update(mixer, 11, Clients, 0);
+        Assert.Equal(new AudioState(0.6f, true), originals[SoundFollower.Key(Exe)]);
     }
 
     [Fact]

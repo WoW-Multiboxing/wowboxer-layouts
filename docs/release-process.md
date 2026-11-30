@@ -39,6 +39,13 @@ Shared, because they belong to Windows or the game: **hover to activate** (one W
 turns it off if "Turn hover off when WoWBoxer quits" is on), the WoW windows and WoW's `Config.wtf`. Run one app at a
 time; each warns in the activity line when the other one is open.
 
+Swap hotkeys: both use the same defaults (Ctrl+Alt+Shift + Right/Left, 1…0, Backspace), so only one can hold them. The
+second one says which WoWBoxer has it
+("Used by WoWBoxer Dev (running) – close it or turn its swap hotkeys off") and offers **Take over**, which asks the
+other one to let go (a notice to its hidden hotkey window; nothing is closed). The one that gave them away shows
+**Take back**. A WoWBoxer that quits or turns its hotkeys off tells the others, and they register theirs at once
+(else they try again every 5 s). Each running WoWBoxer lists what it holds in `%LOCALAPPDATA%\WoWBoxer\hotkeys\<pid>.json`.
+
 ## 3. The owner's checklist
 Every feature branch gets a short checklist in its pull request description: what to try with the dev build, in the
 game where needed, and what "works" looks like. The owner ticks it (or answers in the PR); then it is merged.

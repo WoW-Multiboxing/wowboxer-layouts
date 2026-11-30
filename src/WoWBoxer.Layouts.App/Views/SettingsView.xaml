@@ -2,7 +2,8 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:app="clr-namespace:WoWBoxer.Layouts.App"
-             xmlns:vm="clr-namespace:WoWBoxer.Layouts.App.ViewModels">
+             xmlns:vm="clr-namespace:WoWBoxer.Layouts.App.ViewModels"
+             xmlns:views="clr-namespace:WoWBoxer.Layouts.App.Views">
     <UserControl.Resources>
         <Style x:Key="Setting" TargetType="CheckBox" BasedOn="{StaticResource Switch}">
             <Setter Property="Margin" Value="0,12,0,0" />
@@ -34,6 +35,19 @@
                         <TextBlock Style="{StaticResource Explain}" Text="{Binding TaskbarHint}" />
                         <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding Borderless}"><TextBlock Text="Remove title bars" /></CheckBox>
                         <TextBlock Style="{StaticResource Explain}" Text="Off by default. On removes the Windows frame with popup chrome so the slot size is the game area; keep WoW on Windowed." />
+                        <!-- each layout keeps its own rules, and a preset's sizes follow them: say which ones are not the defaults -->
+                        <Border Style="{StaticResource TipBox}" Margin="0,14,60,0" Visibility="{Binding OptionsDiffer, Converter={x:Static app:BoolVisibility.Instance}}" AutomationProperties.AutomationId="RulesDiffer">
+                            <StackPanel>
+                                <TextBlock TextWrapping="Wrap" FontSize="12" LineHeight="17" Foreground="#E4E4E4">
+                                    <Run Text="Settings differ from the defaults:" FontWeight="SemiBold" />
+                                    <Run Text="{Binding OptionsDifferText, Mode=OneWay}" />
+                                    <LineBreak />
+                                    <Run Text="Each layout keeps its own window rules, and the presets' window sizes follow them – so two layouts (or the Dev build and the normal app) can show the same preset at slightly different sizes." Foreground="{StaticResource MutedBrush}" />
+                                </TextBlock>
+                                <Button Content="Use the defaults" Command="{Binding UseDefaultRulesCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" AutomationProperties.AutomationId="UseDefaultRules"
+                                        ToolTip="Narrowest shape 4:3, windows above the taskbar, title bars kept – what a new layout gets. A layout still on its preset is rebuilt with them." />
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </ContentControl>
 
@@ -105,7 +119,10 @@
                         </Border>
 
                         <StackPanel Visibility="{Binding SwapHotkeysEnabled, Converter={x:Static app:BoolVisibility.Instance}}">
-                            <TextBlock Text="{Binding SwapStatusText}" Foreground="{StaticResource OkBrush}" FontSize="12" Margin="0,12,0,0" AutomationProperties.AutomationId="SwapStatus" />
+                            <TextBlock Text="{Binding SwapStatusText}" Foreground="{StaticResource OkBrush}" FontSize="12" Margin="0,12,60,0" TextWrapping="Wrap" AutomationProperties.AutomationId="SwapStatus" />
+                            <!-- another WoWBoxer (Dev build, beta …) holds them: ask it to let go – a notice to that app, nothing is closed -->
+                            <Button Content="{Binding TakeOverHotkeysLabel}" Command="{Binding TakeOverHotkeysCommand}" ToolTip="{Binding TakeOverHotkeysTip}" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                    Visibility="{Binding CanTakeOverHotkeys, Converter={x:Static app:BoolVisibility.Instance}}" AutomationProperties.AutomationId="SwapTakeOver" />
                             <TextBlock Style="{StaticResource Explain}" Text="Click a box and press the keys (Esc cancels). Two or more of Ctrl, Alt and Shift keep them away from your game keys. The key press goes to WoWBoxer, not to the game." />
                             <ItemsControl ItemsSource="{Binding HotkeyRows}" Margin="0,8,0,0" AutomationProperties.AutomationId="HotkeyRows">
                                 <ItemsControl.ItemTemplate>
@@ -250,16 +267,11 @@
                         <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding Enabled}" AutomationProperties.AutomationId="SoundFollowsSettings" AutomationProperties.Name="Sound follows the main window">
                             <TextBlock Text="Sound follows the main window" />
                         </CheckBox>
-                        <TextBlock Style="{StaticResource Explain}" Text="Only the client in the main slot plays; the other WoW clients are muted. It follows every swap, Re-arrange and new window at once. Off by default." />
+                        <!-- the follower volume slides open under the toggle while it is on (same control and value as on Setup) -->
+                        <views:FollowerVolume Tag="SoundFollowerPercent" Margin="0,8,60,0" />
+                        <TextBlock Style="{StaticResource Explain}" Text="The client in the main slot plays at its own level. The other WoW clients follow the Followers slider: 0 % mutes them (the default), 100 % is their own level in Windows' volume mixer. It follows every swap, Re-arrange and new window at once. Off by default." />
                         <TextBlock Text="{Binding StatusText}" Foreground="{StaticResource OkBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,8,60,0" AutomationProperties.AutomationId="SoundStatus"
                                    Visibility="{Binding Enabled, Converter={x:Static app:BoolVisibility.Instance}}" />
-                        <TextBlock Style="{StaticResource Muted}" FontSize="11.5" Margin="0,12,0,0" Text="Other clients at" />
-                        <DockPanel Margin="0,2,60,0">
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding FollowerText}" Width="70" Margin="10,0,0,0" Foreground="{StaticResource ParchmentBrush}" VerticalAlignment="Center" />
-                            <Slider Minimum="0" Maximum="100" SmallChange="5" LargeChange="10" Value="{Binding FollowerPercent}"
-                                    app:SliderCommit.Command="{Binding CommitPercentCommand}" AutomationProperties.AutomationId="SoundFollowerPercent" AutomationProperties.Name="Other clients' volume in percent" />
-                        </DockPanel>
-                        <TextBlock Style="{StaticResource Explain}" Text="0 % mutes them (the default). Above 0 they play quietly: that share of their own level in Windows' volume mixer." />
                         <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding FollowActive}" AutomationProperties.AutomationId="SoundFollowActive"><TextBlock Text="Follow the active window instead" /></CheckBox>
                         <TextBlock Style="{StaticResource Explain}" Text="The window that has your keys plays (with hover to activate: the one under the mouse). While another program has the keys, the last WoW window keeps playing. Layouts without a main window (Grid) always work this way." />
                         <Border Style="{StaticResource TipBox}" Margin="0,12,60,0" Visibility="{Binding HasHint, Converter={x:Static app:BoolVisibility.Instance}}">

@@ -1,5 +1,46 @@
 # Changelog
 
+## v0.7.3-beta.3 – Follower volume slider; same preset sizes everywhere; swap hotkeys between installs (unreleased)
+**Beta channel only.** Everything from v0.7.3-beta.2 (below), plus:
+
+- **Follower volume** for "Sound follows the main window": turning it on slides a **Followers** slider open right
+  under the toggle – on Setup and in Settings › Sound, the same value in both. 0–100 % of each follower client's own
+  (saved) level in Windows' volume mixer: **0 % = muted** (the default the first time), 100 % = their own level; the
+  client in the main slot always plays at its own level. It applies while you drag (at most every 100 ms) and again
+  after every swap, Re-arrange, new or closed window; WoWBoxer remembers your value. It shows "Followers: 0 % – muted"
+  / "Followers: 35 %" and has a **Reset** (back to 0 %). The old "Other clients at" slider in Settings is merged into it.
+  Turning the feature off, quitting and uninstalling still put every client's own level and mute back. Only Windows'
+  volume mixer changes – nothing is sent to the game.
+- Sound fix (found in the live test): when WoWBoxer first saw a client exe while one of its clients was muted (for
+  example by another WoWBoxer), it could keep "muted" as that exe's own state – and turning the feature off then muted
+  every client. The own level now comes from a client that is not muted (muted only when all of them are).
+- **Same preset, same sizes in the Dev build and the normal app.** Checked on the owner's PC (2026-11-30): both builds
+  compute every preset (Main + side, Overlays, Grid, 2 monitors, 1–10 clients) pixel for pixel the same; the difference
+  he saw came from the layouts' own window rules – the Dev build's layout had Narrowest window shape **5:4** (main
+  1690 px, followers 870 px), the normal app's **4:3** (main 1632 px, followers 928 px). Now:
+  - every new layout gets the same rules (`LayoutOptions.Defaults`: 4:3, windows above the taskbar, title bars kept),
+    also a captured one and the map's fallback (they used 5:4 before);
+  - Settings › Window rules shows **"Settings differ from the defaults: …"** when a layout's rules are not the defaults,
+    with **Use the defaults**;
+  - changing Narrowest window shape or Cover the taskbar area on a layout that is still its preset rebuilds the preset
+    with the new rule (as Remove title bars already did), so it looks exactly like a new layout with that rule;
+  - a unit test pins every default preset's rectangles on the owner's monitors (`DefaultPresetGeometry.txt`).
+- **Swap hotkeys between two WoWBoxers** (the owner's Settings showed "0 hotkeys active · 13 not available – used by
+  another program" while the Dev build and the normal app were both open):
+  - a hotkey held by another WoWBoxer now says so: "Used by WoWBoxer Dev (running) – close it or turn its swap hotkeys
+    off, or press Take over"; for a version before this one, "Probably used by WoWBoxer 0.7.3-beta.2 (running) …";
+    "Used by another program" only when no other WoWBoxer is running (Windows does not say which program it is);
+  - **Take over** asks the other WoWBoxer to release them (a notice to its hidden hotkey window – nothing is closed);
+    that one shows **Take back**, and gets them back by itself when the taker quits or lets go;
+  - when the other WoWBoxer quits or turns its hotkeys off, the refused hotkeys are registered at once (a notice from
+    it, else a retry every 5 s) – no need to toggle the switch;
+  - the default hotkeys stay Ctrl+Alt+Shift + Right/Left, 1…0, Backspace in every build (the Dev build too).
+- **Saving can no longer leave an empty file.** On the owner's PC a layout and its draft saved at 01:22 one night were
+  1202 bytes of zeros afterwards (the PC went off or crashed while saving), and the app skipped them as "broken".
+  Layouts, drafts and settings are now written to a temporary file, flushed to the disk and only then renamed over the
+  old one – a power cut leaves the old file or the new one. A zero-filled layout file is named as such ("the PC went off
+  or crashed while it was being saved – delete it").
+
 ## v0.7.3-beta.2 – Ideas from #21: fewer resources in the tray, safer window identity (unreleased)
 **Beta channel only.** Everything from v0.7.3-beta.1 (below), plus:
 

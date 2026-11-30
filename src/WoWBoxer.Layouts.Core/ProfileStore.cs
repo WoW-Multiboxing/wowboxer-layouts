@@ -24,7 +24,9 @@ public sealed class ProfileStore(string folder)
             }
             catch (Exception e) when (e is FormatException or IOException or UnauthorizedAccessException)
             {
-                errors?.Add($"{System.IO.Path.GetFileName(path)}: {e.Message}");
+                errors?.Add(e is FormatException && SafeFile.IsZeroFilled(path)
+                    ? $"{System.IO.Path.GetFileName(path)}: the file is empty (only zero bytes) – the PC went off or crashed while it was being saved. Delete it in the layouts folder (Settings › Open layouts folder)."
+                    : $"{System.IO.Path.GetFileName(path)}: {e.Message}");
             }
         }
         return list.OrderBy(p => p.Profile.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
@@ -38,9 +40,7 @@ public sealed class ProfileStore(string folder)
     {
         Directory.CreateDirectory(Folder);
         var path = PathFor(profile.Name);
-        var temp = path + ".tmp";
-        File.WriteAllText(temp, ProfileJson.Serialize(profile));
-        File.Move(temp, path, overwrite: true);
+        SafeFile.WriteAllText(path, ProfileJson.Serialize(profile));
         if (previousPath is not null && !string.Equals(System.IO.Path.GetFullPath(previousPath), System.IO.Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase))
             File.Delete(previousPath);
         return path;
