@@ -78,10 +78,6 @@ public partial class App : Application
             System.IO.File.AppendAllText(System.IO.Path.Combine(ViewModels.StatusLog.LogFolder, "app.log"), args.Exception + Environment.NewLine);
             args.Handled = true;
         };
-        _main.StateChanged += (_, _) =>
-        {
-            if (_main.WindowState == WindowState.Minimized) _main.Hide();   // minimise = to the tray
-        };
         _main.Closed += (_, _) => Shutdown();
         CreateTray();
         if (!startInTray) _main.Show();
@@ -122,6 +118,7 @@ public partial class App : Application
         _main.Closed += (_, _) => Shutdown();
         if (shots is null)
         {
+            CreateTray();   // the interactive demo has the tray too, so minimise-to-tray can be tried without WoW
             _main.Show();
             return;
         }
@@ -216,12 +213,16 @@ public partial class App : Application
 
     private void CreateTray()
     {
+        _main!.StateChanged += (_, _) =>
+        {
+            if (_main.WindowState == WindowState.Minimized) _main.Hide();   // minimise = to the tray
+        };
         var menu = TrayMenu();
         using var stream = GetResourceStream(new Uri("pack://application:,,,/Assets/app.ico"))!.Stream;
         _tray = new Forms.NotifyIcon
         {
             Icon = new System.Drawing.Icon(stream),
-            Text = AppFlavor.Name,
+            Text = Demo.On ? AppFlavor.Name + " (demo)" : AppFlavor.Name,
             ContextMenuStrip = menu,
             Visible = true,
         };
@@ -260,7 +261,11 @@ public partial class App : Application
             homeItem.Visible = swapOffItem.Visible = _main.ViewModel.SwapHotkeysEnabled;
             homeItem.Enabled = _main.ViewModel.IsSwapped;
         }
-        menu.Opening += (_, _) => UpdateItems();
+        menu.Opening += (_, _) =>
+        {
+            if (_main is { ViewModel.Busy: false }) _main.ViewModel.RefreshWindows();   // up to date also with the reduced tray tick
+            UpdateItems();
+        };
         if (_main is not null) UpdateItems();
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("Report a problem…", null, (_, _) =>

@@ -45,19 +45,40 @@ public partial class MainWindow : Window, IUserDialogs
         ViewModel.Status.Info("Ready. This app only moves and resizes windows – it never sends keys or clicks to the game.");
 
         // The activity log shows its newest line. Scroll after the list has processed the change (re-entrant otherwise).
+        // Only while it is on screen; it catches up when it is shown again (from the tray).
+        void ScrollActivity()
+        {
+            if (StatusList.IsVisible && StatusList.Items.Count > 0) StatusList.ScrollIntoView(StatusList.Items[^1]);
+        }
+        StatusList.IsVisibleChanged += (_, e) =>
+        {
+            if (e.NewValue is true) Dispatcher.BeginInvoke(DispatcherPriority.Background, ScrollActivity);
+        };
         ((System.Collections.Specialized.INotifyCollectionChanged)ViewModel.Status.Lines).CollectionChanged += (_, _) =>
-            Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
-            {
-                if (StatusList.Items.Count > 0) StatusList.ScrollIntoView(StatusList.Items[^1]);
-            });
+        {
+            if (StatusList.IsVisible) Dispatcher.BeginInvoke(DispatcherPriority.Background, ScrollActivity);
+        };
 
         // While started: new windows go to their slot, rows, statuses, "on top" and Auto-fit follow what happens while
         // the app runs, also in the tray. Skipped while a squad row is dragged.
+        // With "Use fewer resources in the tray" (Settings › Advanced) the hidden app scans for clients less often.
+        bool Reduced() => ViewModel.UseFewerResourcesInTray && (!IsVisible || WindowState == WindowState.Minimized);
+        var wasReduced = false;
         var live = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         live.Tick += (_, _) =>
         {
-            if (!Views.SetupView.Dragging) ViewModel.Tick();
+            if (Views.SetupView.Dragging) return;
+            wasReduced = Reduced();
+            ViewModel.Tick(windowVisible: !wasReduced);
         };
+        void CatchUp()   // back from the tray: everything on screen is brought up to date at once
+        {
+            if (!wasReduced || Reduced()) return;
+            wasReduced = false;
+            ViewModel.Tick();
+        }
+        IsVisibleChanged += (_, _) => CatchUp();
+        StateChanged += (_, _) => CatchUp();
         live.Start();
         Closed += (_, _) => live.Stop();
     }

@@ -179,6 +179,11 @@
                             <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding SwapRemember}" AutomationProperties.AutomationId="SwapRemember"><TextBlock Text="Remember swapped positions after a restart" /></CheckBox>
                             <TextBlock Style="{StaticResource Explain}" Text="Off: WoWBoxer always starts in the home layout." />
                         </StackPanel>
+
+                        <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding UseFewerResourcesInTray}" Margin="0,18,0,0" AutomationProperties.AutomationId="UseFewerResourcesInTray">
+                            <TextBlock Text="Use fewer resources in the tray" />
+                        </CheckBox>
+                        <TextBlock Style="{StaticResource Explain}" Text="While WoWBoxer sits in the tray (the – button), it looks for new WoW clients every 5 seconds instead of every second. Your layout, hover, sound and swap hotkeys keep working. Off by default." />
                     </StackPanel>
                 </ContentControl>
             </StackPanel>

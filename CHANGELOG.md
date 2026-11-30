@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.7.3-beta.2 – Ideas from #21: fewer resources in the tray, safer window identity (unreleased)
+**Beta channel only.** Everything from v0.7.3-beta.1 (below), plus:
+
+From Iceskull7's pull request #21 (thank you!):
+- **Use fewer resources in the tray** (Settings › Advanced, off by default): while WoWBoxer sits in the tray it looks for
+  new WoW clients every 5 seconds instead of every second (at once while clients are opening or a window is still
+  settling), and it skips texts nobody sees. Hover, sound, swap hotkeys and "on top" keep working; opening the window or
+  the tray menu brings everything up to date at once. The "waiting" dot no longer pulses while the window is hidden.
+- **A reused window handle is never mistaken for a client.** Each window is remembered with its process and that
+  process's start time; Re-arrange, "on top" and "give title bars back" only touch a handle that still belongs to it.
+- One slot-keeper step at a time, also next to a live re-arrange (they share one lock now).
+- Placing can leave a window that holds a slot alone (for windows placed by something else); the Diagnose test move
+  skips it too.
+- The – button says what it does ("Minimise to the tray – your layout, hover, sound and swap hotkeys keep working") and
+  has an automation id; the interactive demo (`--demo`) has the tray too.
+
 ## v0.7.3-beta.1 – The WoWBoxer Offhand companion (unreleased)
 **Beta channel only.** Everything from v0.7.2 (below), plus:
 

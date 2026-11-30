@@ -25,6 +25,8 @@ public sealed class AppSettings
     /// <summary>Start placing windows when the app opens. Off: it opens stopped and leaves every window alone until Start.</summary>
     public bool StartPlacingOnOpen { get; set; }
     public bool Animations { get; set; } = true;
+    /// <summary>In the tray, look for new clients every 5 s instead of every second (Settings › Advanced; off by default).</summary>
+    public bool UseFewerResourcesInTray { get; set; }
     public string LastTab { get; set; } = "Setup";
     public string? BattleNetExe { get; set; }
     /// <summary>The last used WoW client exe (any install); updated from the open clients, found automatically when empty.</summary>

@@ -14,7 +14,7 @@ public static class Arranger
     /// <param name="extra">How many open windows have no slot (only reported).</param>
     public static async Task<bool> ArrangeAsync(SquadPlan plan, IReadOnlyList<(WindowInfo Window, int Slot)> placements, IStatusSink sink, CancellationToken cancel = default, int extra = 0)
     {
-        placements = placements.Where(p => p.Slot >= 0 && p.Slot < plan.Slots.Count).ToList();
+        placements = placements.Where(p => p.Slot >= 0 && p.Slot < plan.Slots.Count && plan.CanPlace(p.Window.Handle)).ToList();
         if (placements.Count == 0)
         {
             sink.Warn("No World of Warcraft windows found. Start the games first (or run Diagnose).");

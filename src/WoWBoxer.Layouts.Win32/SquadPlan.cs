@@ -14,12 +14,21 @@ public sealed class SquadPlan
     /// <summary>Retitle placed windows "WoW - Name" for slots that have a name.</summary>
     public bool Rename { get; }
 
-    public SquadPlan(LayoutProfile profile, IReadOnlyList<MonitorInfo> monitors, bool rename)
+    private readonly Func<nint, bool>? _handsOff;
+
+    /// <summary>
+    /// False for a window this plan must not move although it holds a slot (one that something else places, such as an
+    /// Offhand workspace). It keeps its slot; placing, the slot keeper and the Diagnose test move skip it.
+    /// </summary>
+    public bool CanPlace(nint window) => _handsOff?.Invoke(window) != true;
+
+    public SquadPlan(LayoutProfile profile, IReadOnlyList<MonitorInfo> monitors, bool rename, Func<nint, bool>? handsOff = null)
     {
         Profile = profile;
         Monitors = monitors;
         Slots = LayoutEngine.Resolve(profile, monitors);
         Rename = rename;
+        _handsOff = handsOff;
     }
 
     public static SquadPlan ForCurrentMonitors(LayoutProfile profile, bool rename)
