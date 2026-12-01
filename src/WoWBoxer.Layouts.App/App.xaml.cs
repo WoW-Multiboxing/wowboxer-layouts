@@ -237,6 +237,14 @@ public partial class App : Application
         menu.Items.Add("Open missing WoW clients", null, (_, _) => Run(_main!.ViewModel.OpenClientsCommand));
         menu.Items.Add("Re-arrange", null, (_, _) => Run(_main!.ViewModel.ArrangeCommand));
         menu.Items.Add("Identify windows", null, (_, _) => Run(_main!.ViewModel.IdentifyCommand));
+        // The one-click way out when an "on top" window covers the others (#help 2026-11-30): ticked while released.
+        var releaseItem = new Forms.ToolStripMenuItem("Release on top", null, (_, _) =>
+        {
+            if (_main!.ViewModel.OnTopReleased) _main.ViewModel.PutOnTopBack();
+            else _main.ViewModel.ReleaseOnTop();
+        })
+        { ToolTipText = "Takes every WoW window off \"always on top\" now. Click again (or Re-arrange) to put it back." };
+        menu.Items.Add(releaseItem);
         menu.Items.Add(new Forms.ToolStripSeparator());
         // Start / Stop placing windows, the same as the button on the main screen.
         _pauseItem = new Forms.ToolStripMenuItem("Start placing windows", null, (_, _) => Run(_main!.ViewModel.PauseCommand));
@@ -256,6 +264,7 @@ public partial class App : Application
         void UpdateItems()
         {
             _pauseItem.Text = _main!.ViewModel.Paused ? "Start placing windows" : "Stop placing windows";
+            releaseItem.Checked = _main.ViewModel.OnTopReleased;
             _main.ViewModel.Hover.Refresh();
             _hoverItem.Checked = _main.ViewModel.Hover.Enabled;
             homeItem.Visible = swapOffItem.Visible = _main.ViewModel.SwapHotkeysEnabled;

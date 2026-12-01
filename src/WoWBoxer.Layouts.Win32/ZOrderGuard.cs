@@ -47,6 +47,12 @@ public sealed unsafe class ZOrderGuard : IDisposable
         _hooks.RemoveAll(h => h == 0);
     }
 
+    /// <summary>
+    /// True for a window that must not be on top for safety (larger than its slot, or "on top" released by the user).
+    /// Taking such a window off "on top" is never counted as a fight and never given up – whatever else sets it.
+    /// </summary>
+    public Func<nint, bool>? MustNotBeOnTop { get; set; }
+
     /// <summary>Guards every window again (after Start, Re-arrange or another layout).</summary>
     public void Resume() => _fights.Reset();
 
@@ -73,9 +79,10 @@ public sealed unsafe class ZOrderGuard : IDisposable
             {
                 // Our change is asynchronous: give it a moment to land before correcting the same window again.
                 if (!ours && _lastFix.TryGetValue(h, out var at) && DateTime.UtcNow - at < TimeSpan.FromMilliseconds(400)) continue;
-                if (!ours && _fights.IsBlocked(h)) continue;   // given up on this window: something else keeps changing it
+                var safety = z != ZOrder.Top && MustNotBeOnTop?.Invoke(h) == true;
+                if (!ours && !safety && _fights.IsBlocked(h)) continue;   // given up on this window: something else keeps changing it
                 if (WindowPlacer.IsTopmost(h) == (z == ZOrder.Top)) continue;
-                if (!ours && !_fights.Allow(h, out var justBlocked))
+                if (!ours && !safety && !_fights.Allow(h, out var justBlocked))
                 {
                     if (justBlocked) _gaveUp?.Invoke(h);
                     continue;

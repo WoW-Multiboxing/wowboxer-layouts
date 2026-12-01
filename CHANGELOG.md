@@ -1,5 +1,39 @@
 # Changelog
 
+## v0.7.3-beta.4 – Fixes from #help: no full-size window on top, the main in the main slot (unreleased)
+**Beta channel only.** Everything from v0.7.3-beta.3 (below), plus fixes for the #help reports of 30 Nov:
+
+- **An "always on top" window is never left larger than its slot** (Rosenthau, "Window resize bugging out": with the
+  Overlays / picture-in-picture layout the small on-top window sometimes ended at full size and covered everything –
+  only Alt+F4 helped). While a follower whose slot is on top is much larger than its slot (more than 25 % wider or
+  taller – the game put it back to its own window size), WoWBoxer does not keep it on top: it takes it off "on top" and
+  puts it right behind the main window, and says so once in Activity. When it has its slot's size again, it is on top
+  again. A client that keeps a slightly larger size of its own (Forever keeping 4:3) still floats as before.
+- **Fewer resizes at start: WoWBoxer gives up after a few tries instead of fighting.** A window that was out of place 6
+  times in one placing round (after its first 10 loading seconds), in any pattern – also flipping between the slot and
+  the game's own size – is left alone, with one plain message: which size the game keeps, that it is not kept on top
+  when it is too big, and what to do ("Press Re-arrange once the client has loaded; if it jumps back again, set Display
+  Mode = Windowed"). Before, only "the same other size 3 times in a row" counted, so a window that flipped back and
+  forth was resized every second for 30 s.
+- **Release on top** in the tray menu: one click takes every WoW window off "always on top" (the way out when a window
+  covers the others). Click it again – or Re-arrange, Start, another layout – to put "on top" back.
+- **The first client you start gets window 1 – every time** (Rosenthau, "Which game window is which": the main sometimes
+  landed in the small window). A new window used to take the first free slot the moment it *appeared*, so a client that
+  loaded faster could take the main slot. Now a new window waits (at most 90 s) while a client of the squad that was
+  started before it has no window yet. "Your squad" says so while one waits.
+- **Who sits where survives a WoWBoxer restart or update.** WoWBoxer remembers each running client (its process and
+  start time – nothing is read from the game) with its slot, also after you drag the rows; a restarted WoWBoxer puts each
+  one back in the same slot. Where a window happens to sit now counts only for clients that were open before WoWBoxer
+  started, never for a new one.
+- **Each new login screen shows its window number for 10 s** – role and the WoW account you picked for that slot
+  (▾ in Your squad): "1 · Main – log in as WOW1". A click-through label; nothing is sent to the game. Settings › Windows ›
+  "Show the window number on each new login screen" (on by default).
+- **Identify** is now a button in the "Your squad" header (it was only in ▾, Settings and Help; still Ctrl+I and in the
+  tray). The squad's ? explains launch order and dragging.
+- **The UI Scale note on the map can be closed** (afkgamer: "the UI size message won't go away" – it had no way to
+  close it). Its ✕ hides it until it has something new to say, also after a restart; Activity keeps the details. It no
+  longer sits on top of the main-slot hint either.
+
 ## v0.7.3-beta.3 – Follower volume slider; same preset sizes everywhere; swap hotkeys between installs (unreleased)
 **Beta channel only.** Everything from v0.7.3-beta.2 (below), plus:
 

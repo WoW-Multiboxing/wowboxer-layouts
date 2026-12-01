@@ -12,6 +12,10 @@ internal static class WhatsNewWindow
     /// <summary>The newest changes first. Keep it to what a player notices; only the first <see cref="Shown"/> are listed.</summary>
     public static readonly (string Title, string Text)[] Changes =
     [
+        ("No full-size window on top",
+            "A follower that should float on top is never left on top while the game has made it much bigger than its slot: WoWBoxer puts it behind the main window and says so. It gives up after a few tries instead of resizing a window for 30 s. Tray › Release on top takes every window off \"on top\" in one click."),
+        ("The main lands in the main slot",
+            "The first client you start gets window 1, however fast each one loads, and WoWBoxer remembers who sits where – also after a restart. Each new login screen shows its number and the account you picked for it. Identify is now in the Your squad header."),
         ("Follower volume slider",
             "Turn on Sound follows the main window and a Followers slider opens right under it (Setup and Settings): 0 % mutes the other clients, 100 % plays them at their own level – live while you drag, and remembered. The main window always plays at its own level. Only Windows' volume mixer changes."),
         ("Same preset, same sizes",

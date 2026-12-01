@@ -37,6 +37,12 @@ public sealed class AppSettings
     public List<string> UiScaleRestored { get; set; } = [];
     /// <summary>WoW account folder per slot (index = slot - 1). Local only, never part of a shared layout.</summary>
     public List<string> Accounts { get; set; } = [];
+    /// <summary>Which running client sat in which slot (process id + start time), so restarting WoWBoxer keeps who sits where.</summary>
+    public List<ClientSlotMemory> ClientSlots { get; set; } = [];
+    /// <summary>Show each new client's slot - and the WoW account picked for it - on its login screen for a few seconds.</summary>
+    public bool ShowSlotOnNewWindows { get; set; } = true;
+    /// <summary>The UI Scale notice on the map that the user closed; it shows again only when its text changes.</summary>
+    public string? DismissedUiScaleNotice { get; set; }
     /// <summary>The user's own hover-to-activate values from before the app first changed them; null = the app never changed them.</summary>
     public HoverSettings? HoverOriginal { get; set; }
     /// <summary>Put the original hover-to-activate values back when the app quits (wins over <see cref="TurnHoverOffOnExit"/>).</summary>
@@ -107,4 +113,13 @@ public sealed class AppSettings
             // settings are a convenience; never crash over them
         }
     }
+}
+
+/// <summary>A running client and its slot: the same process (id + start time) gets the same slot after a WoWBoxer restart.</summary>
+public sealed class ClientSlotMemory
+{
+    public uint Pid { get; set; }
+    public long StartedTicks { get; set; }
+    public int Slot { get; set; }
+    public string Layout { get; set; } = "";
 }

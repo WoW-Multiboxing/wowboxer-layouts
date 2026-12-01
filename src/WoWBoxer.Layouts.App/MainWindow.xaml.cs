@@ -134,10 +134,10 @@ public partial class MainWindow : Window, IUserDialogs
     public void CopyToClipboard(string text) => Clipboard.SetText(text);
 
     /// <summary>Big click-through numbers on top of each WoW window for a few seconds. They never take focus.</summary>
-    public void ShowIdentify(IReadOnlyList<(PixelRect Rect, string Number, string Caption)> labels)
+    public void ShowIdentify(IReadOnlyList<(PixelRect Rect, string Number, string Caption)> labels, TimeSpan? duration = null)
     {
         var overlays = labels.Select(l => IdentifyOverlay.Show(l.Rect, l.Number, l.Caption)).ToList();
-        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
+        var timer = new DispatcherTimer { Interval = duration ?? TimeSpan.FromSeconds(4) };
         timer.Tick += (_, _) =>
         {
             timer.Stop();

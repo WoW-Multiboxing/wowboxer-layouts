@@ -20,7 +20,7 @@ public static class WindowPlacer
         if (Sandbox.Active)
         {
             if (!Sandbox.IsFake(h)) return PlaceResult.Gone;
-            var topChanged = Sandbox.SetTopmost(h, z == ZOrder.Top);
+            var topChanged = Sandbox.SetTopmost(h, OnTopRule.Effective(z, Sandbox.RectOf(h), rect) == ZOrder.Top);
             if (Sandbox.RectOf(h) == rect) return topChanged ? PlaceResult.Requested : PlaceResult.AlreadyThere;
             Sandbox.Move(h, rect);
             return PlaceResult.Requested;
@@ -30,7 +30,8 @@ public static class WindowPlacer
         var styleChanged = borderless ? MakeBorderless(h) : AddFrame(h);
         // "Always on top" is applied every time, also when the window is already in place (it used to be skipped then,
         // so a main window never became topmost and a follower could never be taken off "on top" again).
-        var zChanged = ApplyZOrder(h, z);
+        // Never on top while larger than the slot (#help 2026-11-30): it becomes topmost once it has its size.
+        var zChanged = ApplyZOrder(h, OnTopRule.Effective(z, WindowFinder.VisibleRectOf(h), rect));
         if (!styleChanged && IsAt(h, rect)) return zChanged ? PlaceResult.Requested : PlaceResult.AlreadyThere;
 
         var r = WithInvisibleFrame(h, rect);
@@ -54,6 +55,18 @@ public static class WindowPlacer
         if (IsTopmost(h) == top) return false;
         SetWindowPos(h, top ? HWND_TOPMOST : HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOOWNERZORDER | NoActivateAsync);
         return true;
+    }
+
+    /// <summary>
+    /// Puts a window right behind <paramref name="behind"/> (or behind every window when that is 0) and clears its
+    /// "always on top". Never activates it. Used for a follower that is larger than its slot, so it cannot cover the main.
+    /// </summary>
+    public static bool SendBack(nint h, nint behind = 0)
+    {
+        if (Sandbox.Active) return Sandbox.SetTopmost(h, false);
+        if (!IsWindow(h)) return false;
+        if (behind != 0 && !IsWindow(behind)) behind = 0;
+        return SetWindowPos(h, behind != 0 ? behind : HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOOWNERZORDER | NoActivateAsync);
     }
 
     /// <summary>

@@ -37,7 +37,7 @@ internal static unsafe partial class NativeMethods
     public const uint SWP_NOSIZE = 0x0001, SWP_NOMOVE = 0x0002, SWP_NOZORDER = 0x0004, SWP_NOACTIVATE = 0x0010,
         SWP_FRAMECHANGED = 0x0020, SWP_SHOWWINDOW = 0x0040, SWP_NOOWNERZORDER = 0x0200, SWP_ASYNCWINDOWPOS = 0x4000;
 
-    public static readonly nint HWND_TOPMOST = -1, HWND_NOTOPMOST = -2;
+    public static readonly nint HWND_TOPMOST = -1, HWND_NOTOPMOST = -2, HWND_BOTTOM = 1;
 
     public const int SW_SHOWNOACTIVATE = 4;
     public const uint GW_OWNER = 4;

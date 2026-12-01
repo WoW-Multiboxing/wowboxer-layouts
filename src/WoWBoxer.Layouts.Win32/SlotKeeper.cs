@@ -19,6 +19,7 @@ public sealed class SlotKeeper
     private readonly Dictionary<nint, TimeSpan> _for = [];        // how long placing runs (30 s for a new window, less after a swap)
     private readonly Dictionary<nint, PixelRect> _lastMiss = [];  // where the game put the window instead, last step
     private readonly Dictionary<nint, int> _held = [];            // steps in a row the game held that same other rect
+    private readonly Dictionary<nint, int> _missed = [];          // steps (after loading) the window was not in place, this round
     private readonly HashSet<nint> _gaveUp = [];
 
     /// <summary>
@@ -27,6 +28,13 @@ public sealed class SlotKeeper
     /// size were resized every second for 30 s – the windows went back and forth).
     /// </summary>
     public const int HoldLimit = 3;
+
+    /// <summary>
+    /// The window was not in place this many steps of one placing round (after its loading seconds), in any pattern –
+    /// also flipping between our size and the game's own: WoWBoxer gives up and says why once, instead of fighting for
+    /// 30 s (#help 2026-11-30, Rosenthau: windows kept resizing for 30–45 s on every start, Overlays layout).
+    /// </summary>
+    public const int MissLimit = 6;
 
     /// <summary>A new window's first seconds don't count towards <see cref="HoldLimit"/>: WoW resizes itself while loading.</summary>
     public static readonly TimeSpan LoadingGrace = TimeSpan.FromSeconds(10);
@@ -39,11 +47,14 @@ public sealed class SlotKeeper
 
     public IReadOnlyDictionary<nint, int> Slots => _slots;
 
+    /// <summary>The time (tests move it forward instead of waiting).</summary>
+    public Func<DateTime> Clock { get; init; } = () => DateTime.UtcNow;
+
     /// <summary>The window in a slot, or 0.</summary>
     public nint WindowIn(int slot) => _slots.FirstOrDefault(kv => kv.Value == slot).Key;
 
     /// <summary>True while a window is still being placed (its first 30 s in the slot).</summary>
-    public bool IsSettling(nint h) => _since.TryGetValue(h, out var t) && DateTime.UtcNow - t < _for.GetValueOrDefault(h, SquadWatcher.ReapplyTime) && !_gaveUp.Contains(h);
+    public bool IsSettling(nint h) => _since.TryGetValue(h, out var t) && Clock() - t < _for.GetValueOrDefault(h, SquadWatcher.ReapplyTime) && !_gaveUp.Contains(h);
 
     /// <summary>
     /// Brings the mapping up to date. Closed windows free their slot; slots past <paramref name="slotCount"/> are given up;
@@ -51,8 +62,12 @@ public sealed class SlotKeeper
     /// windows arranged earlier keep their places.
     /// </summary>
     /// <param name="windows">The squad's open windows, oldest first (launch order decides the next free slot).</param>
+    /// <param name="remembered">The slot a client had before WoWBoxer restarted (same process), or -1. Wins over the rest.</param>
+    /// <param name="waits">True for a new window that must not take a free slot yet (an earlier-started client has no
+    /// window yet – see <see cref="LaunchOrder"/>).</param>
     /// <returns>Windows that got a slot and windows that lost theirs (closed or past the slot count), with the slot.</returns>
-    public (List<(nint Window, int Slot)> Added, List<(nint Window, int Slot)> Removed) Sync(IReadOnlyList<WindowInfo> windows, int slotCount, Func<nint, int>? sitsIn = null)
+    public (List<(nint Window, int Slot)> Added, List<(nint Window, int Slot)> Removed) Sync(IReadOnlyList<WindowInfo> windows, int slotCount, Func<nint, int>? sitsIn = null,
+        Func<WindowInfo, int>? remembered = null, Func<WindowInfo, bool>? waits = null)
     {
         var open = windows.Select(w => w.Handle).ToHashSet();
         var removed = new List<(nint, int)>();
@@ -63,6 +78,15 @@ public sealed class SlotKeeper
         }
         var added = new List<(nint, int)>();
         var fresh = windows.Where(w => !_slots.ContainsKey(w.Handle)).ToList();
+        if (remembered is not null)
+            foreach (var w in fresh.ToList())
+            {
+                var k = remembered(w);
+                if (k < 0 || k >= slotCount || _slots.ContainsValue(k)) continue;
+                Assign(w.Handle, k);
+                added.Add((w.Handle, k));
+                fresh.Remove(w);
+            }
         if (sitsIn is not null)
             foreach (var w in fresh.ToList())
             {
@@ -74,6 +98,7 @@ public sealed class SlotKeeper
             }
         foreach (var w in fresh)
         {
+            if (waits?.Invoke(w) == true) break;   // launch order: the later clients wait too
             var free = Enumerable.Range(0, slotCount).FirstOrDefault(s => !_slots.ContainsValue(s), -1);
             if (free < 0) break;   // more windows than slots: the rest are left alone
             Assign(w.Handle, free);
@@ -92,7 +117,7 @@ public sealed class SlotKeeper
         {
             // (the mapping may change while a nudge is awaited: skip windows that left meanwhile)
             if (!plan.CanPlace(h) || slot >= plan.Slots.Count || !_since.TryGetValue(h, out var since) || !WindowFinder.Exists(h)) continue;
-            var age = DateTime.UtcNow - since;
+            var age = Clock() - since;
             var span = _for.GetValueOrDefault(h, SquadWatcher.ReapplyTime);
             if (age >= span || _gaveUp.Contains(h))
             {
@@ -104,6 +129,7 @@ public sealed class SlotKeeper
             if (Holds(h, ok, age, span))
             {
                 _gaveUp.Add(h);
+                plan.DropOnTopIfTooBig(h, slot);   // never left on top at the game's big size (#help 2026-11-30)
                 Refused?.Invoke(h, slot, _lastMiss[h]);
                 continue;
             }
@@ -115,8 +141,9 @@ public sealed class SlotKeeper
     }
 
     /// <summary>
-    /// True when the game has put the window back to the same other rect <see cref="HoldLimit"/> steps in a row (not
-    /// counted in a new window's loading seconds): resizing it again would only make it flip between two sizes.
+    /// True when the game has put the window back to the same other rect <see cref="HoldLimit"/> steps in a row, or the
+    /// window was out of place <see cref="MissLimit"/> steps of this round (not counted in a new window's loading
+    /// seconds): resizing it again would only make it flip between two sizes.
     /// </summary>
     private bool Holds(nint h, bool placed, TimeSpan age, TimeSpan span)
     {
@@ -129,7 +156,8 @@ public sealed class SlotKeeper
         var now = WindowFinder.VisibleRectOf(h);
         _held[h] = _lastMiss.TryGetValue(h, out var last) && last == now ? _held.GetValueOrDefault(h) + 1 : 1;
         _lastMiss[h] = now;
-        return _held[h] >= HoldLimit;
+        _missed[h] = _missed.GetValueOrDefault(h) + 1;   // not reset when a move lands for a moment: catches flipping too
+        return _held[h] >= HoldLimit || _missed[h] >= MissLimit;
     }
 
     /// <summary>
@@ -173,7 +201,7 @@ public sealed class SlotKeeper
     private void Assign(nint h, int slot)
     {
         _slots[h] = slot;
-        _since[h] = DateTime.UtcNow;
+        _since[h] = Clock();
         _before[h] = WindowFinder.VisibleRectOf(h);
         _misses[h] = 0;
         _nudged.Remove(h);
@@ -181,6 +209,7 @@ public sealed class SlotKeeper
         _for.Remove(h);
         _lastMiss.Remove(h);
         _held.Remove(h);
+        _missed.Remove(h);
         _gaveUp.Remove(h);
     }
 
@@ -195,6 +224,7 @@ public sealed class SlotKeeper
         _for.Remove(h);
         _lastMiss.Remove(h);
         _held.Remove(h);
+        _missed.Remove(h);
         _gaveUp.Remove(h);
         _titled.RemoveWhere(t => t.Item1 == h);
     }

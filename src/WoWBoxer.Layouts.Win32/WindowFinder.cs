@@ -93,6 +93,33 @@ public static unsafe class WindowFinder
         return found.OrderBy(w => w.ProcessStartedUtc ?? DateTime.MaxValue).ThenBy(w => w.Handle).ToList();
     }
 
+    /// <summary>
+    /// Running WoW game clients (process id, exe, start time), with or without a window yet. Launch order: a client
+    /// whose window is not there yet keeps its place in the queue (<see cref="LaunchOrder"/>).
+    /// </summary>
+    public static List<(uint Pid, string ExePath, DateTime Started)> GameProcesses()
+    {
+        if (Sandbox.Active) return [.. Sandbox.PendingClients];
+        var list = new List<(uint, string, DateTime)>();
+        foreach (var p in Process.GetProcesses())
+        {
+            using (p)
+            {
+                try
+                {
+                    if (!IsWowProcessName(p.ProcessName)) continue;
+                    var pid = (uint)p.Id;
+                    if (ProcessInfo.StartTime(pid) is { } started) list.Add((pid, ProcessInfo.ImagePath(pid), started));
+                }
+                catch (InvalidOperationException)
+                {
+                    // exited meanwhile
+                }
+            }
+        }
+        return list;
+    }
+
     public static WindowInfo Describe(nint h)
     {
         var pid = PidOf(h);
