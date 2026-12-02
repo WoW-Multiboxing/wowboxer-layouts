@@ -1,4 +1,4 @@
-# RUN IT, NEVER DOT-SOURCE IT:  powershell -ExecutionPolicy Bypass -File tools\topmost-count-check.ps1
+﻿# RUN IT, NEVER DOT-SOURCE IT:  powershell -ExecutionPolicy Bypass -File tools\topmost-count-check.ps1
 #   (or: tools\topmost-check.ps1 -CountCycle)
 # Clients not in use (#help 2026-12-02): Overlays with 3 clients, then the client count 3 → 1 → 2 → 3, picked in the app's
 # own "Clients" row (UI Automation). After each step, for every window: WS_EX_TOPMOST must match its slot (a client
@@ -10,7 +10,8 @@
 param(
     [string]$Exe = (Join-Path $env:LOCALAPPDATA 'WoWBoxer.Dev\current\WoWBoxer.exe'),
     [string]$Wbx = (Join-Path $PSScriptRoot '..\src\WoWBoxer.Layouts.Cli\bin\Release\net10.0-windows\wbx.exe'),
-    [int[]]$Counts = @(3, 1, 2, 3)
+    [int[]]$Counts = @(3, 1, 2, 3),
+    [switch]$MinimizeOnly
 )
 $ErrorActionPreference = 'Stop'
 if (-not (Test-Path $Exe)) { throw "WoWBoxer Dev not found ($Exe). Install it: tools\dev-build.ps1 -Install" }
@@ -28,6 +29,7 @@ using System; using System.Runtime.InteropServices; using System.Collections.Gen
 public static class CC {
   [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int i);
   [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
+  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr h, uint cmd);
   [DllImport("user32.dll")] static extern IntPtr GetTopWindow(IntPtr h);
   public static bool Top(IntPtr h) { return (GetWindowLong(h, -20) & 8) != 0; }
@@ -88,11 +90,16 @@ try {
     }
     $h = @($fakes | ForEach-Object { $_.Refresh(); $_.MainWindowHandle })
 
-    foreach ($pass in @(@{ Name = 'behind the main'; Minimize = $false }, @{ Name = 'minimise'; Minimize = $true })) {
+    $passes = @(@{ Name = 'behind the main'; Minimize = $false }, @{ Name = 'minimise'; Minimize = $true })
+    if ($MinimizeOnly) { $passes = @($passes[1]) }
+    foreach ($pass in $passes) {
         StartDev $pass.Minimize
         foreach ($n in $Counts) {
             PickCount $n
             $label = "$($pass.Name) / count $n"
+            $dev = DevApp | Select-Object -First 1
+            $sel = @((ById 'ClientCount').FindAll($Scope::Children, [System.Windows.Automation.Condition]::TrueCondition) | Where-Object { (Pattern $_ ([System.Windows.Automation.SelectionItemPattern]::Pattern)).Current.IsSelected } | ForEach-Object { $_.Current.Name }) -join ','
+            $results.Add("INFO  $label`: Dev window minimised=$([CC]::IsIconic($dev.MainWindowHandle)) foreground=$([CC]::GetForegroundWindow() -eq $dev.MainWindowHandle) selected count=$sel")
             $state = @(0..2 | ForEach-Object { "$($_ + 1):" + $(if ([CC]::Top($h[$_])) { 'top' } else { 'normal' }) + $(if ([CC]::IsIconic($h[$_])) { ',min' } else { '' }) + ",z$([CC]::Z($h[$_]))" }) -join ' '
             for ($k = 1; $k -le 3; $k++) {
                 $w = $h[$k - 1]

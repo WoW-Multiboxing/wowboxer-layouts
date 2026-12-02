@@ -84,7 +84,9 @@ public static unsafe class WindowFinder
             if (pid == self) continue;   // never our own windows (app, Identify overlays)
             var gx = ClassOf(h).StartsWith("GxWindowClass", StringComparison.Ordinal);
             if (!gx && !wowPids.Contains(pid) && !IsWowPath(ProcessInfo.ImagePath(pid))) continue;
-            var rect = RectOf(h);
+            // a minimised client is judged by its restored size: it is still open and keeps its slot (it used to look
+            // closed – about 160×28 – and lose its slot; #help 2026-12-02, clients not in use can be minimised)
+            var rect = IsIconic(h) ? RestoredRectOf(h) : RectOf(h);
             if (!gx && (rect.Width < MinWidth || rect.Height < MinHeight)) continue;
             var info = Describe(h);
             if (game is { } g && info.Game != g) continue;
@@ -148,6 +150,14 @@ public static unsafe class WindowFinder
     }
 
     public static PixelRect RectOf(nint h) => Sandbox.Active ? Sandbox.RectOf(h) : GetWindowRect(h, out var r) ? MonitorReader.ToRect(r) : default;
+
+    /// <summary>Where a minimised window goes when it is restored (its normal position), else its rect.</summary>
+    public static PixelRect RestoredRectOf(nint h)
+    {
+        if (Sandbox.Active) return Sandbox.RectOf(h);
+        var p = new WINDOWPLACEMENT { Length = (uint)Marshal.SizeOf<WINDOWPLACEMENT>() };
+        return GetWindowPlacement(h, ref p) ? MonitorReader.ToRect(p.NormalPosition) : RectOf(h);
+    }
 
     /// <summary>The size the game actually renders at (inside title bar and borders).</summary>
     public static (int Width, int Height) ClientSizeOf(nint h) => Sandbox.Active ? (Sandbox.RectOf(h).Width, Sandbox.RectOf(h).Height) : GetClientRect(h, out var r) ? (r.Right - r.Left, r.Bottom - r.Top) : default;

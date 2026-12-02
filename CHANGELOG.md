@@ -47,7 +47,8 @@ Beta channel only: fixes for the #help reports of 30 Nov, on top of v0.7.3-beta.
   minimised: Settings › Windows › "Clients not in use"); the slot keeper, the "on top" guard and window swap never put
   them on top again. Your squad lists them greyed as "Not in use" with their number, and the map says "2 clients not in
   use". When the count goes up again, they get their slots back in number order – with their slot's "on top". (Before,
-  they were "left where they are" – and kept "always on top".)
+  they were "left where they are" – and kept "always on top".) A client you minimise yourself now keeps its slot too –
+  before, WoWBoxer took a minimised window for a closed one.
 - **The WoWBoxer Offhand companion is switched off for now.** (Owner, 2 Dec.) Its checkbox is gone; a layout that had it
   on is placed with the main window on its own monitor again, and WoWBoxer removes the WoWBoxerTopology data add-on it
   wrote. The code stays in the repo behind a build switch – the plan is to work with the official Offhand add-on
