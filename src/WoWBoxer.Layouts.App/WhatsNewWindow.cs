@@ -12,14 +12,18 @@ internal static class WhatsNewWindow
     /// <summary>The newest changes first. Keep it to what a player notices; only the first <see cref="Shown"/> are listed.</summary>
     public static readonly (string Title, string Text)[] Changes =
     [
+        ("Clients not in use stay behind",
+            "Lower the client count (or pick a layout with fewer windows) and the clients without a slot are never left on top: they go behind the main window – or are minimised, Settings › Windows – and Your squad shows them as \"Not in use\". Raise the count and they get their slots back in number order."),
+        ("No full-size window on top",
+            "A follower that should float on top is never left on top while the game has made it much bigger than its slot: WoWBoxer puts it behind the main window and says so. It gives up after a few tries instead of resizing a window for 30 s. Tray › Release on top takes every window off \"on top\" in one click."),
+        ("The main lands in the main slot",
+            "The first client you start gets window 1, however fast each one loads, and WoWBoxer remembers who sits where – also after a restart. Each new login screen shows its number and the account you picked for it. Identify is now in the Your squad header."),
         ("Follower volume slider",
             "Turn on Sound follows the main window and a Followers slider opens right under it (Setup and Settings): 0 % mutes the other clients, 100 % plays them at their own level – live while you drag, and remembered. The main window always plays at its own level. Only Windows' volume mixer changes."),
         ("Same preset, same sizes",
             "Each layout keeps its own window rules, and a preset's sizes follow them. Settings › Window rules now says when a layout's rules differ from the defaults (for example Narrowest shape 5:4) and puts them back with one click."),
         ("Swap hotkeys: says which WoWBoxer has them",
             "With two WoWBoxers open (for example a test build), a swap hotkey the other one holds now says so, with Take over to ask it to let go. When it quits, your hotkeys work again by themselves."),
-        ("The WoWBoxer Offhand companion (alpha)",
-            "Your squad's bags, quests, gold and XP on another monitor: tick \"Use the WoWBoxer Offhand companion\" under the layout. It runs in your leader's client through the WoWBoxer Team Screen add-on (WoWBoxer checks it is installed), keeps the game on monitor 1, and shows +1 on the client count. Only windows move – nothing is sent to the game."),
         ("Action bars: the WoWBoxer AddOn fits them",
             "When the WoWBoxer AddOn fits the bars in each window, WoWBoxer no longer lowers WoW's UI Scale – the two worked against each other – and puts your own UI Scale back (while the clients are closed; it tells you once). Without the AddOn, Auto-fit stops at UI Scale 0.75, and windows that would need less say \"Needs the AddOn\" on the map."),
         ("Window swap: no more back and forth",

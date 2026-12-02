@@ -465,7 +465,7 @@ public sealed class LayoutCanvas : FrameworkElement
         }
         _shown = shown;
         // the Offhand companion: the leader's window also covers this monitor, the Team Screen add-on fills it
-        if (!Compact && Profile is { MainSpans: true } spanning && Monitors is { Count: > 1 } all
+        if (BuildFeatures.OffhandCompanion && !Compact && Profile is { MainSpans: true } spanning && Monitors is { Count: > 1 } all
             && spanning.Slots.FirstOrDefault(s => s.Span) is { } spanSlot
             && LayoutEngine.SecondScreen(spanning, Core.Monitors.Find(all, spanSlot.Monitor) ?? Core.Monitors.Primary(all), all) is { } companion)
         {
