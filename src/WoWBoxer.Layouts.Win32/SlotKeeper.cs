@@ -21,6 +21,8 @@ public sealed class SlotKeeper
     private readonly Dictionary<nint, int> _held = [];            // steps in a row the game held that same other rect
     private readonly Dictionary<nint, int> _missed = [];          // steps (after loading) the window was not in place, this round
     private readonly HashSet<nint> _gaveUp = [];
+    private readonly Dictionary<nint, int> _parked = [];          // not in use: window -> its number - 1 (the slot it had, or gets back first)
+    private List<(nint Window, int Number)> _notInUse = [];
 
     /// <summary>
     /// The game put the window back to the same other place/size this many steps in a row (one step = 1 s): WoWBoxer
@@ -47,6 +49,18 @@ public sealed class SlotKeeper
 
     public IReadOnlyDictionary<nint, int> Slots => _slots;
 
+    /// <summary>
+    /// Open squad windows without a slot – fewer slots than clients (client count lowered, another layout) – with their
+    /// number, lowest first. A window that lost its slot keeps that slot's number and gets it back first when there are
+    /// slots again; the highest numbers lose their slot first (#help 2026-12-02: with Overlays, lowering the client count
+    /// left the followers floating on top of the main). Windows still waiting for an earlier client (launch order) are
+    /// not in this list.
+    /// </summary>
+    public IReadOnlyList<(nint Window, int Number)> NotInUse => _notInUse;
+
+    /// <summary>True for an open squad window that has no slot (see <see cref="NotInUse"/>).</summary>
+    public bool IsNotInUse(nint h) => _parked.ContainsKey(h);
+
     /// <summary>The time (tests move it forward instead of waiting).</summary>
     public Func<DateTime> Clock { get; init; } = () => DateTime.UtcNow;
 
@@ -70,14 +84,25 @@ public sealed class SlotKeeper
         Func<WindowInfo, int>? remembered = null, Func<WindowInfo, bool>? waits = null)
     {
         var open = windows.Select(w => w.Handle).ToHashSet();
+        foreach (var h in _parked.Keys.Where(h => !open.Contains(h)).ToList()) _parked.Remove(h);
         var removed = new List<(nint, int)>();
-        foreach (var (h, slot) in _slots.Where(kv => !open.Contains(kv.Key) || kv.Value >= slotCount).ToList())
+        foreach (var (h, slot) in _slots.Where(kv => !open.Contains(kv.Key) || kv.Value >= slotCount).OrderBy(kv => kv.Value).ToList())
         {
             Forget(h);
             removed.Add((h, slot));
+            if (open.Contains(h)) _parked[h] = slot;   // still open: not in use, keeps its number
         }
         var added = new List<(nint, int)>();
-        var fresh = windows.Where(w => !_slots.ContainsKey(w.Handle)).ToList();
+        // Not in use first, lowest number first: each gets its own slot back, else the first free one.
+        foreach (var (h, number) in _parked.OrderBy(kv => kv.Value).ToList())
+        {
+            var k = number < slotCount && !_slots.ContainsValue(number) ? number : FirstFree(slotCount);
+            if (k < 0) break;
+            _parked.Remove(h);
+            Assign(h, k);
+            added.Add((h, k));
+        }
+        var fresh = windows.Where(w => !_slots.ContainsKey(w.Handle) && !_parked.ContainsKey(w.Handle)).ToList();
         if (remembered is not null)
             foreach (var w in fresh.ToList())
             {
@@ -99,13 +124,28 @@ public sealed class SlotKeeper
         foreach (var w in fresh)
         {
             if (waits?.Invoke(w) == true) break;   // launch order: the later clients wait too
-            var free = Enumerable.Range(0, slotCount).FirstOrDefault(s => !_slots.ContainsValue(s), -1);
-            if (free < 0) break;   // more windows than slots: the rest are left alone
+            var free = FirstFree(slotCount);
+            if (free < 0)
+            {
+                // more windows than slots: the rest are not in use, numbered after the slots in launch order
+                var used = _parked.Values.ToHashSet();
+                var next = slotCount;
+                foreach (var extra in fresh.SkipWhile(f => f.Handle != w.Handle))
+                {
+                    while (used.Contains(next)) next++;
+                    _parked[extra.Handle] = next;
+                    used.Add(next);
+                }
+                break;
+            }
             Assign(w.Handle, free);
             added.Add((w.Handle, free));
         }
+        _notInUse = _parked.OrderBy(kv => kv.Value).Select(kv => (kv.Key, kv.Value + 1)).ToList();
         return (added, removed);
     }
+
+    private int FirstFree(int slotCount) => Enumerable.Range(0, slotCount).FirstOrDefault(s => !_slots.ContainsValue(s), -1);
 
     /// <summary>
     /// One step: windows in their first 30 s are placed (again), then nudged once. A window that keeps refusing to move
@@ -190,11 +230,20 @@ public sealed class SlotKeeper
     /// <summary>Puts back a mapping (undo). Windows that closed meanwhile are skipped.</summary>
     public void Restore(IReadOnlyDictionary<nint, int> slots)
     {
-        var keep = _slots.Keys.ToList();
+        var keep = _slots.ToDictionary(kv => kv.Key, kv => kv.Value);
         _slots.Clear();
         foreach (var (h, slot) in slots)
-            if (keep.Contains(h)) _slots[h] = slot;
-        foreach (var h in keep.Where(h => !_slots.ContainsKey(h))) Forget(h);
+            if (keep.ContainsKey(h) || _parked.ContainsKey(h))
+            {
+                _slots[h] = slot;
+                if (_parked.Remove(h)) Assign(h, slot);
+            }
+        foreach (var (h, slot) in keep.Where(kv => !_slots.ContainsKey(kv.Key)))
+        {
+            Forget(h);
+            _parked[h] = slot;   // still open (a closed one is dropped at the next Sync): not in use
+        }
+        _notInUse = _parked.OrderBy(kv => kv.Value).Select(kv => (kv.Key, kv.Value + 1)).ToList();
         _titled.Clear();   // titles follow the slot's name
     }
 

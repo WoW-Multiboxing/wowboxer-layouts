@@ -58,8 +58,6 @@ internal sealed class CliOptions
           --monitor primary|N               monitor for the main window (default: primary)
           --min-aspect 1.25                 width/height below which WoW letterboxes (default 5:4)
           --taskbar                         use the whole screen, including the taskbar area
-          --span-main                       main window over both monitors (side/overlay, 2-5 clients); writes the
-                                            WoWBoxerTopology data add-on for the Team Screen into each installed client
           --borderless                      remove title bars (off by default: WoW may draw its UI at the wrong size)
           --no-borderless                   keep title bars, also when the layout file says borderless
           --nudge                           shrink each window 2 px and back after placing (off by default)

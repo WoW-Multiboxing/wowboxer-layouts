@@ -41,6 +41,9 @@ public sealed class AppSettings
     public List<ClientSlotMemory> ClientSlots { get; set; } = [];
     /// <summary>Show each new client's slot - and the WoW account picked for it - on its login screen for a few seconds.</summary>
     public bool ShowSlotOnNewWindows { get; set; } = true;
+
+    /// <summary>Clients without a slot (fewer slots than clients): minimised instead of behind the main window.</summary>
+    public bool MinimizeNotInUse { get; set; }
     /// <summary>The UI Scale notice on the map that the user closed; it shows again only when its text changes.</summary>
     public string? DismissedUiScaleNotice { get; set; }
     /// <summary>The user's own hover-to-activate values from before the app first changed them; null = the app never changed them.</summary>

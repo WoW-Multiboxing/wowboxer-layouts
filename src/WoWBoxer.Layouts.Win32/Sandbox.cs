@@ -39,6 +39,7 @@ public static class Sandbox
     {
         Active = true;
         _monitors = monitors;
+        lock (Gate) Minimized.Clear();
     }
 
     public static IReadOnlyList<MonitorInfo> Monitors => _monitors;
@@ -119,6 +120,23 @@ public static class Sandbox
             Windows[h] = w with { Rect = ClientRule?.Invoke(rect) ?? rect };
             return true;
         }
+    }
+
+    private static readonly HashSet<nint> Minimized = [];
+
+    internal static void Minimize(nint h)
+    {
+        lock (Gate) Minimized.Add(h);
+    }
+
+    internal static void Restore(nint h)
+    {
+        lock (Gate) Minimized.Remove(h);
+    }
+
+    internal static bool IsMinimized(nint h)
+    {
+        lock (Gate) return Minimized.Contains(h);
     }
 
     internal static bool SetTopmost(nint h, bool top)

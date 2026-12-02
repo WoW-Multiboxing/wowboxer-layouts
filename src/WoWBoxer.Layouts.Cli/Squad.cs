@@ -8,6 +8,8 @@ internal static class Squad
 {
     public static SquadPlan Create(CliOptions o, int defaultClients)
     {
+        if (o.SpanMain && !BuildFeatures.OffhandCompanion)
+            throw new UsageException("--span-main (the Offhand companion) is switched off in this build.");
         var monitors = MonitorReader.GetMonitors();
         if (monitors.Count == 0) throw new InvalidOperationException("Windows reports no monitors.");
 

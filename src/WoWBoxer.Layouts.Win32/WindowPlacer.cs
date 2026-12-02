@@ -20,6 +20,7 @@ public static class WindowPlacer
         if (Sandbox.Active)
         {
             if (!Sandbox.IsFake(h)) return PlaceResult.Gone;
+            Sandbox.Restore(h);
             var topChanged = Sandbox.SetTopmost(h, OnTopRule.Effective(z, Sandbox.RectOf(h), rect) == ZOrder.Top);
             if (Sandbox.RectOf(h) == rect) return topChanged ? PlaceResult.Requested : PlaceResult.AlreadyThere;
             Sandbox.Move(h, rect);
@@ -68,6 +69,28 @@ public static class WindowPlacer
         if (behind != 0 && !IsWindow(behind)) behind = 0;
         return SetWindowPos(h, behind != 0 ? behind : HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOOWNERZORDER | NoActivateAsync);
     }
+
+    /// <summary>
+    /// A client without a slot ("not in use", fewer slots than clients): never on top of anything. Clears its "always on
+    /// top" and puts it right behind <paramref name="behind"/> (the main window; 0 = behind every window), or minimises it.
+    /// Never activates it; nothing is sent to the game. It gets its slot (and its slot's "on top") back from Place.
+    /// </summary>
+    public static bool Park(nint h, nint behind, bool minimize)
+    {
+        if (Sandbox.Active)
+        {
+            if (!Sandbox.IsFake(h)) return false;
+            Sandbox.SetTopmost(h, false);
+            if (minimize) Sandbox.Minimize(h);
+            return true;
+        }
+        if (!IsWindow(h)) return false;
+        ApplyZOrder(h, ZOrder.Normal);
+        return minimize ? ShowWindowAsync(h, SW_SHOWMINNOACTIVE) : SendBack(h, behind);
+    }
+
+    /// <summary>True if the window is minimised.</summary>
+    public static bool IsMinimized(nint h) => Sandbox.Active ? Sandbox.IsMinimized(h) : IsIconic(h);
 
     /// <summary>
     /// Shrinks the window 2 px and back, so WoW gets a fresh resize and redraws at the real size

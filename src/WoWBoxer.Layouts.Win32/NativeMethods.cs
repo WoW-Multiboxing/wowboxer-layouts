@@ -39,7 +39,7 @@ internal static unsafe partial class NativeMethods
 
     public static readonly nint HWND_TOPMOST = -1, HWND_NOTOPMOST = -2, HWND_BOTTOM = 1;
 
-    public const int SW_SHOWNOACTIVATE = 4;
+    public const int SW_SHOWNOACTIVATE = 4, SW_SHOWMINNOACTIVE = 7;
     public const uint GW_OWNER = 4;
     public const uint MONITORINFOF_PRIMARY = 1;
     public const uint WM_SETTEXT = 0x000C;
