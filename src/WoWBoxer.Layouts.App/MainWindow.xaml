@@ -88,6 +88,31 @@
                                 </Button>
                             </StackPanel>
 
+                            <!-- Support WoWBoxer: always in the title bar, red outline – seen every time, never a pop-up. A click opens Ko-fi
+                                 in the Ko-fi window (KofiWindow). -->
+                            <Button DockPanel.Dock="Right" Margin="0,0,22,0" VerticalAlignment="Center" Cursor="Hand" WindowChrome.IsHitTestVisibleInChrome="True"
+                                    Command="{Binding OpenKofiCommand}" AutomationProperties.AutomationId="TitleSupport" AutomationProperties.Name="Support WoWBoxer on Ko-fi"
+                                    ToolTip="Support WoWBoxer on Ko-fi – it stays free" ToolTipService.InitialShowDelay="200" FocusVisualStyle="{StaticResource GoldFocus}">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="B" CornerRadius="13" BorderThickness="1.5" BorderBrush="{StaticResource SupportRedBrush}" Background="#26B3201A" Padding="10,3,12,3">
+                                            <Border.Effect><DropShadowEffect ShadowDepth="0" BlurRadius="10" Color="#E0473F" Opacity="0.45" /></Border.Effect>
+                                            <ContentPresenter />
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="#59B3201A" /></Trigger>
+                                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="B" Property="Background" Value="#80B3201A" /></Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                                <StackPanel Orientation="Horizontal">
+                                    <Viewbox Width="14" Height="14" Margin="0,0,7,0" VerticalAlignment="Center">
+                                        <Canvas Width="24" Height="24"><Path Fill="{StaticResource SupportRedBrush}" Data="M12,20.6 C11.6,20.6 11.3,20.4 11,20.2 C6.2,16.2 2.6,13 2.6,8.9 C2.6,6 4.8,3.8 7.6,3.8 C9.4,3.8 11,4.8 12,6.3 C13,4.8 14.6,3.8 16.4,3.8 C19.2,3.8 21.4,6 21.4,8.9 C21.4,13 17.8,16.2 13,20.2 C12.7,20.4 12.4,20.6 12,20.6 Z" /></Canvas>
+                                    </Viewbox>
+                                    <TextBlock Text="SUPPORT" FontFamily="{StaticResource DisplayFont}" FontSize="12" Foreground="{StaticResource ParchmentBrush}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+
                             <!-- squad status: green = all connected, pulsing gold = awaiting clients, amber = a window left its slot, grey = paused -->
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,18,0"
                                         ToolTip="Started: the app puts each WoW window of the squad in its slot. Stopped: it leaves every window alone. Start and Stop are at the bottom right and in the tray menu.">

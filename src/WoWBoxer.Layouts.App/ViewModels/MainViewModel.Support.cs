@@ -7,8 +7,9 @@ namespace WoWBoxer.Layouts.App.ViewModels;
 
 /// <summary>
 /// Support WoWBoxer on Ko-fi: the heart next to Discord and YouTube, the About block, and one friendly card in Setup
-/// after a week of use and five squad starts (<see cref="SupportCard"/>). Only a link that opens the default browser;
-/// the card never takes focus, nothing is counted or sent anywhere.
+/// after a week of use and five squad starts (<see cref="SupportCard"/>), plus a red "Support" pill in the title bar.
+/// A click opens Ko-fi's own page in the Ko-fi window (KofiWindow) or, with "Continue in browser", the default browser.
+/// The card never takes focus; nothing is counted or sent anywhere.
 /// </summary>
 public sealed partial class MainViewModel
 {
@@ -22,7 +23,7 @@ public sealed partial class MainViewModel
 
     private SupportCard CreateSupport()
     {
-        var card = new SupportCard(_settings, () => DateTime.UtcNow, OpenUrl, _settings.Save);
+        var card = new SupportCard(_settings, () => DateTime.UtcNow, OpenKofiInApp, _settings.Save);
         card.Changed += () =>
         {
             OnPropertyChanged(nameof(SupportCardVisible));
@@ -36,8 +37,19 @@ public sealed partial class MainViewModel
     /// <summary>Snoozed or dismissed: Settings shows "Show the support card again".</summary>
     public bool SupportCardHidden => Support.IsHidden;
 
-    public ICommand OpenKofiCommand => field ??= new RelayCommand(() => OpenUrl(Community.Links.Kofi));
+    /// <summary>Set by MainWindow: shows the Ko-fi window for a Ko-fi page. Without it (tests) Ko-fi opens in the browser.</summary>
+    public Action<string>? ShowKofiWindow { get; set; }
+
+    private void OpenKofiInApp(string url)
+    {
+        if (ShowKofiWindow is { } show) show(url);
+        else OpenUrl(url);
+    }
+
+    public ICommand OpenKofiCommand => field ??= new RelayCommand(() => OpenKofiInApp(Community.Links.Kofi));
+    public ICommand OpenKofiInBrowserCommand => field ??= new RelayCommand(() => OpenUrl(Community.Links.Kofi));
     public ICommand SupportCoffeeCommand => field ??= new RelayCommand(() => Support.Coffee(Community.Links.Kofi));
+    public ICommand SupportBrowserCommand => field ??= new RelayCommand(() => Support.Coffee(Community.Links.Kofi, OpenUrl));
     public ICommand SupportLaterCommand => field ??= new RelayCommand(Support.Later);
     public ICommand SupportNeverCommand => field ??= new RelayCommand(Support.Never);
     public ICommand ShowSupportCardAgainCommand => field ??= new RelayCommand(() =>

@@ -986,7 +986,7 @@
             </DockPanel>
         </ContentControl>
 
-        <!-- the one-time Ko-fi card: a banner above the footer – never a dialog, never over the map, never takes focus -->
+        <!-- the Ko-fi card: a banner above the footer – never a dialog, never over the map, never takes focus -->
         <views:SupportCardView Grid.Row="2" Grid.ColumnSpan="5" Margin="0,0,0,12" Visibility="{Binding SupportCardVisible, Converter={x:Static app:BoolVisibility.Instance}}" />
 
         <!-- ===== Footer: undo/reset, saved, and the one button ===== -->

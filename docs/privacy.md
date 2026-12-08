@@ -21,10 +21,13 @@ switch (**Check for updates**) turns this off too, so with it off the app uses n
 Opening a link (the Discord, YouTube and website icons, or "Post in Discord") opens it in your browser – that is you
 visiting the site, not the app sending anything.
 
-**Ko-fi (Support WoWBoxer).** The heart in the status bar, the About block and the one-time support card are just a link:
-clicking it opens `ko-fi.com` in your browser; the app sends nothing and nothing from Ko-fi loads inside the app. The
-card's own state (when the app first ran, how often a squad came up complete, "Maybe later" / "Don't show this again")
-is a few plain fields in `settings.json` – only the card reads them; nothing is counted for anyone else.
+**Ko-fi (Support WoWBoxer).** The red Support button in the title bar, the heart in the status bar, the About block and
+the support card open Ko-fi only when you click them: either Ko-fi's own page in a WoWBoxer window (Microsoft Edge
+WebView2) or, with "Continue in browser", `ko-fi.com` in your default browser. Ko-fi (and its card or PayPal checkout)
+handles any payment; WoWBoxer never sees it, reads nothing from the page and sends nothing. Cookies from that window are
+kept on your PC in WoWBoxer's own folder (`%LOCALAPPDATA%\WoWBoxer\Layouts\WebView2`). The card's own state (when the
+app first ran, how often a squad came up complete, "Maybe later" / "Don't show this again") is a few plain fields in
+`settings.json` – only the card reads them; nothing is counted for anyone else.
 
 The installer may also download the .NET 10 Desktop Runtime from Microsoft, once, if your PC does not have it.
 

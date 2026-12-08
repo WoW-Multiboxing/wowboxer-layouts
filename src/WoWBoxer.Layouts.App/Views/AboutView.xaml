@@ -24,7 +24,7 @@
                         <TextBlock Style="{StaticResource H2}" FontSize="14" Text="Licence" />
                         <TextBlock Style="{StaticResource Body}" Margin="0,6,0,0" Text="MIT licence. Use it, share it, change it." />
                         <TextBlock Style="{StaticResource H2}" FontSize="14" Text="Privacy" Margin="0,16,0,0" />
-                        <TextBlock Style="{StaticResource Body}" Margin="0,6,0,0" Text="No telemetry and no accounts. Layouts, settings and logs stay on your PC. The only network calls are the update check and, once a day, the list of community links – one switch in Settings turns both off. The Ko&#x2011;fi link only opens your browser." />
+                        <TextBlock Style="{StaticResource Body}" Margin="0,6,0,0" Text="No telemetry and no accounts. Layouts, settings and logs stay on your PC. The only network calls are the update check and, once a day, the list of community links – one switch in Settings turns both off. Ko&#x2011;fi's page loads only when you click Support – in a WoWBoxer window or your browser; Ko&#x2011;fi handles the payment." />
                     </StackPanel>
                     <StackPanel Grid.Column="2">
                         <TextBlock Style="{StaticResource H2}" FontSize="14" Text="Credits" />
@@ -38,8 +38,8 @@
                 <TextBlock Style="{StaticResource Body}" Margin="0,26,0,8" TextAlignment="Center" Text="Join the WoWBoxer Discord – tips, layouts and help." />
                 <v:CommunityBar HorizontalAlignment="Center" IconSize="22" ShowLabels="True" />
 
-                <!-- Support WoWBoxer: the same words as the one-time card; a plain link to Ko-fi in the default browser -->
-                <Border Margin="40,24,40,0" Padding="20,14,20,16" CornerRadius="8" BorderBrush="{StaticResource GoldLoBrush}" BorderThickness="1" AutomationProperties.AutomationId="AboutSupport">
+                <!-- Support WoWBoxer: the same words as the card; Ko-fi in the Ko-fi window, or the browser -->
+                <Border Margin="40,24,40,0" Padding="20,14,20,16" CornerRadius="8" BorderBrush="{StaticResource SupportRedBrush}" BorderThickness="1.5" AutomationProperties.AutomationId="AboutSupport">
                     <Border.Background>
                         <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#1A1913" Offset="0" /><GradientStop Color="#0F1119" Offset="1" /></LinearGradientBrush>
                     </Border.Background>
@@ -47,12 +47,14 @@
                         <TextBlock Style="{StaticResource H2}" FontSize="14" Text="Support WoWBoxer" HorizontalAlignment="Center" />
                         <TextBlock Style="{StaticResource Body}" Margin="0,8,0,0" TextAlignment="Center"
                                    Text="WoWBoxer is free and open source – no paid features, ever. Every WoW patch means a new round of testing and fixes, and the domain and code signing cost real money. If WoWBoxer saved you an evening, a coffee keeps it going." />
-                        <Button Margin="0,12,0,0" HorizontalAlignment="Center" Padding="16,6" Command="{Binding OpenKofiCommand}"
-                                AutomationProperties.AutomationId="AboutKofi" AutomationProperties.Name="Buy me a coffee, 3 euro – opens Ko-fi in your browser"
-                                ToolTip="Opens ko-fi.com in your browser. One-off, no account needed.">
-                            <TextBlock Text="Buy me a coffee (3 €)" />
+                        <Button Margin="0,12,0,0" HorizontalAlignment="Center" Style="{StaticResource SupportButton}" Command="{Binding OpenKofiCommand}"
+                                AutomationProperties.AutomationId="AboutKofi" AutomationProperties.Name="Buy me a coffee, 5 euro – opens Ko-fi in WoWBoxer"
+                                ToolTip="Opens Ko-fi right here in WoWBoxer – pick your coffees and pay by card or PayPal. No account needed.">
+                            <TextBlock Text="Buy me a coffee (5 €)" />
                         </Button>
-                        <TextBlock Style="{StaticResource Muted}" Margin="0,8,0,0" FontSize="11" TextAlignment="Center" Text="One-off, no account needed. Thank you – Jakob" />
+                        <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Center" Margin="0,8,0,0" FontSize="12" Content="Continue in browser ↗"
+                                Command="{Binding OpenKofiInBrowserCommand}" AutomationProperties.AutomationId="AboutKofiBrowser" ToolTip="Opens ko-fi.com in your default browser instead" />
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,8,0,0" FontSize="11" TextAlignment="Center" Text="No account needed. Thank you – Jakob" />
                     </StackPanel>
                 </Border>
 

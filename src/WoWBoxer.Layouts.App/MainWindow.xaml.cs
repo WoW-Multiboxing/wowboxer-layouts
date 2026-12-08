@@ -23,6 +23,7 @@ public partial class MainWindow : Window, IUserDialogs
         ViewModel.FirstRunRequested += () => FirstRunWindow.Show(this);
         ViewModel.ReportRequested += () => ReportWindow.Show(this, ViewModel.BuildReport(), ViewModel.SaveFullReport, Community.Links.DiscordHelp, url => ViewModel.OpenUrlCommand.Execute(url));
         DataContext = ViewModel;
+        ViewModel.ShowKofiWindow = ShowKofi;
         SlideOpen.Animate = () => ViewModel.Animations;
 
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
@@ -144,6 +145,22 @@ public partial class MainWindow : Window, IUserDialogs
             foreach (var o in overlays) o.Close();
         };
         timer.Start();
+    }
+
+    private KofiWindow? _kofi;
+
+    /// <summary>The Ko-fi window, opened by a click on a Support button (one at a time; a second click brings it forward).</summary>
+    private void ShowKofi(string url)
+    {
+        if (_kofi is { } open)
+        {
+            if (open.WindowState == WindowState.Minimized) open.WindowState = WindowState.Normal;
+            open.Activate();
+            return;
+        }
+        _kofi = new KofiWindow(url, () => ViewModel.OpenKofiInBrowserCommand.Execute(null)) { Owner = this };
+        _kofi.Closed += (_, _) => _kofi = null;
+        _kofi.Show();
     }
 }
 

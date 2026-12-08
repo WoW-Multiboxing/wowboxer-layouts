@@ -9,21 +9,23 @@ public interface ISupportCardSettings
     int SquadStarts { get; set; }
     /// <summary>"Maybe later": not before this time.</summary>
     DateTime? SupportCardSnoozedUntil { get; set; }
-    /// <summary>"Don't show this again", or the coffee was bought: never again (Settings › Windows can reset it).</summary>
+    /// <summary>"Don't show this again": never again (Settings › Windows can reset it).</summary>
     bool SupportCardDismissed { get; set; }
 }
 
 /// <summary>
-/// The one-time Ko-fi card ("Keep WoWBoxer free and updated"). Shown after the app did its job for a while – installed
+/// The Ko-fi card ("Keep WoWBoxer free and updated"). Shown after the app did its job for a while – installed
 /// for <see cref="MinDays"/> days and <see cref="MinSquadStarts"/> complete squad starts – at most once per session,
-/// only while the app is idle, and never again after "Don't show this again" or a click on the coffee. "Maybe later"
-/// waits <see cref="SnoozeDays"/> days. The card only opens a link in the default browser; it never takes focus.
+/// only while the app is idle, and never again after "Don't show this again". "Maybe later" waits <see cref="SnoozeDays"/>
+/// days; after a coffee it may come back once more after <see cref="ThanksDays"/> days (no wording about repeating).
+/// The card only opens Ko-fi (in the app's Ko-fi window or the default browser); it never takes focus.
 /// </summary>
 public sealed class SupportCard(ISupportCardSettings settings, Func<DateTime> utcNow, Action<string> openUrl, Action save)
 {
     public const int MinDays = 7;
     public const int MinSquadStarts = 5;
     public const int SnoozeDays = 30;
+    public const int ThanksDays = 90;
 
     private bool _shownThisSession;
 
@@ -71,11 +73,14 @@ public sealed class SupportCard(ISupportCardSettings settings, Func<DateTime> ut
         return true;
     }
 
-    /// <summary>"Buy me a coffee (3 €)": opens Ko-fi in the default browser; the card is done for good.</summary>
-    public void Coffee(string url)
+    /// <summary>
+    /// "Buy me a coffee (5 €)" or "Continue in browser": opens Ko-fi (with <paramref name="open"/>, else the constructor's
+    /// opener); the card rests for <see cref="ThanksDays"/> days. Whether anything was paid is never known or asked.
+    /// </summary>
+    public void Coffee(string url, Action<string>? open = null)
     {
-        openUrl(url);
-        settings.SupportCardDismissed = true;
+        (open ?? openUrl)(url);
+        settings.SupportCardSnoozedUntil = utcNow().AddDays(ThanksDays);
         Close();
     }
 

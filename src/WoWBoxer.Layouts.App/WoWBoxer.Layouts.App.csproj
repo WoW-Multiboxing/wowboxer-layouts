@@ -21,6 +21,8 @@
 
   <ItemGroup>
     <!-- Installer + delta updates from GitHub Releases (docs/plan.md §3). -->
+    <!-- The Ko-fi window (KofiWindow): Ko-fi's own page in Edge WebView2, only after a click on a Support button. -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
     <PackageReference Include="Velopack" Version="1.2.161" />
   </ItemGroup>
 

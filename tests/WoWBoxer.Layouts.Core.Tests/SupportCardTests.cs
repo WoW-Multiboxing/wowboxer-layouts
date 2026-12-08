@@ -111,7 +111,7 @@ public class SupportCardTests
     // ---------- the buttons (what the view model's commands call) ----------
 
     [Fact]
-    public void Buy_me_a_coffee_opens_kofi_and_never_shows_again()
+    public void Buy_me_a_coffee_opens_kofi_and_rests_for_ninety_days()
     {
         var rig = new Rig();
         rig.Card.TryShow(idle: true);
@@ -120,9 +120,25 @@ public class SupportCardTests
 
         Assert.Equal(["https://ko-fi.com/wowboxer"], rig.Opened);
         Assert.False(rig.Card.IsVisible);
-        Assert.True(rig.Settings.SupportCardDismissed);
+        Assert.False(rig.Settings.SupportCardDismissed);
+        Assert.Equal(Now.AddDays(90), rig.Settings.SupportCardSnoozedUntil);
         Assert.True(rig.Saves > 0);
-        Assert.False(SupportCard.IsDue(rig.Settings, Now.AddYears(1)));
+        Assert.False(SupportCard.IsDue(rig.Settings, Now.AddDays(89.9)));
+        Assert.True(SupportCard.IsDue(rig.Settings, Now.AddDays(90)));
+    }
+
+    [Fact]
+    public void Continue_in_browser_uses_its_own_opener()
+    {
+        var rig = new Rig();
+        rig.Card.TryShow(idle: true);
+        var browser = new List<string>();
+
+        rig.Card.Coffee("https://ko-fi.com/wowboxer", browser.Add);
+
+        Assert.Empty(rig.Opened);
+        Assert.Equal(["https://ko-fi.com/wowboxer"], browser);
+        Assert.Equal(Now.AddDays(90), rig.Settings.SupportCardSnoozedUntil);
     }
 
     [Fact]

@@ -39,6 +39,9 @@
     <SolidColorBrush x:Key="OkBrush" Color="#8CCB7A" />
     <SolidColorBrush x:Key="WarnBrush" Color="#E6B455" />
     <SolidColorBrush x:Key="NoBrush" Color="#E37A7E" />
+    <!-- Support WoWBoxer (Ko-fi): the one red accent outside Start – the title-bar pill, the heart, the card's outline -->
+    <SolidColorBrush x:Key="SupportRedBrush" Color="#E0473F" />
+    <SolidColorBrush x:Key="SupportRedDeepBrush" Color="#B3201A" />
     <SolidColorBrush x:Key="FieldBrush" Color="#0D1018" />
 
     <LinearGradientBrush x:Key="GoldGradient" StartPoint="0,0" EndPoint="0,1">
@@ -306,6 +309,38 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="#F5DC93" /></Trigger>
                         <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- "Buy me a coffee (5 €)": a small red button (the big red one stays Start's) -->
+    <Style x:Key="SupportButton" TargetType="Button">
+        <Setter Property="Foreground" Value="{StaticResource ParchmentBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Padding" Value="16,7" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource GoldFocus}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Body" CornerRadius="5" BorderThickness="1" BorderBrush="{StaticResource GoldLoBrush}" Padding="{TemplateBinding Padding}">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#C42A22" Offset="0" /><GradientStop Color="#8A140F" Offset="1" /></LinearGradientBrush>
+                        </Border.Background>
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Body" Property="BorderBrush" Value="{StaticResource GoldHiBrush}" />
+                            <Setter TargetName="Body" Property="Background">
+                                <Setter.Value>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#DA3A30" Offset="0" /><GradientStop Color="#A01A13" Offset="1" /></LinearGradientBrush>
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Body" Property="Opacity" Value="0.85" /></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>

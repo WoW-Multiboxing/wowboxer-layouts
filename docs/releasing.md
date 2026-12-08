@@ -55,7 +55,7 @@ PC. The script converts the pictures to WebP and writes `manifest.json`:
 - `release.yml` renders it again from the release's own build into `docs/screenshots/site/` and attaches
   `site-screenshots.zip`. If rendering ever fails on the runner, the committed set is attached instead (warning in the log).
 - `WoWBoxer.exe --demo` opens the same demo for a look by hand; it runs next to an open WoWBoxer.
-- `--support-card` (hidden; the Dev build and `--demo` only, ignored by the normal app) shows the one-time Ko-fi card
+- `--support-card` (hidden; the Dev build and `--demo` only, ignored by the normal app) shows the Ko-fi card
   without waiting for a week of use and five squad starts; "Maybe later" and "Don't show this again" still count, so
   they can be tested across restarts (Settings › Windows › "Show the support card again" resets them). The screenshot
   set always includes the card (`support-card.png`).
