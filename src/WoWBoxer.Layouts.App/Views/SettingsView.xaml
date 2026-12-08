@@ -71,6 +71,17 @@
                         <TextBlock Style="{StaticResource H2}" Text="Windows" />
                         <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding RenameWindows}"><TextBlock Text="Title WoW windows with the character names" /></CheckBox>
                         <TextBlock Style="{StaticResource Explain}" Text="The game windows become &quot;WoW - name&quot; on the taskbar, for windows with a character name." />
+                        <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding ShowSlotOnNewWindows}" AutomationProperties.AutomationId="ShowSlotOnNewWindows"><TextBlock Text="Show the window number on each new login screen" /></CheckBox>
+                        <TextBlock Style="{StaticResource Explain}" Text="For 10 seconds a new WoW window shows its number, role and the WoW account you picked for it (▾ in Your squad), so the right account goes into the right window. The first client you start gets window 1. A label only – nothing is sent to the game." />
+                        <DockPanel Margin="0,8,0,0">
+                            <TextBlock Text="Clients not in use" FontSize="12.5" VerticalAlignment="Center" Margin="0,0,10,0" />
+                            <ComboBox SelectedIndex="{Binding NotInUseChoice}" Width="200" HorizontalAlignment="Left" AutomationProperties.AutomationId="NotInUseChoice"
+                                      AutomationProperties.Name="Clients not in use">
+                                <ComboBoxItem Content="Behind the main window" />
+                                <ComboBoxItem Content="Minimize" />
+                            </ComboBox>
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource Explain}" Text="When there are fewer slots than open clients (you lowered the client count or picked another layout), the highest numbers have no slot. They are never on top of anything: they go behind the main window, or are minimised. When there are slots again, they get them back in number order." />
                         <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding Animations}"><TextBlock Text="Animations" /></CheckBox>
                         <TextBlock Style="{StaticResource Explain}" Text="Windows glide into place on the map, and waiting slots pulse. Turn off for a calmer screen." />
                         <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding StartPlacingOnOpen}" AutomationProperties.AutomationId="StartPlacingOnOpen"><TextBlock Text="Start placing windows when the app opens" /></CheckBox>

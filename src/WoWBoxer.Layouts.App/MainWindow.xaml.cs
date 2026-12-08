@@ -28,6 +28,12 @@ public partial class MainWindow : Window, IUserDialogs
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
         Closed += (_, _) => SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
         StateChanged += (_, _) => FitMaximised();
+        // Never partly off the screen: on a small or highly scaled screen 1440×900 does not fit (#help 2026-12-08)
+        Loaded += (_, _) => KeepOnScreen();
+        IsVisibleChanged += (_, e) =>
+        {
+            if (e.NewValue is true) Dispatcher.BeginInvoke(DispatcherPriority.Loaded, KeepOnScreen);
+        };
 
         // Enter in a text box commits it (bindings update on lost focus).
         AddHandler(KeyDownEvent, new KeyEventHandler((_, e) =>
@@ -106,8 +112,25 @@ public partial class MainWindow : Window, IUserDialogs
 
     private void OnActivityClosed(object? sender, EventArgs e) => ActivityToggle.IsChecked = false;
 
-    private void OnDisplaySettingsChanged(object? sender, EventArgs e) =>
+    private void OnDisplaySettingsChanged(object? sender, EventArgs e)
+    {
         Dispatcher.BeginInvoke(ViewModel.RefreshMonitors);
+        Dispatcher.BeginInvoke(DispatcherPriority.Background, KeepOnScreen);
+    }
+
+    /// <summary>
+    /// Keeps this window inside its monitor's work area: no larger than it, title bar and menu always on screen. Its
+    /// minimum size gives way on a screen smaller than that (a 1366×768 laptop at 125 % has about 1093×582 to offer).
+    /// </summary>
+    private void KeepOnScreen()
+    {
+        if (Demo.On || WindowState != WindowState.Normal || !IsVisible) return;
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd == 0 || OwnWindow.Misfit(hwnd) is not { } fit) return;
+        MinWidth = Math.Min(MinWidth, Math.Floor(fit.Rect.Width / fit.Scale));
+        MinHeight = Math.Min(MinHeight, Math.Floor(fit.Rect.Height / fit.Scale));
+        OwnWindow.MoveTo(hwnd, fit.Rect);
+    }
 
     // ---------- IUserDialogs ----------
 
@@ -134,10 +157,10 @@ public partial class MainWindow : Window, IUserDialogs
     public void CopyToClipboard(string text) => Clipboard.SetText(text);
 
     /// <summary>Big click-through numbers on top of each WoW window for a few seconds. They never take focus.</summary>
-    public void ShowIdentify(IReadOnlyList<(PixelRect Rect, string Number, string Caption)> labels)
+    public void ShowIdentify(IReadOnlyList<(PixelRect Rect, string Number, string Caption)> labels, TimeSpan? duration = null)
     {
         var overlays = labels.Select(l => IdentifyOverlay.Show(l.Rect, l.Number, l.Caption)).ToList();
-        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
+        var timer = new DispatcherTimer { Interval = duration ?? TimeSpan.FromSeconds(4) };
         timer.Tick += (_, _) =>
         {
             timer.Stop();

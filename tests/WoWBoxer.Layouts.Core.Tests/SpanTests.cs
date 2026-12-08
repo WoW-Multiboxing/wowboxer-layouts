@@ -3,6 +3,10 @@ namespace WoWBoxer.Layouts.Core.Tests;
 /// <summary>"Main window over both monitors" and the Team Screen's topology data (wowboxer-teamscreen docs/topology.md).</summary>
 public class SpanTests
 {
+    /// <summary>The Offhand companion is switched off in every normal build (owner, 2026-12-02; docs/offhand.md).</summary>
+    [Fact]
+    public void The_Offhand_companion_is_off_in_this_build() => Assert.False(BuildFeatures.OffhandCompanion);
+
     /// <summary>The owner's PC: G27qe-20 2560×1440 (taskbar 48 px) and Acer XB240H 1920×1080 to its right, top edges level.</summary>
     private static readonly IReadOnlyList<MonitorInfo> Owner =
     [

@@ -121,7 +121,7 @@ internal static class Screenshots
         // 8) The tray menu, over the app's corner as it pops up from the taskbar
         vm.SelectedTab = AppTab.Setup;
         vm.SelectedSlotIndex = -1;
-        await Snap("tray-menu", "Tray menu", "The WoWBoxer tray menu: Open WoWBoxer, Open missing WoW clients, Re-arrange, Identify windows, Stop placing windows, Hover to activate windows, Report a problem and Quit.",
+        await Snap("tray-menu", "Tray menu", "The WoWBoxer tray menu: Open WoWBoxer, Open missing WoW clients, Re-arrange, Identify windows, Release on top, Stop placing windows, Hover to activate windows, Report a problem and Quit.",
             "Everything you need mid-raid is one right-click away in the tray.", () => WithTrayMenu(Render(content), trayMenu()));
 
         // 9) First start: the welcome screen over the app

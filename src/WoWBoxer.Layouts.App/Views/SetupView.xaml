@@ -750,20 +750,31 @@
                                     AdvancedEditing="{Binding AdvancedEditing}" SwapOnDrop="{Binding SwapOnDrop}" SnapEnabled="{Binding SnapEnabled}" ShowGrid="{Binding ShowGrid}"
                                     LockAspect="{Binding LockAspect}" SelectedIndices="{Binding SelectedIndices, Mode=TwoWay}"
                                     PreviewTiles="{Binding PreviewTiles}" PreviewArea="{Binding PreviewArea}" PickingArea="{Binding PickingArea}" AutomationProperties.AutomationId="LayoutMap" />
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Top">
                     <!-- window swap is on but a party has no main slot yet -->
-                    <Border Style="{StaticResource TipBox}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,4,0,0" MaxWidth="520"
+                    <Border Style="{StaticResource TipBox}" HorizontalAlignment="Center" Margin="0,4,0,0" MaxWidth="520"
                             Visibility="{Binding MainSlotHint, Converter={x:Static app:BoolVisibility.Instance}}">
                         <TextBlock Text="{Binding MainSlotHint}" Foreground="{StaticResource GoldHiBrush}" FontSize="12" TextWrapping="Wrap" AutomationProperties.AutomationId="MainSlotHint" />
                     </Border>
+                    <!-- clients without a slot (client count lowered, another layout) -->
+                    <Border Style="{StaticResource TipBox}" HorizontalAlignment="Center" Margin="0,4,0,0" MaxWidth="460"
+                            Visibility="{Binding NotInUseText, Converter={x:Static app:BoolVisibility.Instance}}">
+                        <TextBlock Text="{Binding NotInUseText}" Foreground="{StaticResource ParchmentBrush}" FontSize="12" TextWrapping="Wrap" AutomationProperties.AutomationId="NotInUseNote" />
+                    </Border>
+                    <!-- Auto-fit notice; ✕ closes it until its text changes -->
+                    <Border Style="{StaticResource TipBox}" HorizontalAlignment="Center" Margin="0,4,0,0" MaxWidth="460"
+                            Visibility="{Binding UiScaleNoticeShown, Converter={x:Static app:BoolVisibility.Instance}}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="✕" Command="{Binding DismissUiScaleNoticeCommand}" Margin="10,0,0,0" VerticalAlignment="Top"
+                                    FontSize="12" AutomationProperties.AutomationId="DismissUiScaleNotice" AutomationProperties.Name="Close the UI Scale note" ToolTip="Close this note – it comes back only when there is something new to say" />
+                            <TextBlock Text="{Binding UiScaleNoticeShown}" Foreground="#1EFF00" FontSize="12" TextWrapping="Wrap" AutomationProperties.AutomationId="UiScaleNotice" />
+                        </DockPanel>
+                    </Border>
+                    </StackPanel>
                     <!-- a monitor of the layout went away -->
                     <Border Style="{StaticResource TipBox}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,4" MaxWidth="460"
                             Visibility="{Binding MonitorNotice, Converter={x:Static app:BoolVisibility.Instance}}">
                         <TextBlock Text="{Binding MonitorNotice}" Foreground="{StaticResource WarnBrush}" FontSize="12" TextWrapping="Wrap" AutomationProperties.AutomationId="MonitorNotice" />
-                    </Border>
-                    <!-- Auto-fit notice -->
-                    <Border Style="{StaticResource TipBox}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,4,0,0" MaxWidth="460"
-                            Visibility="{Binding UiScaleNotice, Converter={x:Static app:BoolVisibility.Instance}}">
-                        <TextBlock Text="{Binding UiScaleNotice}" Foreground="#1EFF00" FontSize="12" TextWrapping="Wrap" AutomationProperties.AutomationId="UiScaleNotice" />
                     </Border>
                 </Grid>
             </Grid>
@@ -778,6 +789,9 @@
                             <Border.ToolTip><TextBlock MaxWidth="320" TextWrapping="Wrap" Text="{Binding SquadHint}" /></Border.ToolTip>
                             <TextBlock Text="?" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource GoldHiBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
+                        <Button DockPanel.Dock="Right" Content="Identify" Command="{Binding IdentifyCommand}" Padding="10,3" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center"
+                                AutomationProperties.AutomationId="SquadIdentify"
+                                ToolTip="Shows each window's number on top of the game for a few seconds (Ctrl+I). Wrong window in the main slot? Drag its row ⋮⋮ to the top – WoWBoxer remembers it." />
                         <TextBlock Style="{StaticResource H2}" FontSize="18" Text="Your squad" VerticalAlignment="Center" />
                     </DockPanel>
                     <!-- other installs' windows (mixed games) and extra windows: left alone, with a way to include them -->
@@ -867,6 +881,26 @@
                                    Visibility="{Binding HasHint, Converter={x:Static app:BoolVisibility.Instance}}" />
                     </StackPanel>
                 </Border>
+
+                <!-- clients without a slot (fewer slots than clients): greyed, with their number; never on top -->
+                <ItemsControl DockPanel.Dock="Bottom" ItemsSource="{Binding NotInUse}" Margin="0,2,0,0" AutomationProperties.AutomationId="NotInUseList"
+                              AutomationProperties.Name="Clients not in use" Visibility="{Binding HasNotInUse, Converter={x:Static app:BoolVisibility.Instance}}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="18,2,0,2" Opacity="0.55" ToolTip="{Binding Tip}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="36" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Width="24" Height="24" CornerRadius="12" BorderThickness="1" BorderBrush="{StaticResource MutedBrush}" HorizontalAlignment="Left">
+                                    <TextBlock Text="{Binding Number}" FontSize="12" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Grid.Column="1" Text="{Binding Text}" FontSize="12" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                           AutomationProperties.AutomationId="NotInUseRow" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
 
                 <!-- one compact row per window; drag ⋮⋮ to reorder; ▾ opens the window's details -->
                 <ListBox x:Name="PartyList" ItemsSource="{Binding Party}" SelectedIndex="{Binding SelectedSlotIndex}" ItemContainerStyle="{StaticResource SquadItem}" PreviewGotKeyboardFocus="OnRowFocus"
