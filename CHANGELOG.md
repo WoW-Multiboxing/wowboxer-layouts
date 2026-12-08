@@ -7,7 +7,7 @@
     account needed) in a small WoWBoxer window (Microsoft Edge WebView2). **Continue in browser** opens the same page in
     your default browser instead. Ko-fi handles the payment; WoWBoxer never sees it. Without WebView2 the window offers
     the browser.
-  - The card "Keep WoWBoxer free and updated" has a red outline that glows and pulses slowly while it is on screen. It shows as a
+  - The card "Keep WoWBoxer free and updated" has a dark inside and a red outline that glows and pulses slowly while it is on screen. It shows as a
     banner above Setup's footer when the app has been installed for 7 days **and** a squad has come up complete 5 times
     – only while nothing is being opened or placed, never as a pop-up, and it never takes focus.
     **Buy me a coffee (5 €)** or **Continue in browser** rests the card for 90 days; **Maybe later** (or Esc) for 30

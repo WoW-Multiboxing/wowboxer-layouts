@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              AutomationProperties.AutomationId="SupportCard" AutomationProperties.Name="Keep WoWBoxer free and updated">
     <!-- The Ko-fi card (MainViewModel.Support): a banner in Setup above the footer, after a week of use and five squad
-         starts, only while the app is idle. Big, red-tinted, red outline with a glow that pulses slowly while it is on
+         starts, only while the app is idle. Big, dark inside, red outline with a glow that pulses slowly while it is on
          screen – hard to miss, but never a dialog: it never takes focus and never covers the map. Tab order: coffee →
          Continue in browser → Maybe later → Don't show this again. Esc = Maybe later while focus is inside it.
          DataContext = MainViewModel. -->
@@ -15,7 +15,7 @@
             <DropShadowEffect x:Name="Glow" ShadowDepth="0" BlurRadius="20" Color="#E0473F" Opacity="0.6" />
         </Border.Effect>
         <Border.Background>
-            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#3A1512" Offset="0" /><GradientStop Color="#1A0F12" Offset="1" /></LinearGradientBrush>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#1C1A14" Offset="0" /><GradientStop Color="#0F1119" Offset="1" /></LinearGradientBrush>
         </Border.Background>
         <Grid>
             <Grid.ColumnDefinitions>
