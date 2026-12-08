@@ -3,6 +3,21 @@
 Newest first. "Workaround" is what to do today; "Plan" is the fix.
 
 ## Open
+- **Hover to activate stops working while CurseForge is open** (reported 2026-12-07 by a player on v0.7.1: 2 clients,
+  borderless, delay 0 ms, bring to front off; normal again after CurseForge was force-closed). Not reproduced here:
+  testing it would mean opening CurseForge's overlay next to a running client and moving the mouse between real WoW
+  windows, which the automatic tests never do. *Workaround:* close CurseForge fully (also its tray icon) while playing.
+  Since v0.7.3-beta.4 Activity says this once when hover is on and a CurseForge or Overwolf process runs (the app only
+  reads the process list), and Help › Common problems lists it.
+- **Hover lag of 0.5–1.5 s in Main + side and Grid, none in Overlays** (reported 2026-12-04…08 by two players; one saw
+  the same with PowerToys, and it went away by itself after 15–20 hovers). What WoWBoxer does on a window switch: its
+  "on top" guard gets Windows' foreground event out of context (Windows does not wait for it), reads the "on top" bit of
+  each WoW window and changes nothing unless it differs from the layout – in Main + side and Grid no window is on top, so
+  it never changes anything there. Sound follows the main window (beta, off by default) looks at the active window every
+  200 ms only in its "active window" mode. Nothing else runs per activation. *Workaround:* hover delay 0 ms. Not
+  reproduced (the tests never activate a WoW window).
+- **A client will not move to the other monitor** (reported on v0.7.1, Forever, 5 clients, two 1920×1080 monitors).
+  `/console gxRestart` in that client fixed it; then Re-arrange. In Help › Common problems since v0.7.3-beta.4.
 - **While started, the app moves windows on its own.** A window you drag away by hand stays where you put it (only the
   first 30 s of a new window are guarded); Re-arrange puts it back. Since the Start/Stop button the app **opens stopped**
   (found by the owner: opening it during a Retail session moved the Retail windows into the layout). Press Start placing
@@ -54,6 +69,13 @@ Newest first. "Workaround" is what to do today; "Plan" is the fix.
   window (rule). Foreground switches between our own windows, external on-top changes and moves are tested (24/24).
 - **One UI Scale per install**: the main window's UI shrinks a little too (0.93). Per-window bar scale = addon (WS-E,
   opt-in, `bridge.barFit`).
+
+## Fixed in v0.7.3-beta.4 (2026-12-08, #help)
+- **Clients in small slots went "Awaiting"** (a custom layout with 4 small windows on top of the main): a WoW window
+  smaller than 300×200 was not counted as a game window, so a placed client dropped out of the squad. Now 100×75, below
+  the editor's smallest slot (160 px). Test: `SmallSlotTests`.
+- **The app window opened partly off-screen on a small laptop** (1440×900 does not fit 1366×768 at 125 %): it is now
+  fitted into its monitor's work area. Test: `AppWindowFitTests`.
 
 ## Fixed in v0.2.3 (2026-10-27, owner's test of v0.2.2)
 - **Always on top "sometimes works, sometimes not".** Causes found: (1) on-top was only applied with "Move WoW windows

@@ -23,7 +23,16 @@ public sealed record WindowInfo(nint Handle, uint Pid, string ProcessName, strin
 /// </summary>
 public static unsafe class WindowFinder
 {
-    private const int MinWidth = 300, MinHeight = 200;
+    /// <summary>
+    /// Smallest window counted as a game window (a WoW process's small tool windows are not). Must stay below the smallest
+    /// slot the layout editor allows (<see cref="SlotEditing.MinSlotSize"/>, shrunk to the narrowest shape): it was
+    /// 300×200 from the prototype, so a client placed in a smaller slot – picture in picture on top of the main – stopped
+    /// being found and its slot said "Awaiting" (#help 2026-12-08).
+    /// </summary>
+    public const int MinWidth = 100, MinHeight = 75;
+
+    /// <summary>True when a window of a WoW process is large enough to be a game window (see <see cref="MinWidth"/>).</summary>
+    public static bool IsGameSize(PixelRect rect) => rect.Width >= MinWidth && rect.Height >= MinHeight;
 
     public static bool IsWowProcessName(string? name) => GameDetection.IsWowProcessName(name);
 
@@ -59,7 +68,7 @@ public static unsafe class WindowFinder
     /// </summary>
     public static List<WindowInfo> FindGameWindows(WowGame? game = null)
     {
-        if (Sandbox.Active) return Sandbox.GameWindows().Where(w => game is not { } g || w.Game == g).ToList();
+        if (Sandbox.Active) return Sandbox.GameWindows().Where(w => (game is not { } g || w.Game == g) && IsGameSize(w.Rect)).ToList();
         var wowPids = new HashSet<uint>();
         foreach (var p in Process.GetProcesses())
         {
@@ -87,7 +96,7 @@ public static unsafe class WindowFinder
             // a minimised client is judged by its restored size: it is still open and keeps its slot (it used to look
             // closed – about 160×28 – and lose its slot; #help 2026-12-02, clients not in use can be minimised)
             var rect = IsIconic(h) ? RestoredRectOf(h) : RectOf(h);
-            if (!gx && (rect.Width < MinWidth || rect.Height < MinHeight)) continue;
+            if (!gx && !IsGameSize(rect)) continue;
             var info = Describe(h);
             if (game is { } g && info.Game != g) continue;
             found.Add(info);

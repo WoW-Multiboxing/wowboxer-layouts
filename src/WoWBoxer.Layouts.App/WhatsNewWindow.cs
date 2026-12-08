@@ -12,6 +12,8 @@ internal static class WhatsNewWindow
     /// <summary>The newest changes first. Keep it to what a player notices; only the first <see cref="Shown"/> are listed.</summary>
     public static readonly (string Title, string Text)[] Changes =
     [
+        ("Small windows on top of the main",
+            "A client in a small slot – picture in picture on top of the main, down to the editor's smallest window – stays in the squad. It used to vanish from it once it was placed, and its slot said Awaiting. WoWBoxer's own window now always opens inside the screen, also on a small laptop."),
         ("Clients not in use stay behind",
             "Lower the client count (or pick a layout with fewer windows) and the clients without a slot are never left on top: they go behind the main window – or are minimised, Settings › Windows – and Your squad shows them as \"Not in use\". Raise the count and they get their slots back in number order."),
         ("No full-size window on top",

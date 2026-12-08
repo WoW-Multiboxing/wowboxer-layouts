@@ -21,6 +21,10 @@ Everything from the v0.7.2 and v0.7.3 betas is now in the normal app. In short:
 - **Action bars: the WoWBoxer AddOn fits them.** When the AddOn fits the bars in each window, WoWBoxer leaves WoW's UI
   Scale alone and puts your own UI Scale back. Without the AddOn, Auto-fit stops at UI Scale 0.75. The UI Scale note on
   the map can now be closed.
+- **Small windows on top of the main stay in the squad** (picture in picture with slots smaller than 300×200 used to
+  drop the client – "Awaiting"), and **WoWBoxer's own window always opens inside the screen**, also on a small laptop.
+  Help lists `/console gxRestart` for a client that will not move to the other monitor, and what was reported about
+  hover with CurseForge open.
 - **Smaller things:** "Use fewer resources in the tray" (Settings › Advanced, off by default); a reused window handle is
   never mistaken for a client; saving can no longer leave an empty layout file; the same preset gives the same sizes in
   every copy of WoWBoxer; Report a problem opens the #help forum.
@@ -73,6 +77,19 @@ Beta channel only: fixes for the #help reports of 30 Nov, on top of v0.7.3-beta.
 - **The UI Scale note on the map can be closed** (afkgamer: "the UI size message won't go away" – it had no way to
   close it). Its ✕ hides it until it has something new to say, also after a restart; Activity keeps the details. It no
   longer sits on top of the main-slot hint either.
+- **Small windows on top of the main stay in the squad.** (HammerManC, #help 8 Dec: 5 clients, a custom layout with 4
+  small windows on top of the main – the clients went "Awaiting" and could not be moved.) A WoW window smaller than
+  300×200 was not counted as a game window, so a client placed in a small slot dropped out of the squad and its slot
+  waited for a window that was already there. Now any WoW window from 100×75 counts – below the smallest slot the editor
+  allows (160 px). A layout with 4 followers on the right (larger slots) was never affected.
+- **WoWBoxer's own window always opens inside the screen.** (Rosenthau, #help "Window offset after install": on a new
+  laptop the title bar and menu were above the screen.) The window opens at 1440×900; on a smaller or highly scaled
+  screen (a 1366×768 laptop at 125 % has about 1093×582) it is now made smaller and moved so the whole window, title
+  bar first, is on its monitor – also when it is shown from the tray or a monitor changes.
+- **Help › Common problems:** "A client will not move to the other monitor" (`/console gxRestart` in that client, then
+  Re-arrange – found by DiddyBabysitting), "Hover to activate stops working while CurseForge is open" (Warfen), and
+  "Hovering into a window takes up to a second". While hover to activate is on and CurseForge (or Overwolf) is open,
+  Activity says once what was reported. WoWBoxer only reads the process list for that.
 
 ## v0.7.3-beta.3 – Follower volume slider; same preset sizes everywhere; swap hotkeys between installs (unreleased)
 **Beta channel only.** Everything from v0.7.3-beta.2 (below), plus:
