@@ -74,7 +74,8 @@ public sealed partial class MainViewModel
         else if (running == 0) _squadCounted = false;
 
         if (!windowVisible) return;
-        var idle = !Busy && !Opening && !_keeper.Slots.Keys.Any(_keeper.IsSettling);
+        // "--support-card" (testing) shows it at once; otherwise only while nothing is opened, placed or settling
+        var idle = ForceSupportCard || !Busy && !Opening && !_keeper.Slots.Keys.Any(_keeper.IsSettling);
         Support.TryShow(idle, ForceSupportCard);
     }
 }
