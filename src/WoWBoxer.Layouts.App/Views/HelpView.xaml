@@ -31,7 +31,7 @@
                             <TextBlock Text="REPORT A PROBLEM" />
                         </Button>
                         <TextBlock Style="{StaticResource Body}" Margin="0,22,0,8" Text="Join the WoWBoxer Discord – tips, layouts and help." />
-                        <v:CommunityBar HorizontalAlignment="Left" IconSize="22" ShowLabels="True" />
+                        <v:CommunityBar HorizontalAlignment="Left" IconSize="22" ShowLabels="True" ShowSupport="False" />
                     </StackPanel>
                 </ContentControl>
 

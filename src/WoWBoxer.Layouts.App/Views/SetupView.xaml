@@ -369,6 +369,7 @@
             <RowDefinition Height="*" />
             <RowDefinition Height="12" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
         <!-- ===== Left: clients, layout, saved layout ===== -->
@@ -985,8 +986,11 @@
             </DockPanel>
         </ContentControl>
 
+        <!-- the one-time Ko-fi card: a banner above the footer – never a dialog, never over the map, never takes focus -->
+        <views:SupportCardView Grid.Row="2" Grid.ColumnSpan="5" Margin="0,0,0,12" Visibility="{Binding SupportCardVisible, Converter={x:Static app:BoolVisibility.Instance}}" />
+
         <!-- ===== Footer: undo/reset, saved, and the one button ===== -->
-        <Border Grid.Row="2" Grid.ColumnSpan="5" CornerRadius="8" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="14,9">
+        <Border Grid.Row="3" Grid.ColumnSpan="5" CornerRadius="8" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Padding="14,9">
             <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#1A2030" Offset="0" /><GradientStop Color="#121722" Offset="1" /></LinearGradientBrush></Border.Background>
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">

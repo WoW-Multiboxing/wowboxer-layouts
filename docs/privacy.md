@@ -11,14 +11,20 @@ No identifier, setting or usage data is sent. Switch it off in **Settings → Up
 (or `"checkForUpdates": false` in `settings.json`). A portable copy or one built from source never checks.
 
 **2. The community links.** At most once a day the app reads `https://wowboxer.com/links.json` – a tiny file with
-the Discord, YouTube and website links, so they can change without a new version. It is a plain `GET` request with no
+the Discord, YouTube, website and Ko-fi links (format `wowboxer-links/1`; the `kofi` key is new, and older app versions
+simply ignore it), so they can change without a new version. It is a plain `GET` request with no
 cookies, identifiers or data about you (the website sees your IP address, as with any page). The file is kept in
 `%LOCALAPPDATA%\WoWBoxer\Layouts\links.json`; until it has been read, or when it cannot be, the links built into the
-app are used. Only https links to discord.gg/discord.com, youtube.com and wowboxer.com are accepted from it. The same
+app are used. Only https links to discord.gg/discord.com, youtube.com, wowboxer.com and ko-fi.com are accepted from it. The same
 switch (**Check for updates**) turns this off too, so with it off the app uses no network at all.
 
 Opening a link (the Discord, YouTube and website icons, or "Post in Discord") opens it in your browser – that is you
 visiting the site, not the app sending anything.
+
+**Ko-fi (Support WoWBoxer).** The heart in the status bar, the About block and the one-time support card are just a link:
+clicking it opens `ko-fi.com` in your browser; the app sends nothing and nothing from Ko-fi loads inside the app. The
+card's own state (when the app first ran, how often a squad came up complete, "Maybe later" / "Don't show this again")
+is a few plain fields in `settings.json` – only the card reads them; nothing is counted for anyone else.
 
 The installer may also download the .NET 10 Desktop Runtime from Microsoft, once, if your PC does not have it.
 

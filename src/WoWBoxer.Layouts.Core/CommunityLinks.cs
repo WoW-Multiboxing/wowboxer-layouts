@@ -3,16 +3,17 @@ using System.Text.Json;
 namespace WoWBoxer.Layouts.Core;
 
 /// <summary>
-/// The community links the app shows (Discord, the Discord help channel, YouTube, the website). They live in one small
+/// The community links the app shows (Discord, the Discord help channel, YouTube, the website, Ko-fi). They live in one small
 /// file on the website, <c>https://wowboxer.com/links.json</c>, so they can change without a new app version:
 /// <code>
 /// { "format": "wowboxer-links/1",
 ///   "discord": "https://discord.gg/…", "discordHelp": "https://discord.gg/…",
-///   "youtube": "https://www.youtube.com/@…", "website": "https://wowboxer.com" }
+///   "youtube": "https://www.youtube.com/@…", "website": "https://wowboxer.com", "kofi": "https://ko-fi.com/…" }
 /// </code>
-/// Every field is optional; a missing or unsafe one keeps the compiled-in value (<see cref="Defaults"/>).
+/// Every field is optional; a missing or unsafe one keeps the compiled-in value (<see cref="Defaults"/>). Unknown keys are
+/// ignored, so older app versions read a newer file (they ignore "kofi").
 /// </summary>
-public sealed record CommunityLinks(string Discord, string DiscordHelp, string YouTube, string Website)
+public sealed record CommunityLinks(string Discord, string DiscordHelp, string YouTube, string Website, string Kofi)
 {
     public const string Format = "wowboxer-links/1";
 
@@ -21,7 +22,8 @@ public sealed record CommunityLinks(string Discord, string DiscordHelp, string Y
         "https://discord.gg/Q5xwbqhKzQ",
         "https://discord.gg/VRqjjftwdg",
         "https://www.youtube.com/@WoWBoxerHQ",
-        "https://wowboxer.com");
+        "https://wowboxer.com",
+        "https://ko-fi.com/wowboxer");
 
     /// <summary>Reads links.json. Broken JSON gives the defaults; each field must be https on its own site, or the default stays.</summary>
     public static CommunityLinks Parse(string json)
@@ -36,7 +38,8 @@ public sealed record CommunityLinks(string Discord, string DiscordHelp, string Y
                 Pick("discord", Defaults.Discord, "discord.gg", "discord.com"),
                 Pick("discordHelp", Defaults.DiscordHelp, "discord.gg", "discord.com"),
                 Pick("youtube", Defaults.YouTube, "youtube.com", "www.youtube.com", "youtu.be"),
-                Pick("website", Defaults.Website, "wowboxer.com", "www.wowboxer.com"));
+                Pick("website", Defaults.Website, "wowboxer.com", "www.wowboxer.com"),
+                Pick("kofi", Defaults.Kofi, "ko-fi.com", "www.ko-fi.com"));
         }
         catch (JsonException)
         {

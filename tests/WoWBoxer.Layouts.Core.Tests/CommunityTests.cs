@@ -7,10 +7,36 @@ public class CommunityTests
     {
         var links = CommunityLinks.Parse("""
             { "format": "wowboxer-links/1", "discord": "https://discord.gg/NEW", "discordHelp": "https://discord.com/invite/HELP",
-              "youtube": "https://www.youtube.com/@Other", "website": "https://wowboxer.com/" }
+              "youtube": "https://www.youtube.com/@Other", "website": "https://wowboxer.com/", "kofi": "https://ko-fi.com/other" }
             """);
 
-        Assert.Equal(new CommunityLinks("https://discord.gg/NEW", "https://discord.com/invite/HELP", "https://www.youtube.com/@Other", "https://wowboxer.com/"), links);
+        Assert.Equal(new CommunityLinks("https://discord.gg/NEW", "https://discord.com/invite/HELP", "https://www.youtube.com/@Other", "https://wowboxer.com/", "https://ko-fi.com/other"), links);
+    }
+
+    [Theory]
+    [InlineData("https://ko-fi.com/someone", "https://ko-fi.com/someone")]
+    [InlineData("https://www.ko-fi.com/someone", "https://www.ko-fi.com/someone")]
+    [InlineData("http://ko-fi.com/someone", "https://ko-fi.com/wowboxer")]         // not https
+    [InlineData("https://ko-fi.com.evil.example/x", "https://ko-fi.com/wowboxer")]  // another site
+    [InlineData("https://evil.example/ko-fi.com", "https://ko-fi.com/wowboxer")]
+    [InlineData("https://user@ko-fi.com/x", "https://ko-fi.com/wowboxer")]
+    [InlineData("https://ko-fi.com:8443/x", "https://ko-fi.com/wowboxer")]
+    [InlineData("https://patreon.com/someone", "https://ko-fi.com/wowboxer")]
+    public void The_kofi_link_must_be_https_on_ko_fi(string url, string expected)
+    {
+        var links = CommunityLinks.Parse($$"""{ "kofi": "{{url}}" }""");
+
+        Assert.Equal(expected, links.Kofi);
+        Assert.Equal(CommunityLinks.Defaults.Discord, links.Discord);
+    }
+
+    [Fact]
+    public void A_file_without_kofi_keeps_the_compiled_in_kofi_link()
+    {
+        var links = CommunityLinks.Parse("""{ "format": "wowboxer-links/1", "discord": "https://discord.gg/NEW" }""");
+
+        Assert.Equal("https://ko-fi.com/wowboxer", links.Kofi);
+        Assert.Equal("https://discord.gg/NEW", links.Discord);
     }
 
     [Theory]
@@ -40,6 +66,7 @@ public class CommunityTests
         Assert.Equal("https://discord.gg/Q5xwbqhKzQ", CommunityLinks.Defaults.Discord);
         Assert.Equal("https://discord.gg/VRqjjftwdg", CommunityLinks.Defaults.DiscordHelp);
         Assert.Equal("https://www.youtube.com/@WoWBoxerHQ", CommunityLinks.Defaults.YouTube);
+        Assert.Equal("https://ko-fi.com/wowboxer", CommunityLinks.Defaults.Kofi);
     }
 
     private static readonly ProblemReport.Secrets Fake = new(

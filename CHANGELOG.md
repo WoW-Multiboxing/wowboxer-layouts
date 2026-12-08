@@ -1,5 +1,19 @@
 # Changelog
 
+## Next beta – Support WoWBoxer on Ko-fi (unreleased)
+- **Support WoWBoxer on Ko-fi** – a heart next to Discord and YouTube, and one friendly card after a week of use;
+  Maybe later / Don't show again; nothing is sent anywhere.
+  - The heart (status bar, and "Support" with the links in About) and a **Support WoWBoxer** block in About open
+    `ko-fi.com/wowboxer` in your default browser. Nothing from Ko-fi loads inside the app.
+  - The card "Keep WoWBoxer free and updated" shows once, as a banner above Setup's footer, when the app has been
+    installed for 7 days **and** a squad has come up complete 5 times – only while nothing is being opened or placed,
+    never on the first-run screen, never as a pop-up, and it never takes focus. **Buy me a coffee (3 €)** opens Ko-fi
+    and the card never comes back; **Maybe later** (or Esc) hides it for 30 days; **Don't show this again** hides it for
+    good (Settings › Windows › "Show the support card again" brings it back).
+  - `links.json` may carry `"kofi"` (https on ko-fi.com only); the compiled-in link is used without it.
+  - Hidden `--support-card` switch (Dev build and `--demo` only) to show the card for testing; the website's screenshot
+    set has the card (`support-card.png`).
+
 ## v0.7.3-beta.3 – Follower volume slider; same preset sizes everywhere; swap hotkeys between installs (unreleased)
 **Beta channel only.** Everything from v0.7.3-beta.2 (below), plus:
 

@@ -75,6 +75,10 @@
                         <TextBlock Style="{StaticResource Explain}" Text="Windows glide into place on the map, and waiting slots pulse. Turn off for a calmer screen." />
                         <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding StartPlacingOnOpen}" AutomationProperties.AutomationId="StartPlacingOnOpen"><TextBlock Text="Start placing windows when the app opens" /></CheckBox>
                         <TextBlock Style="{StaticResource Explain}" Text="Off (default): the app opens stopped and leaves every window alone – safe when you play another game or WoW version – until you press Start placing windows. Desktop layout shortcuts always start." />
+                        <!-- only after "Maybe later" or "Don't show this again" on the Ko-fi card -->
+                        <Button Style="{StaticResource LinkButton}" Content="Show the support card again" Command="{Binding ShowSupportCardAgainCommand}" HorizontalAlignment="Left" Margin="0,12,0,0" FontSize="11.5"
+                                AutomationProperties.AutomationId="ShowSupportCardAgain" ToolTip="The Ko-fi card in Setup can show once more (after a week of use and five squad starts)"
+                                Visibility="{Binding SupportCardHidden, Converter={x:Static app:BoolVisibility.Instance}}" />
                     </StackPanel>
                 </ContentControl>
 

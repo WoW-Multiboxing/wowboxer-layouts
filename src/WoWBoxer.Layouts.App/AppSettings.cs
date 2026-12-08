@@ -5,7 +5,7 @@ using WoWBoxer.Layouts.Core;
 namespace WoWBoxer.Layouts.App;
 
 /// <summary>Small per-user settings in %APPDATA%\WoWBoxer\Layouts\settings.json. Nothing leaves the PC.</summary>
-public sealed class AppSettings
+public sealed class AppSettings : ISupportCardSettings
 {
     public static string Folder => Demo.On ? Path.Combine(Demo.Root, "roaming") : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "WoWBoxer", AppFlavor.DataFolder);
     public static string ProfilesFolder => Path.Combine(Folder, "profiles");
@@ -80,6 +80,15 @@ public sealed class AppSettings
     public bool SwapRemember { get; set; }
     /// <summary>The last placement per layout name (client → slot). Always kept, so swapped windows are recognised after a restart.</summary>
     public Dictionary<string, int[]> SwapPositions { get; set; } = [];
+
+    /// <summary>When this PC first ran a WoWBoxer that counts days (the support card waits a week). Local only.</summary>
+    public DateTime? FirstStartUtc { get; set; }
+    /// <summary>How often a squad came up complete (every slot's window in place). Only for the support card; never sent.</summary>
+    public int SquadStarts { get; set; }
+    /// <summary>The support card's "Maybe later": not before this time.</summary>
+    public DateTime? SupportCardSnoozedUntil { get; set; }
+    /// <summary>The support card's "Don't show this again" (or the coffee was bought).</summary>
+    public bool SupportCardDismissed { get; set; }
 
     private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web) { WriteIndented = true };
 
