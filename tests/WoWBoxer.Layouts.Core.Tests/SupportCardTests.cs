@@ -55,11 +55,11 @@ public class SupportCardTests
     }
 
     [Fact]
-    public void Forcing_skips_days_and_starts_but_not_snooze_or_dismiss()
+    public void Forcing_shows_it_regardless_of_days_starts_snooze_and_dismiss()
     {
         Assert.True(SupportCard.IsDue(new FakeSettings(), Now, forced: true));
-        Assert.False(SupportCard.IsDue(new FakeSettings { SupportCardSnoozedUntil = Now.AddDays(1) }, Now, forced: true));
-        Assert.False(SupportCard.IsDue(new FakeSettings { SupportCardDismissed = true }, Now, forced: true));
+        Assert.True(SupportCard.IsDue(new FakeSettings { SupportCardSnoozedUntil = Now.AddDays(1) }, Now, forced: true));
+        Assert.True(SupportCard.IsDue(new FakeSettings { SupportCardDismissed = true }, Now, forced: true));
     }
 
     // ---------- when it shows ----------

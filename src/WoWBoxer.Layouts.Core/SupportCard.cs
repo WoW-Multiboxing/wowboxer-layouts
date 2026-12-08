@@ -37,12 +37,13 @@ public sealed class SupportCard(ISupportCardSettings settings, Func<DateTime> ut
 
     /// <summary>
     /// The rule on its own: installed long enough, enough squad starts, not snoozed, not dismissed. <paramref name="forced"/>
-    /// ("--support-card", dev and demo only) skips the days and starts, but snooze and dismiss still count.
+    /// ("--support-card", dev and demo only) shows it regardless – also after "Maybe later" or "Don't show this again".
     /// </summary>
     public static bool IsDue(ISupportCardSettings s, DateTime nowUtc, bool forced = false) =>
-        !s.SupportCardDismissed
-        && (s.SupportCardSnoozedUntil is not { } until || nowUtc >= until)
-        && (forced || (s.FirstStartUtc is { } first && nowUtc - first >= TimeSpan.FromDays(MinDays) && s.SquadStarts >= MinSquadStarts));
+        forced
+        || !s.SupportCardDismissed
+           && (s.SupportCardSnoozedUntil is not { } until || nowUtc >= until)
+           && s.FirstStartUtc is { } first && nowUtc - first >= TimeSpan.FromDays(MinDays) && s.SquadStarts >= MinSquadStarts;
 
     /// <summary>Starts the day count on the first run (an update from an older version starts it now).</summary>
     public void EnsureFirstStart()

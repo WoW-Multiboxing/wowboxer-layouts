@@ -3,19 +3,19 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              AutomationProperties.AutomationId="SupportCard" AutomationProperties.Name="Keep WoWBoxer free and updated">
     <!-- The Ko-fi card (MainViewModel.Support): a banner in Setup above the footer, after a week of use and five squad
-         starts, only while the app is idle. Red outline with a soft glow that pulses a few times when it appears, then
-         stays lit – hard to miss, but never a dialog: it never takes focus and never covers the map. Tab order: coffee →
+         starts, only while the app is idle. Big, red-tinted, red outline with a glow that pulses slowly while it is on
+         screen – hard to miss, but never a dialog: it never takes focus and never covers the map. Tab order: coffee →
          Continue in browser → Maybe later → Don't show this again. Esc = Maybe later while focus is inside it.
          DataContext = MainViewModel. -->
     <UserControl.InputBindings>
         <KeyBinding Key="Escape" Command="{Binding SupportLaterCommand}" />
     </UserControl.InputBindings>
-    <Border CornerRadius="8" BorderBrush="{StaticResource SupportRedBrush}" BorderThickness="2" Padding="16,10,16,10">
+    <Border CornerRadius="8" BorderBrush="{StaticResource SupportRedBrush}" BorderThickness="2.5" Padding="24,18,24,18">
         <Border.Effect>
-            <DropShadowEffect x:Name="Glow" ShadowDepth="0" BlurRadius="14" Color="#E0473F" Opacity="0.45" />
+            <DropShadowEffect x:Name="Glow" ShadowDepth="0" BlurRadius="20" Color="#E0473F" Opacity="0.6" />
         </Border.Effect>
         <Border.Background>
-            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#1C1A14" Offset="0" /><GradientStop Color="#0F1119" Offset="1" /></LinearGradientBrush>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#3A1512" Offset="0" /><GradientStop Color="#1A0F12" Offset="1" /></LinearGradientBrush>
         </Border.Background>
         <Grid>
             <Grid.ColumnDefinitions>
@@ -23,20 +23,20 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <Viewbox Width="22" Height="22" Margin="0,2,14,0" VerticalAlignment="Top">
+            <Viewbox Width="44" Height="44" Margin="0,0,20,0" VerticalAlignment="Center">
                 <Canvas Width="24" Height="24">
                     <Path Fill="{StaticResource SupportRedBrush}"
                           Data="M12,20.6 C11.6,20.6 11.3,20.4 11,20.2 C6.2,16.2 2.6,13 2.6,8.9 C2.6,6 4.8,3.8 7.6,3.8 C9.4,3.8 11,4.8 12,6.3 C13,4.8 14.6,3.8 16.4,3.8 C19.2,3.8 21.4,6 21.4,8.9 C21.4,13 17.8,16.2 13,20.2 C12.7,20.4 12.4,20.6 12,20.6 Z" />
                 </Canvas>
             </Viewbox>
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                <TextBlock Text="Keep WoWBoxer free and updated" FontFamily="{StaticResource DisplayFont}" FontSize="13" Foreground="{StaticResource UiGoldBrush}" TextWrapping="Wrap" />
-                <TextBlock Margin="0,4,0,0" TextWrapping="Wrap" FontSize="12" LineHeight="17" Foreground="{StaticResource ParchmentBrush}"
+                <TextBlock Text="Keep WoWBoxer free and updated" FontFamily="{StaticResource DisplayFont}" FontSize="19" Foreground="{StaticResource UiGoldBrush}" TextWrapping="Wrap" />
+                <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" FontSize="13.5" LineHeight="20" Foreground="{StaticResource ParchmentBrush}"
                            Text="WoWBoxer is free and open source – no paid features, ever. Every WoW patch means a new round of testing and fixes, and the domain and code signing cost real money. If WoWBoxer saved you an evening, a coffee keeps it going." />
-                <TextBlock Margin="0,4,0,0" FontSize="11" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" Text="No account needed. Thank you – Jakob" />
+                <TextBlock Margin="0,6,0,0" FontSize="12" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" Text="No account needed. Thank you – Jakob" />
             </StackPanel>
-            <StackPanel Grid.Column="2" Margin="24,0,0,0" VerticalAlignment="Center">
-                <Button HorizontalAlignment="Stretch" Style="{StaticResource SupportButton}" Command="{Binding SupportCoffeeCommand}"
+            <StackPanel Grid.Column="2" Margin="32,0,0,0" VerticalAlignment="Center" MinWidth="230">
+                <Button HorizontalAlignment="Stretch" Style="{StaticResource SupportButton}" Command="{Binding SupportCoffeeCommand}" FontSize="16" Padding="24,11"
                         AutomationProperties.AutomationId="SupportCoffee" AutomationProperties.Name="Buy me a coffee, 5 euro – opens Ko-fi in WoWBoxer"
                         ToolTip="Opens Ko-fi right here in WoWBoxer – pick your coffees and pay by card or PayPal. No account needed.">
                     <TextBlock Text="Buy me a coffee (5 €)" />
