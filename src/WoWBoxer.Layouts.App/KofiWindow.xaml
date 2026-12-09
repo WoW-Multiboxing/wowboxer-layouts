@@ -60,7 +60,7 @@
                         Click="OnBrowser" Content="Continue in browser ↗" AutomationProperties.AutomationId="KofiBrowser"
                         ToolTip="Opens the same Ko-fi page in your default browser" />
                 <TextBlock Margin="16,10,0,10" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="11.5" Foreground="{StaticResource MutedBrush}"
-                           Text="Ko-fi handles the payment (card or PayPal) – WoWBoxer never sees it. No account needed." />
+                           Text="Ko-fi handles the payment (card or PayPal) – WoWBoxer never sees it." />
             </DockPanel>
         </Grid>
     </Border>

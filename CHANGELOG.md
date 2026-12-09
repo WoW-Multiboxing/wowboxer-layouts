@@ -3,8 +3,8 @@
 ## Next beta – Support WoWBoxer on Ko-fi (unreleased)
 - **Support WoWBoxer on Ko-fi** – a red **Support** button in the title bar, a red heart next to Discord and YouTube,
   a Support block in About, and one friendly card after a week of use; nothing is sent anywhere.
-  - A click opens **Ko-fi inside WoWBoxer**: Ko-fi's own donation page (pick your coffees, pay by card or PayPal, no
-    account needed) in a small WoWBoxer window (Microsoft Edge WebView2). **Continue in browser** opens the same page in
+  - A click opens **Ko-fi inside WoWBoxer**: Ko-fi's own donation page (pick your coffees, pay by card or PayPal)
+    in a small WoWBoxer window (Microsoft Edge WebView2). **Continue in browser** opens the same page in
     your default browser instead. Ko-fi handles the payment; WoWBoxer never sees it. Without WebView2 the window offers
     the browser.
   - The card "Keep WoWBoxer free and updated" has a dark inside and a red outline that glows and pulses slowly while it is on screen. It shows as a

@@ -34,12 +34,12 @@
                 <TextBlock Text="Keep WoWBoxer free and updated" FontFamily="{StaticResource DisplayFont}" FontSize="19" Foreground="{StaticResource UiGoldBrush}" TextWrapping="Wrap" />
                 <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" FontSize="13.5" LineHeight="20" Foreground="{StaticResource ParchmentBrush}"
                            Text="WoWBoxer is free and open source – no paid features. Every WoW patch means a new round of testing and fixes, and the domain and code signing cost real money. If WoWBoxer saved you an evening, a coffee keeps it going." />
-                <TextBlock Margin="0,6,0,0" FontSize="12" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" Text="No account needed. Thank you – Jakob" />
+                <TextBlock Margin="0,6,0,0" FontSize="12" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" Text="Thank you – Jakob" />
             </StackPanel>
             <StackPanel Grid.Column="2" Margin="32,0,26,0" VerticalAlignment="Center" MinWidth="230">
                 <Button HorizontalAlignment="Stretch" Command="{Binding SupportCoffeeCommand}" FontSize="16" Padding="24,11"
                         AutomationProperties.AutomationId="SupportCoffee" AutomationProperties.Name="Buy me a coffee, 5 euro – opens Ko-fi in WoWBoxer"
-                        ToolTip="Opens Ko-fi right here in WoWBoxer – pick your coffees and pay by card or PayPal. No account needed.">
+                        ToolTip="Opens Ko-fi right here in WoWBoxer – pick your coffees and pay by card or PayPal.">
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                         <Viewbox Width="20" Height="20" Margin="0,0,9,0" VerticalAlignment="Center">
                             <Canvas Width="24" Height="24">

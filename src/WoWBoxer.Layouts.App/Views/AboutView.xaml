@@ -49,7 +49,7 @@
                                    Text="WoWBoxer is free and open source – no paid features. Every WoW patch means a new round of testing and fixes, and the domain and code signing cost real money. If WoWBoxer saved you an evening, a coffee keeps it going." />
                         <Button Margin="0,12,0,0" HorizontalAlignment="Center" Command="{Binding OpenKofiCommand}"
                                 AutomationProperties.AutomationId="AboutKofi" AutomationProperties.Name="Buy me a coffee, 5 euro – opens Ko-fi in WoWBoxer"
-                                ToolTip="Opens Ko-fi right here in WoWBoxer – pick your coffees and pay by card or PayPal. No account needed.">
+                                ToolTip="Opens Ko-fi right here in WoWBoxer – pick your coffees and pay by card or PayPal.">
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                             <Viewbox Width="16" Height="16" Margin="0,0,9,0" VerticalAlignment="Center">
                                 <Canvas Width="24" Height="24">
@@ -63,7 +63,7 @@
                         </Button>
                         <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Center" Margin="0,8,0,0" FontSize="12" Content="Continue in browser ↗"
                                 Command="{Binding OpenKofiInBrowserCommand}" AutomationProperties.AutomationId="AboutKofiBrowser" ToolTip="Opens ko-fi.com in your default browser instead" />
-                        <TextBlock Style="{StaticResource Muted}" Margin="0,8,0,0" FontSize="11" TextAlignment="Center" Text="No account needed. Thank you – Jakob" />
+                        <TextBlock Style="{StaticResource Muted}" Margin="0,8,0,0" FontSize="11" TextAlignment="Center" Text="Thank you – Jakob" />
                     </StackPanel>
                 </Border>
 
