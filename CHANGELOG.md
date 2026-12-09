@@ -10,8 +10,9 @@
   - The card "Keep WoWBoxer free and updated" has a dark inside and a red outline that glows and pulses slowly while it is on screen. It shows as a
     banner above Setup's footer when the app has been installed for 7 days **and** a squad has come up complete 5 times
     – only while nothing is being opened or placed, never as a pop-up, and it never takes focus.
-    **Buy me a coffee (5 €)** or **Continue in browser** rests the card for 90 days; **Maybe later** (or Esc) for 30
-    days; **Don't show this again** hides it for good (Settings › Windows › "Show the support card again").
+    It stays on screen until you close it with the **✕** at its top right (or Esc): then it rests for 30 days, or 90
+    days after **Buy me a coffee (5 €)** / **Continue in browser**. **Don't show this again** hides it for good
+    (Settings › Windows › "Show the support card again").
   - `links.json` may carry `"kofi"` (https on ko-fi.com only); the compiled-in link is used without it.
   - Hidden `--support-card` switch (Dev build and `--demo` only) always shows the card for testing (also after "Don't show this again"); the website's screenshot
     set has the card (`support-card.png`).

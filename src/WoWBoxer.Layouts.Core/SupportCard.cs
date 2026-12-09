@@ -76,20 +76,27 @@ public sealed class SupportCard(ISupportCardSettings settings, Func<DateTime> ut
 
     /// <summary>
     /// "Buy me a coffee (5 €)" or "Continue in browser": opens Ko-fi (with <paramref name="open"/>, else the constructor's
-    /// opener); the card rests for <see cref="ThanksDays"/> days. Whether anything was paid is never known or asked.
+    /// opener). The card stays on screen until its ✕; it then rests for <see cref="ThanksDays"/> days. Whether anything
+    /// was paid is never known or asked.
     /// </summary>
     public void Coffee(string url, Action<string>? open = null)
     {
         (open ?? openUrl)(url);
-        settings.SupportCardSnoozedUntil = utcNow().AddDays(ThanksDays);
+        Snooze(ThanksDays);
+        save();
+    }
+
+    /// <summary>The card's ✕ (and Esc): hidden for <see cref="SnoozeDays"/> days – or longer after a coffee.</summary>
+    public void Later()
+    {
+        Snooze(SnoozeDays);
         Close();
     }
 
-    /// <summary>"Maybe later" (and Esc): hidden for <see cref="SnoozeDays"/> days.</summary>
-    public void Later()
+    private void Snooze(int days)
     {
-        settings.SupportCardSnoozedUntil = utcNow().AddDays(SnoozeDays);
-        Close();
+        var until = utcNow().AddDays(days);
+        if (settings.SupportCardSnoozedUntil is not { } current || current < until) settings.SupportCardSnoozedUntil = until;
     }
 
     /// <summary>"Don't show this again".</summary>
