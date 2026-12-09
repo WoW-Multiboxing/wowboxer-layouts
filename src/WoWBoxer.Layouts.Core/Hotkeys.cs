@@ -6,8 +6,8 @@ public enum HotkeyModifiers { None = 0, Alt = 1, Ctrl = 2, Shift = 4, Win = 8 }
 
 /// <summary>
 /// A global hotkey: modifiers + one key (a Windows virtual-key code). Written as text like "Ctrl+Alt+Shift+Right" in
-/// settings. Used only by window swap (Settings › Advanced); the app registers it with RegisterHotKey, so the key press
-/// goes to WoWBoxer and never to the game.
+/// settings. Used by window swap and layout hotkeys (Settings › Advanced); the app registers it with RegisterHotKey, so
+/// the key press goes to WoWBoxer and never to the game.
 /// </summary>
 public sealed record Hotkey(HotkeyModifiers Modifiers, int Key)
 {
@@ -75,16 +75,19 @@ public static class Hotkeys
     /// The hotkeys in effect: the user's text per action (missing = the default, empty = cleared). Unreadable text
     /// counts as cleared.
     /// </summary>
-    public static IReadOnlyDictionary<string, Hotkey> Effective(IReadOnlyDictionary<string, string>? user)
+    public static IReadOnlyDictionary<string, Hotkey> Effective(IReadOnlyDictionary<string, string>? user) => Effective(user, SwapActions.All, Defaults);
+
+    /// <summary>The same for any set of actions (window swap, layout hotkeys) with its own defaults.</summary>
+    public static IReadOnlyDictionary<string, Hotkey> Effective(IReadOnlyDictionary<string, string>? user, IReadOnlyList<string> actions, IReadOnlyDictionary<string, Hotkey> defaults)
     {
         var result = new Dictionary<string, Hotkey>();
-        foreach (var action in SwapActions.All)
+        foreach (var action in actions)
         {
             if (user is not null && user.TryGetValue(action, out var text))
             {
                 if (TryParse(text, out var k)) result[action] = k;
             }
-            else if (Defaults.TryGetValue(action, out var d)) result[action] = d;
+            else if (defaults.TryGetValue(action, out var d)) result[action] = d;
         }
         return result;
     }
@@ -192,11 +195,14 @@ public static class Hotkeys
     }
 
     /// <summary>Actions that share the same hotkey with an earlier action: action → the action it clashes with.</summary>
-    public static IReadOnlyDictionary<string, string> Duplicates(IReadOnlyDictionary<string, Hotkey> keys)
+    public static IReadOnlyDictionary<string, string> Duplicates(IReadOnlyDictionary<string, Hotkey> keys) => Duplicates(keys, SwapActions.All);
+
+    /// <summary>The same for any action order (the earlier action keeps the combination).</summary>
+    public static IReadOnlyDictionary<string, string> Duplicates(IReadOnlyDictionary<string, Hotkey> keys, IReadOnlyList<string> order)
     {
         var seen = new Dictionary<Hotkey, string>();
         var clashes = new Dictionary<string, string>();
-        foreach (var action in SwapActions.All)
+        foreach (var action in order)
         {
             if (!keys.TryGetValue(action, out var k)) continue;
             if (seen.TryGetValue(k, out var first)) clashes[action] = first;
@@ -206,7 +212,7 @@ public static class Hotkeys
     }
 }
 
-/// <summary>One running WoWBoxer (normal app, beta or Dev build) and the swap hotkeys it holds now.</summary>
+/// <summary>One running WoWBoxer (normal app, beta or Dev build) and the swap and layout hotkeys it holds now.</summary>
 /// <param name="Window">Its hotkey message window: where "release them" is sent.</param>
 /// <param name="Keys">The combinations it has registered, as text ("Ctrl+Alt+Shift+Right").</param>
 public sealed record HotkeyHolder(int Pid, string Name, long Window, IReadOnlyList<string> Keys);
@@ -228,9 +234,9 @@ public static class HotkeySharing
 
         /// <summary>The note for the hotkey's row and the status line.</summary>
         public string Text => Holder is { } h
-            ? $"Used by {h.Name} (running) – close it or turn its swap hotkeys off, or press Take over"
+            ? $"Used by {h.Name} (running) – close it or turn its swap or layout hotkeys off, or press Take over"
             : OtherWoWBoxer is { } o
-                ? $"Probably used by {o} (running) – close it or turn its swap hotkeys off"
+                ? $"Probably used by {o} (running) – close it or turn its swap or layout hotkeys off"
                 : "Used by another program (Windows does not say which one)";
     }
 

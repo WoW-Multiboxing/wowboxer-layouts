@@ -33,8 +33,33 @@ public sealed class StatusLog : IStatusSink
     public static string LogFolder => Demo.On ? Path.Combine(Demo.Root, "logs") : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WoWBoxer", AppFlavor.DataFolder, "logs");
     public static string LogFile => Path.Combine(LogFolder, "app.log");
 
+    [ThreadStatic] private static int t_hush;
+
+    /// <summary>
+    /// Until disposed, Info and Ok lines reported on this thread are left out (warnings still show): a layout hotkey
+    /// writes one line of its own, not the picker's several.
+    /// </summary>
+    public IDisposable Hush()
+    {
+        t_hush++;
+        return new Unhush();
+    }
+
+    private sealed class Unhush : IDisposable
+    {
+        private bool _done;
+
+        public void Dispose()
+        {
+            if (_done) return;
+            _done = true;
+            t_hush--;
+        }
+    }
+
     public void Report(StatusLevel level, string message)
     {
+        if (t_hush > 0 && level is StatusLevel.Info or StatusLevel.Ok) return;
         message = message.Replace(_userProfile, "%USERPROFILE%", StringComparison.OrdinalIgnoreCase);
         var line = new StatusLine(Demo.Now(), level, message);
         WriteFile(line);

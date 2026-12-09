@@ -13,7 +13,7 @@ public class HotkeySharingTests
         var c = HotkeySharing.OwnerOf(Next, [dev], []);
         Assert.Same(dev, c.Holder);
         Assert.True(c.IsWoWBoxer);
-        Assert.Equal("Used by WoWBoxer Dev (running) – close it or turn its swap hotkeys off, or press Take over", c.Text);
+        Assert.Equal("Used by WoWBoxer Dev (running) – close it or turn its swap or layout hotkeys off, or press Take over", c.Text);
     }
 
     [Fact]
@@ -22,7 +22,7 @@ public class HotkeySharingTests
         var empty = new HotkeyHolder(4242, "WoWBoxer Dev", 0x1234, []);   // listed, holds nothing
         var c = HotkeySharing.OwnerOf(Next, [empty], ["WoWBoxer 0.7.3-beta.2"]);
         Assert.Null(c.Holder);
-        Assert.Equal("Probably used by WoWBoxer 0.7.3-beta.2 (running) – close it or turn its swap hotkeys off", c.Text);
+        Assert.Equal("Probably used by WoWBoxer 0.7.3-beta.2 (running) – close it or turn its swap or layout hotkeys off", c.Text);
     }
 
     [Fact]

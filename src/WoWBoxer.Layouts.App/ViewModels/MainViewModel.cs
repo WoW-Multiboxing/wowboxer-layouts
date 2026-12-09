@@ -138,6 +138,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         RefreshMonitors();
         LoadProfiles();
+        Profiles.CollectionChanged += (_, _) => RefreshLayoutTargets();   // the Layout N dropdowns list the saved layouts
         RefreshWindows();
         ReadWowAccounts();
         ApplyOnTop();
@@ -431,7 +432,7 @@ public sealed partial class MainViewModel : ObservableObject
             if (!BuildFeatures.OffhandCompanion && value is { MainSpans: true }) value = Presets.SpanMain(value, Monitors, on: false);
             if (!Set(ref _current, value)) return;
             SyncSwapToLayout();
-            foreach (var name in new[] { nameof(Borderless), nameof(CoverTaskbar), nameof(SelectedAspect), nameof(OptionsDifferText), nameof(OptionsDiffer), nameof(ClientCount), nameof(LayoutTitle), nameof(SavedText) })
+            foreach (var name in new[] { nameof(Borderless), nameof(CoverTaskbar), nameof(SelectedAspect), nameof(OptionsDifferText), nameof(OptionsDiffer), nameof(ClientCount), nameof(LayoutTitle), nameof(SavedText), nameof(CurrentLayoutText) })
                 OnPropertyChanged(name);
             RefreshScreens();
             if ((value?.Slots.Count ?? 0) != _slotChoices.Count)
@@ -596,7 +597,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         if (Current is null || !TryPreset(kind, clients ?? Current.Clients, out var preset, quiet: false, screens, split, followersOnSecond, mainSpans: mainSpans)) return;
         ResetSwap(quiet: true);   // a new layout starts at home
-        var slots = preset.Slots.Select((s, i) => i < Current.Slots.Count ? s with { Name = Current.Slots[i].Name, Class = Current.Slots[i].Class, CombatRole = Current.Slots[i].CombatRole } : s).ToList();
+        var slots = LayoutHotkeys.KeepSquad(Current, preset).ToList();   // the same rule for a card and a layout hotkey
         // Custom with another number of clients: the windows that exist keep their places
         var keepPlaces = kind == PresetKind.Custom && Current.Preset == PresetKind.Custom && screens is null;
         if (keepPlaces) slots = [.. CustomLayouts.WithCount(Current.Slots, preset)];
@@ -1462,6 +1463,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (!_dialogs.Confirm("Delete layout", $"Delete \"{_selectedProfile.Name}\"? This cannot be undone.")) return;
         _store.Delete(_selectedProfile.Path);
         _drafts.Save(_selectedProfile.Name, null);
+        RenameLayoutSlots(_selectedProfile.Name, null);   // a Layout N hotkey for it now does nothing
         var index = Profiles.IndexOf(_selectedProfile);
         Profiles.Remove(_selectedProfile);
         _selectedProfile = null;
@@ -1490,7 +1492,11 @@ public sealed partial class MainViewModel : ObservableObject
         }
         _selectedProfile.Profile = profile;
         _selectedProfile.Refresh();
-        if (profile.Name != Current.Name) _drafts.Rename(Current.Name, profile.Name);
+        if (profile.Name != Current.Name)
+        {
+            _drafts.Rename(Current.Name, profile.Name);
+            RenameLayoutSlots(Current.Name, profile.Name);   // a Layout N hotkey follows its layout
+        }
         Current = profile;
         if (profile.Preset == PresetKind.Custom && _draft is { } draft) SaveDraft(draft with { Custom = profile });   // the draft follows every change
         LastProfileName = profile.Name;
@@ -2474,7 +2480,8 @@ public sealed partial class MainViewModel : ObservableObject
             {
                 var quiet = new QuietSink(Status);
                 var ok = await Task.Run(() => Arranger.ArrangeAsync(plan, placements, quiet, cancel), cancel);
-                if (ok) Status.Ok($"Moved {placements.Count} WoW window(s) to \"{plan.Profile.Name}\".");
+                // a layout hotkey already wrote its one line ("Layout: Overlays (Ctrl+Alt+Shift+F2)")
+                if (ok && !TakeQuietMove()) Status.Ok($"Moved {placements.Count} WoW window(s) to \"{plan.Profile.Name}\".");
                 RefreshWindows();
             }
             finally

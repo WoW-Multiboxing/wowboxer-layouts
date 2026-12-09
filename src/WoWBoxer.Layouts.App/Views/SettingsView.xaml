@@ -208,6 +208,62 @@
                             <TextBlock Style="{StaticResource Explain}" Text="Off: WoWBoxer always starts in the home layout." />
                         </StackPanel>
 
+                        <!-- Layout hotkeys (owner, 2026-12-08; off by default): switch layouts like picking one in the app. Same editor, same note as the swap hotkeys. -->
+                        <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding LayoutHotkeysEnabled}" Margin="0,22,0,0" AutomationProperties.AutomationId="LayoutHotkeys" AutomationProperties.Name="Layout hotkeys">
+                            <TextBlock Text="Layout hotkeys" />
+                        </CheckBox>
+                        <TextBlock Style="{StaticResource Explain}" Text="Hotkeys that switch to another layout – the same as picking it in WoWBoxer: client 1 goes to slot 1 and so on. The window you play in stays active. Off by default." />
+                        <Border Style="{StaticResource TipBox}" Margin="0,12,60,0">
+                            <TextBlock TextWrapping="Wrap" FontSize="12" LineHeight="17" Foreground="#E4E4E4">
+                                <Run Text="{Binding SwapNote, Mode=OneWay}" />
+                                <LineBreak />
+                                <Hyperlink Command="{Binding OpenSwapGuideCommand}" Foreground="{StaticResource GoldHiBrush}">Guide: Swap windows (advanced)</Hyperlink>
+                            </TextBlock>
+                        </Border>
+
+                        <StackPanel Visibility="{Binding LayoutHotkeysEnabled, Converter={x:Static app:BoolVisibility.Instance}}">
+                            <TextBlock Text="{Binding LayoutStatusText}" Foreground="{StaticResource OkBrush}" FontSize="12" Margin="0,12,60,0" TextWrapping="Wrap" AutomationProperties.AutomationId="LayoutStatus" />
+                            <Button Content="{Binding TakeOverHotkeysLabel}" Command="{Binding TakeOverHotkeysCommand}" ToolTip="{Binding TakeOverHotkeysTip}" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                    Visibility="{Binding CanTakeOverHotkeys, Converter={x:Static app:BoolVisibility.Instance}}" AutomationProperties.AutomationId="LayoutTakeOver" />
+                            <TextBlock Style="{StaticResource Explain}" Text="Pick a layout for each Layout slot – a preset or one of your saved layouts. Next / Previous go through the slots that have one, in slot order. Click a box and press the keys (Esc cancels)." />
+                            <ItemsControl ItemsSource="{Binding LayoutHotkeyRows}" Margin="0,8,0,0" AutomationProperties.AutomationId="LayoutHotkeyRows">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <!-- Layout N: the layout it switches to, then its hotkey (in the swap rows' column); Next / Previous: the hotkey only -->
+                                        <StackPanel Margin="0,0,0,6">
+                                            <DockPanel Visibility="{Binding HasTarget, Converter={x:Static app:BoolVisibility.Instance}}" Margin="0,0,0,3">
+                                                <TextBlock Text="{Binding Title}" Width="170" VerticalAlignment="Center" FontSize="12.5" />
+                                                <ComboBox ItemsSource="{Binding Targets}" SelectedItem="{Binding Target}" FontSize="12" Margin="0,0,0,0"
+                                                          AutomationProperties.Name="{Binding Title, StringFormat={}{0} switches to}" ToolTip="The layout this hotkey switches to" />
+                                            </DockPanel>
+                                            <DockPanel>
+                                                <TextBlock Text="{Binding Title}" Width="170" VerticalAlignment="Center" FontSize="12.5"
+                                                           Visibility="{Binding HasTarget, Converter={x:Static app:BoolVisibility.Instance}, ConverterParameter=not}" />
+                                                <Border Width="170" Visibility="{Binding HasTarget, Converter={x:Static app:BoolVisibility.Instance}}" />
+                                                <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="Clear" Command="{Binding ClearCommand}" FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                        ToolTip="No hotkey for this action" />
+                                                <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="Default" Command="{Binding DefaultCommand}" FontSize="11" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                        ToolTip="The recommended hotkey" />
+                                                <TextBox Text="{Binding Text, Mode=OneWay}" IsReadOnly="True" IsReadOnlyCaretVisible="False" Cursor="Hand" FontSize="12" Padding="6,2"
+                                                         AutomationProperties.Name="{Binding Title, StringFormat={}{0} hotkey}" ToolTip="Click, then press the keys"
+                                                         GotKeyboardFocus="OnHotkeyBoxFocus" LostKeyboardFocus="OnHotkeyBoxBlur" PreviewKeyDown="OnHotkeyBoxKey" />
+                                            </DockPanel>
+                                            <TextBlock Text="{Binding Notes}" Foreground="{StaticResource WarnBrush}" FontSize="11" TextWrapping="Wrap" Margin="170,1,0,0"
+                                                       Visibility="{Binding HasNotes, Converter={x:Static app:BoolVisibility.Instance}}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button Style="{StaticResource LinkButton}" Content="All back to the recommended hotkeys" Command="{Binding ResetAllLayoutHotkeysCommand}" HorizontalAlignment="Left" Margin="0,4,0,0" FontSize="11.5" />
+                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0" Visibility="{Binding HasPendingLayoutHotkeys, Converter={x:Static app:BoolVisibility.Instance}}">
+                                <Button Content="Apply hotkeys" Command="{Binding ApplyLayoutHotkeyChangesCommand}" Padding="14,4" AutomationProperties.AutomationId="ApplyLayoutHotkeys"
+                                        ToolTip="Start using the hotkeys above (until then the old ones keep working)" />
+                                <Button Content="Discard" Command="{Binding DiscardLayoutHotkeyChangesCommand}" Padding="12,4" Margin="8,0,0,0" AutomationProperties.AutomationId="DiscardLayoutHotkeys"
+                                        ToolTip="Forget the changes and keep the hotkeys in use" />
+                                <TextBlock Text="Changes are not in use until you apply them." Foreground="{StaticResource WarnBrush}" FontSize="11.5" VerticalAlignment="Center" Margin="10,0,0,0" />
+                            </StackPanel>
+                        </StackPanel>
+
                         <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding UseFewerResourcesInTray}" Margin="0,18,0,0" AutomationProperties.AutomationId="UseFewerResourcesInTray">
                             <TextBlock Text="Use fewer resources in the tray" />
                         </CheckBox>

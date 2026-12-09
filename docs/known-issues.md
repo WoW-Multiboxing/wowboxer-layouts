@@ -3,6 +3,11 @@
 Newest first. "Workaround" is what to do today; "Plan" is the fix.
 
 ## Open
+- **Layout hotkeys: a preset slot changes the layout in use** (v0.7.4, by design). Layout N set to a preset does what
+  a click on that preset's card does: the selected saved layout becomes that preset (names and classes stay) and is
+  saved. To switch between fixed arrangements without changing them, give the slots saved layouts instead. A switch
+  away from an unsaved Custom arrangement never asks (a dialog would take the focus from the game): the arrangement is
+  kept as a draft, as Esc does in the question.
 - **Hover to activate stops working while CurseForge is open** (reported 2026-12-07 by a player on v0.7.1: 2 clients,
   borderless, delay 0 ms, bring to front off; normal again after CurseForge was force-closed). Not reproduced here:
   testing it would mean opening CurseForge's overlay next to a running client and moving the mouse between real WoW

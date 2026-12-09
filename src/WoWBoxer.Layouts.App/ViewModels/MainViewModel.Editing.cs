@@ -75,8 +75,9 @@ public sealed partial class MainViewModel
     private void LeaveCustom(bool switchingLayout)
     {
         if (Current is null || _draft is not { } draft || !CustomLayouts.AsksBeforeLeaving(Current, draft)) return;
-        // rendering the website screenshots never asks (nobody is there to answer): the draft is kept
-        var answer = Demo.Rendering ? 1 : _dialogs.Choose("Save your custom layout?",
+        // rendering the website screenshots never asks (nobody is there to answer), and neither does a layout hotkey
+        // (a dialog would take the focus from the game): the draft is kept – nothing is lost
+        var answer = Demo.Rendering || _switchingByHotkey ? 1 : _dialogs.Choose("Save your custom layout?",
             $"“{Current.Name}” has a custom arrangement that is not saved under its own name yet.",
             ["Save as…", "Keep as draft", "Discard"]);
         var choice = answer switch { 0 => LeaveChoice.SaveAs, 2 => LeaveChoice.Discard, _ => LeaveChoice.KeepDraft };

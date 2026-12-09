@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.7.4 – Layout hotkeys (unreleased)
+- **Layout hotkeys** (Settings › Advanced, their own switch, off by default; owner's decision 2026-12-08). Switch to
+  another layout with a global hotkey, the same way the swap hotkeys swap clients: **Ctrl+Alt+Shift+F1 … F10** for
+  Layout 1 … 10, **Ctrl+Alt+Shift+Up / Down** for the next / previous layout. Each Layout slot has a dropdown with the
+  presets and your saved layouts (out of the box: 1 Main + side, 2 Overlays, 3 Grid); Next / Previous go through the
+  slots that have one, in slot order. A switch does exactly what picking the layout in WoWBoxer does – client 1 to slot
+  1 and so on, the main slot rule, Not in use, on top as the layout says – and only moves and resizes windows: the
+  active window stays active, nothing is sent to the game, no dialog opens (an unsaved custom arrangement is kept as a
+  draft). One switch at a time; a press during a switch remembers only the newest. Swaps start fresh from the new
+  layout. One line in the status bar and Activity: `Layout: Overlays (Ctrl+Alt+Shift+F2)`.
+- Same editor as the swap hotkeys: your own combination for every action, Clear, Default, Apply / Discard, the same
+  warnings (NVIDIA, AMD, Alt+Tab …), plus a check against the swap hotkeys (the swap hotkey wins while both are on) and
+  between the layout hotkeys. Two copies of WoWBoxer (Dev and the normal app) share them the same way as the swap
+  hotkeys (Take over).
+- Tray: the layout in use and **Disable layout hotkeys**, while they are on. A saved layout that is renamed keeps its
+  Layout slot; a deleted one leaves the slot empty.
+- For scripts and tests: `WoWBoxer.exe --layout next|previous|1…10` asks the running copy for a layout hotkey action.
+
 ## v0.7.3 – Sound follows the main window, calmer window swaps, the main in the main slot (December 2026)
 Everything from the v0.7.2 and v0.7.3 betas is now in the normal app. In short:
 
