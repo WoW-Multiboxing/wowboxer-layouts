@@ -26,7 +26,7 @@ public partial class App : Application
         System.Globalization.CultureInfo.DefaultThreadCurrentCulture = System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
         if (DemoArgs(e.Args) is { } demo)
         {
-            StartDemo(demo.Shots);
+            StartDemo(demo.Shots, e.Args.Any(a => a.Equals("--layout-check", StringComparison.OrdinalIgnoreCase)));
             return;
         }
 
@@ -111,7 +111,8 @@ public partial class App : Application
     }
 
     /// <summary>Demo mode: its own temporary settings, no single-instance lock, tray, update check or network.</summary>
-    private async void StartDemo(string? shots)
+    /// <param name="layoutCheck">"--layout-check": instead of the website's screenshots, the layout-hotkey check (<see cref="LayoutHotkeyCheck"/>).</param>
+    private async void StartDemo(string? shots, bool layoutCheck = false)
     {
         Demo.Rendering = shots is not null;
         _main = new MainWindow(Demo.Start());
@@ -130,7 +131,8 @@ public partial class App : Application
         };
         try
         {
-            await Screenshots.RunAsync(_main, shots, TrayMenu);
+            if (layoutCheck) await LayoutHotkeyCheck.RunAsync(_main, shots);
+            else await Screenshots.RunAsync(_main, shots, TrayMenu);
             Shutdown(0);
         }
         catch (Exception error)
@@ -159,6 +161,16 @@ public partial class App : Application
         return v is Core.SwapActions.Next or Core.SwapActions.Previous or Core.SwapActions.Home ? v : null;
     }
 
+    /// <summary>"--layout next|previous|1…10": a layout-hotkey action for the running copy (scripts, tests). Null if absent or unknown.</summary>
+    private static string? LayoutArg(string[] args)
+    {
+        var i = Array.FindIndex(args, a => a.Equals("--layout", StringComparison.OrdinalIgnoreCase));
+        if (i < 0 || i + 1 >= args.Length) return null;
+        var v = args[i + 1].ToLowerInvariant();
+        if (int.TryParse(v, out var n)) return n is >= 1 and <= Core.LayoutActions.MaxSlots ? Core.LayoutActions.Slot(n) : null;
+        return v is "next" or "previous" ? "layout:" + v : null;
+    }
+
     private static (bool Tray, string? Start) ParseArgs(string[] args)
     {
         var tray = args.Any(a => a.Equals("--tray", StringComparison.OrdinalIgnoreCase));
@@ -185,6 +197,11 @@ public partial class App : Application
         if (SwapArg(args) is { } swap && _main is not null)
         {
             _main.ViewModel.RunSwapAction(swap);   // the same as the hotkey; the window stays as it is
+            return;
+        }
+        if (LayoutArg(args) is { } layout && _main is not null)
+        {
+            _main.ViewModel.RunLayoutAction(layout, fromHotkey: false);   // the same as the hotkey; the window stays as it is
             return;
         }
         if (PauseArg(args) is { } pause && _main is not null)
@@ -261,6 +278,11 @@ public partial class App : Application
         var swapOffItem = new Forms.ToolStripMenuItem("Disable swap hotkeys", null, (_, _) => _main!.ViewModel.SwapHotkeysEnabled = false);
         menu.Items.Add(homeItem);
         menu.Items.Add(swapOffItem);
+        // Layout hotkeys (Settings › Advanced): the layout in use and a way to turn them off, while they are on
+        var layoutItem = new Forms.ToolStripMenuItem("Layout") { Enabled = false };
+        var layoutOffItem = new Forms.ToolStripMenuItem("Disable layout hotkeys", null, (_, _) => _main!.ViewModel.LayoutHotkeysEnabled = false);
+        menu.Items.Add(layoutItem);
+        menu.Items.Add(layoutOffItem);
         void UpdateItems()
         {
             _pauseItem.Text = _main!.ViewModel.Paused ? "Start placing windows" : "Stop placing windows";
@@ -269,6 +291,8 @@ public partial class App : Application
             _hoverItem.Checked = _main.ViewModel.Hover.Enabled;
             homeItem.Visible = swapOffItem.Visible = _main.ViewModel.SwapHotkeysEnabled;
             homeItem.Enabled = _main.ViewModel.IsSwapped;
+            layoutItem.Visible = layoutOffItem.Visible = _main.ViewModel.LayoutHotkeysEnabled;
+            layoutItem.Text = "Layout: " + _main.ViewModel.CurrentLayoutText;
         }
         menu.Opening += (_, _) =>
         {

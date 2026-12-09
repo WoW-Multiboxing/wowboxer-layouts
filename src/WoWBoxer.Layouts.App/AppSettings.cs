@@ -90,6 +90,13 @@ public sealed class AppSettings
     /// <summary>The last placement per layout name (client → slot). Always kept, so swapped windows are recognised after a restart.</summary>
     public Dictionary<string, int[]> SwapPositions { get; set; } = [];
 
+    /// <summary>Layout hotkeys (Settings › Advanced): switch layouts with a global hotkey. Off by default; only moves windows, never sends input.</summary>
+    public bool LayoutHotkeys { get; set; }
+    /// <summary>Hotkey text per layout action ("Ctrl+Alt+Shift+F2"); missing = the default, "" = no hotkey.</summary>
+    public Dictionary<string, string> LayoutKeys { get; set; } = [];
+    /// <summary>What Layout N switches to ("preset:overlay", "saved:My squad"); missing = the default, "" = nothing.</summary>
+    public Dictionary<int, string> LayoutSlots { get; set; } = [];
+
     private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web) { WriteIndented = true };
 
     public static AppSettings Load()

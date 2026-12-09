@@ -8,8 +8,8 @@ using WoWBoxer.Layouts.Win32;
 namespace WoWBoxer.Layouts.App;
 
 /// <summary>
-/// Owns the window-swap hotkeys: a hidden message-only window that receives WM_HOTKEY. Registers exactly the hotkeys
-/// given (all of them are removed again when swap is turned off or the app quits). Windows delivers a registered
+/// Owns the global hotkeys of window swap and of layout hotkeys: a hidden message-only window that receives WM_HOTKEY.
+/// Registers exactly the hotkeys given (all of them are removed again when both are turned off or the app quits). Windows delivers a registered
 /// combination only to this window, so the game never receives it. Nothing else is watched or sent.
 /// <para>
 /// Several WoWBoxers (the normal app, a beta, the Dev build) can run at once (owner, 2026-11-30). Each one lists the
@@ -34,6 +34,9 @@ internal sealed class SwapHotkeyHost : IDisposable
     private readonly Dictionary<int, string> _ids = [];
     private readonly Dictionary<string, Hotkey> _wanted = [];
     private int _nextId = FirstId;
+
+    /// <summary>Every action the host can register, swap first (a combination used by both goes to the swap action).</summary>
+    public static IReadOnlyList<string> Order { get; } = [.. SwapActions.All, .. LayoutActions.All];
 
     /// <param name="onReleaseRequested">Another WoWBoxer (its pid) asks for our hotkeys (Take over).</param>
     /// <param name="onReleased">Another WoWBoxer (its pid) let go of its hotkeys: try ours again.</param>
@@ -75,7 +78,7 @@ internal sealed class SwapHotkeyHost : IDisposable
     private Dictionary<string, int> Register()
     {
         var failed = new Dictionary<string, int>();
-        foreach (var action in SwapActions.All)
+        foreach (var action in Order)
         {
             if (!_wanted.TryGetValue(action, out var key) || _ids.ContainsValue(action)) continue;
             var error = GlobalHotkeys.Register(_window.Handle, _nextId, key);

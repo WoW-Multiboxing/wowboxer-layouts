@@ -24,6 +24,8 @@ public static class HelpTopics
             "The game put the window back to its own size. WoWBoxer never keeps a window on top while it is much larger than its slot – it puts it behind the main window – and stops resizing after a few tries. Tray › Release on top takes every window off \"on top\" at once; Re-arrange puts them back. If it keeps happening: in that client set Display Mode = Windowed."),
         new("A client will not move to the other monitor",
             "Type /console gxRestart in that client (it restarts the game's graphics), then press Re-arrange. A player with two monitors found that this lets the window move."),
+        new("A layout hotkey does nothing",
+            "Turn Layout hotkeys on in Settings › Advanced, and give that Layout slot a layout (a preset or a saved layout). Settings shows when another program, or another copy of WoWBoxer, has the combination – pick another one there. While WoWBoxer is stopped, the layout changes but the windows move only when you press Start."),
         new("Some WoW windows are ignored",
             "The squad follows the WoW install with the most open windows; another game's windows are left alone. \"Include\" in Your squad lets them join (until the app restarts)."),
         new("Windows activate while the mouse just passes over them",
