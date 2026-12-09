@@ -6,7 +6,7 @@
          starts, only while the app is idle. Big, dark inside, red outline with a glow that pulses slowly while it is on
          screen – hard to miss, but never a dialog: it never takes focus and never covers the map. It stays after a
          click on the coffee or the browser link; the ✕ at the top right closes it (30 days, or 90 after a coffee), Esc too
-         while focus is inside it. "Don't show this again" = never.
+         while focus is inside it.
          DataContext = MainViewModel. -->
     <UserControl.InputBindings>
         <KeyBinding Key="Escape" Command="{Binding SupportLaterCommand}" />
@@ -36,7 +36,7 @@
                            Text="WoWBoxer is free and open source – no paid features. Every WoW patch means a new round of testing and fixes, and the domain and code signing cost real money. If WoWBoxer saved you an evening, a coffee keeps it going." />
                 <TextBlock Margin="0,6,0,0" FontSize="12" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" Text="No account needed. Thank you – Jakob" />
             </StackPanel>
-            <StackPanel Grid.Column="2" Margin="32,0,0,0" VerticalAlignment="Center" MinWidth="230">
+            <StackPanel Grid.Column="2" Margin="32,0,26,0" VerticalAlignment="Center" MinWidth="230">
                 <Button HorizontalAlignment="Stretch" Command="{Binding SupportCoffeeCommand}" FontSize="16" Padding="24,11"
                         AutomationProperties.AutomationId="SupportCoffee" AutomationProperties.Name="Buy me a coffee, 5 euro – opens Ko-fi in WoWBoxer"
                         ToolTip="Opens Ko-fi right here in WoWBoxer – pick your coffees and pay by card or PayPal. No account needed.">
@@ -54,10 +54,6 @@
                 <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Center" Margin="0,6,0,0" FontSize="12" Content="Continue in browser ↗"
                         Command="{Binding SupportBrowserCommand}" AutomationProperties.AutomationId="SupportBrowser"
                         AutomationProperties.Name="Continue in browser – opens Ko-fi in your browser" ToolTip="Opens ko-fi.com in your default browser instead" />
-                <StackPanel Orientation="Horizontal" Margin="0,6,0,0" HorizontalAlignment="Center">
-                    <Button Style="{StaticResource LinkButton}" Content="Don't show this again" Command="{Binding SupportNeverCommand}" FontSize="12"
-                            AutomationProperties.AutomationId="SupportNever" AutomationProperties.Name="Don't show this again" ToolTip="Never shows this card again (Settings › Windows can bring it back)" />
-                </StackPanel>
             </StackPanel>
             <!-- close: top right, in the card's padding -->
             <Button Grid.ColumnSpan="3" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-14,-18,0" Padding="6" Panel.ZIndex="1"

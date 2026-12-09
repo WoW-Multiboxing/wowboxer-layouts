@@ -11,8 +11,7 @@
     banner above Setup's footer when the app has been installed for 7 days **and** a squad has come up complete 5 times
     – only while nothing is being opened or placed, never as a pop-up, and it never takes focus.
     It stays on screen until you close it with the **✕** at its top right (or Esc): then it rests for 30 days, or 90
-    days after **Buy me a coffee (5 €)** / **Continue in browser**. **Don't show this again** hides it for good
-    (Settings › Windows › "Show the support card again").
+    days after **Buy me a coffee (5 €)** / **Continue in browser**. There is no "don't show again".
   - `links.json` may carry `"kofi"` (https on ko-fi.com only); the compiled-in link is used without it.
   - Hidden `--support-card` switch (Dev build and `--demo` only) always shows the card for testing (also after "Don't show this again"); the website's screenshot
     set has the card (`support-card.png`).
