@@ -13,7 +13,7 @@
     It stays on screen until you close it with the **✕** at its top right (or Esc): then it rests for 30 days, or 90
     days after **Buy me a coffee (5 €)** / **Continue in browser**. There is no "don't show again".
   - `links.json` may carry `"kofi"` (https on ko-fi.com only); the compiled-in link is used without it.
-  - Hidden `--support-card` switch (Dev build and `--demo` only) always shows the card for testing (also after "Don't show this again"); the website's screenshot
+  - For testing, WoWBoxer Dev always shows the card at start (and `--demo --support-card`); the website's screenshot
     set has the card (`support-card.png`).
 
 ## v0.7.3-beta.3 – Follower volume slider; same preset sizes everywhere; swap hotkeys between installs (unreleased)

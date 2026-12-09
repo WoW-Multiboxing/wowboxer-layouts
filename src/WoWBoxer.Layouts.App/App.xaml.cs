@@ -24,10 +24,11 @@ public partial class App : Application
         Dpi.EnsurePerMonitorV2();
         // English UI with the same number format on every PC ("1.25", not "1,25").
         System.Globalization.CultureInfo.DefaultThreadCurrentCulture = System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
-        // "--support-card" (hidden; the Dev build and --demo only): the Ko-fi card shows without the week and five starts.
+        // The Ko-fi card without the week and five starts: always in the Dev build (the owner's test build), and with the
+        // hidden "--support-card" in --demo. The normal app never forces it.
         var demoArgs = DemoArgs(e.Args);
-        ViewModels.MainViewModel.ForceSupportCard = (AppFlavor.IsDev || demoArgs is { Shots: null })
-            && e.Args.Any(a => a.Equals("--support-card", StringComparison.OrdinalIgnoreCase));
+        ViewModels.MainViewModel.ForceSupportCard = AppFlavor.IsDev
+            || demoArgs is { Shots: null } && e.Args.Any(a => a.Equals("--support-card", StringComparison.OrdinalIgnoreCase));
         if (demoArgs is { } demo)
         {
             StartDemo(demo.Shots);
