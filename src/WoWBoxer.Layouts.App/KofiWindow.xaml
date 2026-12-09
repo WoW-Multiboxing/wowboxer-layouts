@@ -49,7 +49,7 @@
                 <Border x:Name="Placeholder" Background="{StaticResource NightBrush}">
                     <StackPanel VerticalAlignment="Center" Margin="32,0">
                         <TextBlock x:Name="PlaceholderText" Text="Opening Ko-fi…" TextWrapping="Wrap" TextAlignment="Center" Foreground="{StaticResource ParchmentBrush}" FontSize="14" />
-                        <Button x:Name="PlaceholderBrowser" Visibility="Collapsed" Margin="0,16,0,0" HorizontalAlignment="Center" Style="{StaticResource SupportButton}"
+                        <Button x:Name="PlaceholderBrowser" Visibility="Collapsed" Margin="0,16,0,0" HorizontalAlignment="Center"
                                 Click="OnBrowser" Content="Continue in browser" />
                     </StackPanel>
                 </Border>
