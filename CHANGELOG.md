@@ -1,6 +1,8 @@
 # Changelog
 
-## Next beta – Support WoWBoxer on Ko-fi (unreleased)
+## v0.7.3-beta.4 – Support WoWBoxer on Ko-fi (unreleased)
+**Beta channel only.** Everything from v0.7.3-beta.3 (below), plus:
+
 - **Support WoWBoxer on Ko-fi** – a red **Support** button in the title bar, a red heart next to Discord and YouTube,
   a Support block in About, and one friendly card after a week of use; nothing is sent anywhere.
   - A click opens **Ko-fi inside WoWBoxer**: Ko-fi's own donation page (pick your coffees, pay by card or PayPal)

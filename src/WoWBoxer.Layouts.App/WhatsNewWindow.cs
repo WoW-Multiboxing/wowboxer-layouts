@@ -12,6 +12,8 @@ internal static class WhatsNewWindow
     /// <summary>The newest changes first. Keep it to what a player notices; only the first <see cref="Shown"/> are listed.</summary>
     public static readonly (string Title, string Text)[] Changes =
     [
+        ("Support WoWBoxer on Ko-fi",
+            "WoWBoxer stays free, with no paid features. If it saves you an evening, the red Support button at the top opens Ko-fi right inside WoWBoxer – or in your browser. Nothing is sent anywhere; Ko-fi handles the payment."),
         ("Follower volume slider",
             "Turn on Sound follows the main window and a Followers slider opens right under it (Setup and Settings): 0 % mutes the other clients, 100 % plays them at their own level – live while you drag, and remembered. The main window always plays at its own level. Only Windows' volume mixer changes."),
         ("Same preset, same sizes",
