@@ -1,5 +1,11 @@
 # Changelog
 
+## Next – WoWBoxer Dev updates itself (unreleased; test build only)
+- `tools/dev-build.ps1` publishes every dev build to a local Velopack feed on this PC
+  (`%LOCALAPPDATA%\WoWBoxer\Dev\feed`). An open **WoWBoxer Dev** checks it at start and every 30 s and offers the new
+  build with the normal flow (Update now / Later → restart → What's new) – only while its window is active, never over
+  the game. It never looks on GitHub; the normal app and betas are unchanged.
+
 ## v0.7.3-beta.4 – Support WoWBoxer on Ko-fi (unreleased)
 **Beta channel only.** Everything from v0.7.3-beta.3 (below), plus:
 

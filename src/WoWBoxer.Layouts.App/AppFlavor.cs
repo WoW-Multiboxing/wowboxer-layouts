@@ -6,8 +6,8 @@ namespace WoWBoxer.Layouts.App;
 /// Normal app or "WoWBoxer Dev" – a local test build made by tools/dev-build.ps1 (MSBuild property WbxDev=true). The dev
 /// build installs next to the normal app (own Velopack package id WoWBoxer.Dev, own install folder and shortcuts), keeps
 /// its own settings, layouts and logs (%APPDATA%\WoWBoxer\Dev, %LOCALAPPDATA%\WoWBoxer\Dev), has its own single-instance
-/// lock, a DEV badge in the title bar and a teal icon, and never checks for updates (a newer dev build is installed by
-/// running the script again).
+/// lock, a DEV badge in the title bar and a teal icon. It updates itself only from the local dev-build feed on this PC
+/// (<see cref="DevUpdates"/>), never from GitHub.
 /// </summary>
 internal static class AppFlavor
 {

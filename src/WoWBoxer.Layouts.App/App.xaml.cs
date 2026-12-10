@@ -94,7 +94,11 @@ public partial class App : Application
             settings.Save();
         }
         _ = Community.RefreshAsync(settings.CheckForUpdates);   // community links, at most once a day
-        if (settings.CheckForUpdates)
+        if (AppFlavor.IsDev)
+            DevUpdates.Start(_main, _main.ViewModel.Status, version => PromptWindow.Confirm(_main, "New dev build",
+                $"WoWBoxer Dev {version} is ready (you have {ViewModels.MainViewModel.AppVersion}).\n\nUpdate now? WoWBoxer Dev closes and opens again in a few seconds. Later installs it when you quit.",
+                "Update now", "Later"), e.Args);
+        else if (settings.CheckForUpdates)
             _ = Updater.CheckAsync(_main.ViewModel.Status, settings.UpdateChannel, startInTray ? null : version => PromptWindow.Confirm(_main, "Update available",
                 $"WoWBoxer {version} is ready (you have {ViewModels.MainViewModel.AppVersion}).\n\nUpdate now? The app closes and opens again in a few seconds. Later installs it when you quit.",
                 "Update now", "Later"), e.Args);
