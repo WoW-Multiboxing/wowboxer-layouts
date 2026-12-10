@@ -108,7 +108,6 @@ public sealed partial class MainViewModel : ObservableObject
         OpenDiscordCommand = new RelayCommand(() => OpenUrl(Community.Links.Discord));
         OpenYouTubeCommand = new RelayCommand(() => OpenUrl(Community.Links.YouTube));
         OpenWebsiteCommand = new RelayCommand(() => OpenUrl(Community.Links.Website));
-        Support.EnsureFirstStart();   // the support card's week starts on the first run
 
         Status.Lines.CollectionChanged += (_, _) => LastStatus = Status.Lines.LastOrDefault();
         Layouts =
@@ -1718,7 +1717,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
         if (!scan)
         {
-            TickSupport(windowVisible, running: null);
+            TickSupport(windowVisible);
             return;
         }
         _nextTrayScan = now + 5000;
@@ -1730,7 +1729,7 @@ public sealed partial class MainViewModel : ObservableObject
             _openingUntil = default;
             RaiseSquadStatus();
         }
-        TickSupport(windowVisible, running);
+        TickSupport(windowVisible);
     }
 
     private long _nextTrayScan;   // Environment.TickCount64 of the next client scan in the reduced tray tick

@@ -103,12 +103,12 @@ internal static class Screenshots
         vm.SetSelection([]);
         vm.AdvancedEditing = false;
 
-        // 4c) The Ko-fi card in Setup (forced here; in normal use it comes after a week and five squad starts)
+        // 4c) The Ko-fi card in Setup (forced here; in normal use it shows every time the app opens)
         vm.SelectedSlotIndex = -1;
-        vm.Support.TryShow(idle: true, forced: true);
-        await Snap("support-card", "Support WoWBoxer on Ko-fi", "WoWBoxer Setup with the red-outlined support card above the footer: Keep WoWBoxer free and updated, a Buy me a coffee (5 €) button that opens Ko-fi inside WoWBoxer, Continue in browser, Maybe later and Don't show this again. The red Support button in the title bar and the heart in the status bar open Ko-fi too.",
-            "Free and open source, no paid features – one friendly card after a week of use, and a Support button that opens Ko-fi right in the app.");
-        vm.SupportNeverCommand.Execute(null);   // demo settings only; the next shots are without it
+        vm.Support.TryShow(idle: true);
+        await Snap("support-card", "Support WoWBoxer on Ko-fi", "WoWBoxer Setup with the red-outlined support card above the footer: Keep WoWBoxer free and updated, a Buy me a coffee (5 €) button that opens Ko-fi inside WoWBoxer, Continue in browser and a close cross. The red Support button in the title bar and the heart in the status bar open Ko-fi too.",
+            "Free and open source, no paid features – a friendly card when it opens, and a Support button that opens Ko-fi right in the app.");
+        vm.SupportCloseCommand.Execute(null);   // the next shots are without it
 
         // 5) Settings: hover to activate and the action-bar fit
         vm.SelectedTab = AppTab.Settings;

@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.4 – The Ko-fi card shows every time WoWBoxer opens (2026-12-10)
+- **Keep WoWBoxer free and updated** now shows in Setup **every time WoWBoxer opens** (once nothing is being opened or
+  placed). Its ✕ (or Esc) hides it until the next start; Buy me a coffee and Continue in browser leave it on screen.
+  There is no longer a week of waiting, a squad-start count or a 30/90-day pause, and nothing about it is stored in
+  your settings. Settings › Windows no longer has "Show the support card again".
+
 ## v0.7.3 – Support WoWBoxer on Ko-fi, sound follows the main window, smoother swaps (2026-12-10)
 Everything from the 0.7.2 and 0.7.3 betas (below), for everyone:
 
