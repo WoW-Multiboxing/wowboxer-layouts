@@ -1,14 +1,19 @@
 # Builds "WoWBoxer Dev" from whatever is checked out (any branch, uncommitted changes included) and, with -Install,
 # installs it next to the normal WoWBoxer. See docs/release-process.md.
 #
-#   ./tools/dev-build.ps1             # build artifacts/dev/releases/WoWBoxer.Dev-win-Setup.exe
-#   ./tools/dev-build.ps1 -Install    # ... and install it (or update the installed dev build); it opens when done
+#   ./tools/dev-build.ps1             # build it and publish it to the local feed: an open WoWBoxer Dev updates itself
+#   ./tools/dev-build.ps1 -Install    # ... and install it now (first install, or no Dev open); it opens when done
+#
+# Local feed: every build is copied to %LOCALAPPDATA%\WoWBoxer\Dev\feed (a Velopack folder feed on this PC only). WoWBoxer
+# Dev looks there at start and every 30 s – never on GitHub – and offers the new build with the normal app's flow
+# ("New dev build" → restart → What's new), only while its window is the active one. The normal app and betas keep
+# updating from GitHub.
 #
 # The dev build is its own app as far as Windows is concerned:
 #   - Velopack package id WoWBoxer.Dev -> %LOCALAPPDATA%\WoWBoxer.Dev, Start menu/desktop shortcut "WoWBoxer Dev",
 #     its own entry in Settings > Apps (uninstall it there; the normal app is not touched);
 #   - settings, layouts and logs in %APPDATA%\WoWBoxer\Dev and %LOCALAPPDATA%\WoWBoxer\Dev;
-#   - its own single-instance lock, a DEV badge in the title bar, teal icons, and no update check.
+#   - its own single-instance lock, a DEV badge in the title bar, teal icons, and updates from the local feed only.
 # Shared with the normal app, because they belong to Windows or the game: hover to activate, the WoW windows
 # themselves and WoW's Config.wtf. Run one of the two at a time (each warns when the other is open).
 #
@@ -56,6 +61,14 @@ if ($LASTEXITCODE -ne 0) { throw "vpk pack failed ($LASTEXITCODE)." }
 Get-ChildItem $releases -Filter 'WoWBoxer.Dev-*-full.nupkg' | Sort-Object LastWriteTime -Descending | Select-Object -Skip 3 | Remove-Item -Force
 $setup = Join-Path $releases 'WoWBoxer.Dev-win-Setup.exe'
 Write-Host "Setup: $setup"
+
+# Publish to the local feed (this PC only, never uploaded): the release index and the packages, not the installers.
+$feed = Join-Path $env:LOCALAPPDATA 'WoWBoxer\Dev\feed'
+New-Item -ItemType Directory -Force $feed | Out-Null
+Get-ChildItem $feed -File | Where-Object { -not (Test-Path (Join-Path $releases $_.Name)) } | Remove-Item -Force
+Get-ChildItem $releases -File | Where-Object { $_.Name -notlike '*Setup.exe' -and $_.Name -notlike '*Portable.zip' } |
+    Copy-Item -Destination $feed -Force
+Write-Host "Published to the local feed: $feed (an open WoWBoxer Dev picks it up within 30 s)"
 
 if ($Install) {
     # Setup installs per user (no admin) into %LOCALAPPDATA%\WoWBoxer.Dev, or updates the dev build already there.

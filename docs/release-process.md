@@ -23,8 +23,9 @@ feature/* branch ──► dev build ──► owner's checklist ──► merge
 - main is protected by a ruleset: no force-push, no deletion. The release workflow refuses tags that are not on main.
 
 ## 2. Dev build (side by side)
-`./tools/dev-build.ps1 -Install` builds **WoWBoxer Dev** from whatever is checked out (any branch, uncommitted changes
-included) and installs it next to the normal app:
+`./tools/dev-build.ps1` builds **WoWBoxer Dev** from whatever is checked out (any branch, uncommitted changes included)
+and publishes it to a local Velopack feed on this PC; an open WoWBoxer Dev updates itself from there. `-Install` also
+installs it at once (the first time, or when Dev is not open). It lives next to the normal app:
 
 | | WoWBoxer | WoWBoxer Dev |
 |---|---|---|
@@ -32,8 +33,14 @@ included) and installs it next to the normal app:
 | Shortcut, Apps entry | WoWBoxer | WoWBoxer Dev (uninstall it in Settings › Apps) |
 | Settings, layouts, logs | `%APPDATA%\WoWBoxer\Layouts`, `%LOCALAPPDATA%\WoWBoxer\Layouts` | `%APPDATA%\WoWBoxer\Dev`, `%LOCALAPPDATA%\WoWBoxer\Dev` |
 | Looks | gold icon | teal icon, **DEV** badge in the title bar, "WoWBoxer Dev" in the title and tray |
-| Updates | from GitHub (Stable or Beta channel) | never; run the script again for a newer dev build |
+| Updates | from GitHub (Stable or Beta channel) | only from the **local feed** `%LOCALAPPDATA%\WoWBoxer\Dev\feed` on this PC (never GitHub): every `dev-build.ps1` run publishes there, and an open Dev offers it within 30 s |
 | Version | `X.Y.Z` / `X.Y.Z-beta.N` | `X.Y.Z-dev.<yyyyMMddHHmm>` |
+
+**Dev updates itself, locally.** `dev-build.ps1` copies each build (release index + packages, no installer) to
+`%LOCALAPPDATA%\WoWBoxer\Dev\feed`. WoWBoxer Dev checks that folder at start and every 30 s and offers a newer build with
+the normal flow: "New dev build – Update now / Later" → it closes, opens again, shows What's new. It asks only while its
+own window is active (a build found while you play waits until you switch to it); Later installs it on quit. Nothing is
+uploaded and the folder is never read from GitHub; the normal app and betas keep using GitHub.
 
 Shared, because they belong to Windows or the game: **hover to activate** (one Windows setting – quitting either app
 turns it off if "Turn hover off when WoWBoxer quits" is on), the WoW windows and WoW's `Config.wtf`. Run one app at a

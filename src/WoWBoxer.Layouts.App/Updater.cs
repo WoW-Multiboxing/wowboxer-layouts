@@ -14,16 +14,15 @@ internal static class Updater
     /// <summary>True while the app quits only to install an update and open again (so quitting changes nothing else).</summary>
     public static bool RestartingForUpdate { get; private set; }
 
+    /// <summary>WoWBoxer Dev's own update (<see cref="DevUpdates"/>) is restarting the app.</summary>
+    public static void MarkRestarting() => RestartingForUpdate = true;
+
     /// <param name="channelSetting">Settings › Updates ("Stable", "Beta" or null = the channel the copy was installed from).</param>
     /// <param name="ask">Asks the user "update now?" for the given version; null (a tray start, no window) = install on quit.</param>
     /// <param name="args">The app's own start arguments, passed on to the new version.</param>
     public static async Task CheckAsync(IStatusSink status, string? channelSetting, Func<string, bool>? ask, string[] args)
     {
-        if (AppFlavor.IsDev)
-        {
-            status.Detail("WoWBoxer Dev does not update itself: run tools/dev-build.ps1 again for a newer dev build.");
-            return;
-        }
+        if (AppFlavor.IsDev) return;   // WoWBoxer Dev updates from this PC's dev builds only (DevUpdates), never GitHub
         try
         {
             // Channels (docs/release-process.md): Stable reads only normal releases; Beta reads pre-releases and normal

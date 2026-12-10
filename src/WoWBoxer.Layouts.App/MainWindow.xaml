@@ -71,7 +71,7 @@
                                 <!-- local dev build (tools/dev-build.ps1): never mistaken for the normal app -->
                                 <Border Visibility="{Binding IsDevBuild, Mode=OneWay, Converter={x:Static app:BoolVisibility.Instance}}" Background="#2BB5A8" CornerRadius="3"
                                         Padding="6,1,6,1" Margin="10,3,0,0" VerticalAlignment="Center" AutomationProperties.AutomationId="DevBadge"
-                                        ToolTip="WoWBoxer Dev – a local test build with its own settings and layouts. It does not update itself.">
+                                        ToolTip="WoWBoxer Dev – a local test build with its own settings and layouts. It updates itself from the dev builds on this PC (never from GitHub).">
                                     <TextBlock Text="DEV" FontSize="11" FontWeight="Bold" Foreground="#0B0E14" />
                                 </Border>
                             </StackPanel>
