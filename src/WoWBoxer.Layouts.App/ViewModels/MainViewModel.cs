@@ -276,6 +276,9 @@ public sealed partial class MainViewModel : ObservableObject
         get => _current;
         private set
         {
+            // The Offhand companion is off in this build (BuildFeatures): a saved layout whose main spans two monitors is
+            // placed with the main on its own monitor, and no add-on monitor data is written.
+            if (!BuildFeatures.OffhandCompanion && value is { MainSpans: true }) value = Presets.SpanMain(value, Monitors, on: false);
             if (!Set(ref _current, value)) return;
             SyncSwapToLayout();
             foreach (var name in new[] { nameof(Borderless), nameof(CoverTaskbar), nameof(SelectedAspect), nameof(OptionsDifferText), nameof(OptionsDiffer), nameof(ClientCount), nameof(LayoutTitle), nameof(SavedText) })
@@ -481,7 +484,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             options ??= Current?.Options ?? LayoutOptions.Defaults;
             screens ??= ChosenScreens.Count > 0 ? ChosenScreens : [Core.Monitors.Primary(Monitors)];
-            var span = mainSpans ?? Current?.MainSpans ?? false;
+            var span = BuildFeatures.OffhandCompanion && (mainSpans ?? Current?.MainSpans ?? false);
             // the main over both monitors: monitor 1 as chosen, then the next connected one
             if (span && screens.Count == 1 && Presets.CanSpan(kind, clients, 2) && ScreenSet.Ordered(Monitors).FirstOrDefault(m => m.Index != screens[0].Index) is { } next) screens = [screens[0], next];
             profile = Presets.ForScreens(kind, clients, screens, options with { Fit = FitMode.ShrinkAnchor },
@@ -1107,7 +1110,7 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     /// <summary>"Main window over both monitors": Main + side or Overlays, 2–5 clients, 2+ monitors connected.</summary>
-    public bool CanMainSpans => Current is not null && (Current.MainSpans
+    public bool CanMainSpans => BuildFeatures.OffhandCompanion && Current is not null && (Current.MainSpans
         || (Current.Preset is { } kind && kind != PresetKind.Custom ? Presets.CanSpan(kind, Current.Clients, Monitors.Count)
             : Current.Clients is > 1 and <= Presets.PartySize && Monitors.Count > 1));
 

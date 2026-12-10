@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.7.3 – Support WoWBoxer on Ko-fi, sound follows the main window, smoother swaps (2026-12-10)
+Everything from the 0.7.2 and 0.7.3 betas (below), for everyone:
+
+- **Support WoWBoxer on Ko-fi** – a Support button in the title bar, a heart next to Discord and YouTube, a Support block
+  in About, and a friendly card after a week of use. Ko-fi opens right inside WoWBoxer or in your browser; nothing is
+  sent anywhere and Ko-fi handles any payment.
+- **Sound follows the main window** (off by default): only the client in the main slot plays; the others are muted or
+  turned down with the **Followers** slider. Only Windows' volume mixer changes – nothing is sent to the game.
+- **Window swap, smoother:** one swap at a time, both windows placed together and held for 5 seconds, and a client that
+  keeps its own size is left alone (fixes swapping on Forever).
+- **Action bars:** WoWBoxer never lowers UI Scale for a client whose WoWBoxer AddOn fits its bars, and puts your own UI
+  Scale back; without the AddOn, Auto-fit stops at UI Scale 0.75.
+- **Use fewer resources in the tray** (Settings › Advanced), a safer window identity check, the same preset sizes in every
+  build, swap hotkeys that say which WoWBoxer holds them, and saves that can never leave an empty file.
+- The WoWBoxer Offhand companion from beta 1 is **switched off** in this release (owner's decision, 2 Dec); a saved layout
+  whose main covered two monitors is placed on its own monitor.
+
 ## v0.7.3-beta.4 – Support WoWBoxer on Ko-fi (unreleased)
 **Beta channel only.** Everything from v0.7.3-beta.3 (below), plus:
 

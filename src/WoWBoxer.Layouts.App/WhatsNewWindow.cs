@@ -20,8 +20,6 @@ internal static class WhatsNewWindow
             "Each layout keeps its own window rules, and a preset's sizes follow them. Settings › Window rules now says when a layout's rules differ from the defaults (for example Narrowest shape 5:4) and puts them back with one click."),
         ("Swap hotkeys: says which WoWBoxer has them",
             "With two WoWBoxers open (for example a test build), a swap hotkey the other one holds now says so, with Take over to ask it to let go. When it quits, your hotkeys work again by themselves."),
-        ("The WoWBoxer Offhand companion (alpha)",
-            "Your squad's bags, quests, gold and XP on another monitor: tick \"Use the WoWBoxer Offhand companion\" under the layout. It runs in your leader's client through the WoWBoxer Team Screen add-on (WoWBoxer checks it is installed), keeps the game on monitor 1, and shows +1 on the client count. Only windows move – nothing is sent to the game."),
         ("Action bars: the WoWBoxer AddOn fits them",
             "When the WoWBoxer AddOn fits the bars in each window, WoWBoxer no longer lowers WoW's UI Scale – the two worked against each other – and puts your own UI Scale back (while the clients are closed; it tells you once). Without the AddOn, Auto-fit stops at UI Scale 0.75, and windows that would need less say \"Needs the AddOn\" on the map."),
         ("Window swap: no more back and forth",
