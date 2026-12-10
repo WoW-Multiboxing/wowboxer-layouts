@@ -145,6 +145,7 @@ public sealed partial class MainViewModel : ObservableObject
         _keeper.Refused = OnClientKeepsSize;
         _lastRunning = RunningClientsNow();
         _loaded = true;
+        TickSupport();    // the Ko-fi card is there the moment the window opens
         ApplyHotkeys();   // window swap (Settings › Advanced): registers its hotkeys only when switched on
         AutoFitUiScale("the app started");
     }

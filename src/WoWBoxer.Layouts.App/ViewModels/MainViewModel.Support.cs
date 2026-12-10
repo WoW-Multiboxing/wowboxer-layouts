@@ -40,11 +40,11 @@ public sealed partial class MainViewModel
     public ICommand SupportBrowserCommand => field ??= new RelayCommand(() => Support.Coffee(Community.Links.Kofi, OpenUrl));
     public ICommand SupportCloseCommand => field ??= new RelayCommand(Support.Close);
 
-    /// <summary>On the tick: shows the card once per session while the window is visible and nothing is being opened,
-    /// placed or settled. Never while the website screenshots are rendered (that shot shows it on purpose).</summary>
-    private void TickSupport(bool windowVisible)
+    /// <summary>Shows the card once per session, right when the app opens (called on load, the tick is the fallback);
+    /// it waits for nothing. Never while the website screenshots are rendered (that shot shows it on purpose).</summary>
+    private void TickSupport(bool windowVisible = true)
     {
         if (!windowVisible || Demo.Rendering) return;
-        Support.TryShow(idle: !Busy && !Opening && !_keeper.Slots.Keys.Any(_keeper.IsSettling));
+        Support.TryShow(idle: true);
     }
 }

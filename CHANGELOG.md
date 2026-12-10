@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.7.5 – The Ko-fi card shows at once (2026-12-10)
+- **Keep WoWBoxer free and updated** is there the moment WoWBoxer opens. It no longer waits for open WoW windows to
+  settle first (that took up to 30 seconds).
+
 ## v0.7.4 – The Ko-fi card shows every time WoWBoxer opens (2026-12-10)
 - **Keep WoWBoxer free and updated** now shows in Setup **every time WoWBoxer opens** (once nothing is being opened or
   placed). Its ✕ (or Esc) hides it until the next start; Buy me a coffee and Continue in browser leave it on screen.
