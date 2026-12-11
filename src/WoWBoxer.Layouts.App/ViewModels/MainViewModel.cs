@@ -108,6 +108,7 @@ public sealed partial class MainViewModel : ObservableObject
         OpenDiscordCommand = new RelayCommand(() => OpenUrl(Community.Links.Discord));
         OpenYouTubeCommand = new RelayCommand(() => OpenUrl(Community.Links.YouTube));
         OpenWebsiteCommand = new RelayCommand(() => OpenUrl(Community.Links.Website));
+        Support.CountAppOpen();   // the Ko-fi card's "I already support" re-asks after 10 starts (or 14 days)
 
         Status.Lines.CollectionChanged += (_, _) => LastStatus = Status.Lines.LastOrDefault();
         Layouts =
@@ -145,7 +146,7 @@ public sealed partial class MainViewModel : ObservableObject
         _keeper.Refused = OnClientKeepsSize;
         _lastRunning = RunningClientsNow();
         _loaded = true;
-        TickSupport();    // the Ko-fi card is there the moment the window opens
+        TickSupport();    // the Ko-fi card (when due) is there the moment the window opens
         ApplyHotkeys();   // window swap (Settings › Advanced): registers its hotkeys only when switched on
         AutoFitUiScale("the app started");
     }

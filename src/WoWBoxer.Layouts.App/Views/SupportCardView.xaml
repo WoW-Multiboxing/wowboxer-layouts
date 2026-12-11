@@ -2,10 +2,11 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              AutomationProperties.AutomationId="SupportCard" AutomationProperties.Name="Keep WoWBoxer free and updated">
-    <!-- The Ko-fi card (MainViewModel.Support): a banner in Setup above the footer, every time the app opens (once it is
-         idle). Dark inside, red outline with a glow that pulses slowly while it is on screen – hard to miss, but never a
-         dialog: it never takes focus and never covers the map. It stays after a click on the coffee or the browser link;
-         the ✕ at the top right (or Esc while focus is inside it) hides it until the next start. DataContext = MainViewModel. -->
+    <!-- The Ko-fi card (MainViewModel.Support): a banner in Setup above the footer, once per start after the first complete
+         squad (once the app is idle). Dark inside, red outline with a glow that pulses slowly while it is on screen – hard
+         to miss, but never a dialog: it never takes focus and never covers the map. The coffee, the browser link, "Not now",
+         the ✕ and Esc (while focus is inside it) hide it until the next start; "I already support WoWBoxer" hides it for
+         14 days or 10 starts. Tab: coffee → I already support → Not now → browser → ✕. DataContext = MainViewModel. -->
     <UserControl.InputBindings>
         <KeyBinding Key="Escape" Command="{Binding SupportCloseCommand}" />
     </UserControl.InputBindings>
@@ -49,14 +50,24 @@
                         <TextBlock Text="Buy me a coffee (5 €)" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
-                <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Center" Margin="0,6,0,0" FontSize="12" Content="Continue in browser ↗"
-                        Command="{Binding SupportBrowserCommand}" AutomationProperties.AutomationId="SupportBrowser"
-                        AutomationProperties.Name="Continue in browser – opens Ko-fi in your browser" ToolTip="Opens ko-fi.com in your default browser instead" />
+                <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Center" Margin="0,8,0,0" FontSize="12.5" Content="I already support WoWBoxer"
+                        Command="{Binding SupportAcknowledgeCommand}" AutomationProperties.AutomationId="SupportAcknowledge"
+                        AutomationProperties.Name="I already support WoWBoxer – hides this reminder for 14 days or 10 starts"
+                        ToolTip="Thank you! Hides this reminder for 14 days or 10 starts, whichever comes first – then it asks again." />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,2,0,0">
+                    <Button Style="{StaticResource LinkButton}" FontSize="12" Foreground="{StaticResource MutedBrush}" Content="Not now"
+                            Command="{Binding SupportCloseCommand}" AutomationProperties.AutomationId="SupportNotNow"
+                            AutomationProperties.Name="Not now – closes this reminder until WoWBoxer opens again" ToolTip="Closes it until WoWBoxer opens again (Esc)" />
+                    <TextBlock Text="·" Margin="8,0" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}" />
+                    <Button Style="{StaticResource LinkButton}" FontSize="12" Foreground="{StaticResource MutedBrush}" Content="Continue in browser ↗"
+                            Command="{Binding SupportBrowserCommand}" AutomationProperties.AutomationId="SupportBrowser"
+                            AutomationProperties.Name="Continue in browser – opens Ko-fi in your browser" ToolTip="Opens ko-fi.com in your default browser instead" />
+                </StackPanel>
             </StackPanel>
             <!-- close: top right, in the card's padding -->
             <Button Grid.ColumnSpan="3" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-14,-18,0" Padding="6" Panel.ZIndex="1"
                     Style="{StaticResource LinkButton}" Foreground="{StaticResource MutedBrush}" Command="{Binding SupportCloseCommand}"
-                    AutomationProperties.AutomationId="SupportClose" AutomationProperties.Name="Close" ToolTip="Close (Esc) – it shows again the next time WoWBoxer opens">
+                    AutomationProperties.AutomationId="SupportClose" AutomationProperties.Name="Close – this reminder shows again the next time WoWBoxer opens" ToolTip="Close (Esc) – it shows again the next time WoWBoxer opens">
                 <Path Data="M0,0 L10,10 M10,0 L0,10" Width="10" Height="10" StrokeThickness="1.6"
                       Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
             </Button>

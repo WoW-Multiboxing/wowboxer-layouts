@@ -42,10 +42,10 @@
                                     <Run Text="Settings differ from the defaults:" FontWeight="SemiBold" />
                                     <Run Text="{Binding OptionsDifferText, Mode=OneWay}" />
                                     <LineBreak />
-                                    <Run Text="Each layout keeps its own window rules, and the presets' window sizes follow them â€“ so two layouts (or the Dev build and the normal app) can show the same preset at slightly different sizes." Foreground="{StaticResource MutedBrush}" />
+                                    <Run Text="Each layout keeps its own window rules, and the presets' window sizes follow them – so two layouts (or the Dev build and the normal app) can show the same preset at slightly different sizes." Foreground="{StaticResource MutedBrush}" />
                                 </TextBlock>
                                 <Button Content="Use the defaults" Command="{Binding UseDefaultRulesCommand}" HorizontalAlignment="Left" Margin="0,8,0,0" AutomationProperties.AutomationId="UseDefaultRules"
-                                        ToolTip="Narrowest shape 4:3, windows above the taskbar, title bars kept â€“ what a new layout gets. A layout still on its preset is rebuilt with them." />
+                                        ToolTip="Narrowest shape 4:3, windows above the taskbar, title bars kept – what a new layout gets. A layout still on its preset is rebuilt with them." />
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -56,7 +56,7 @@
                         <TextBlock Style="{StaticResource H2}" Text="Action bar (UI Scale)" />
                         <TextBlock Style="{StaticResource Explain}" Text="{Binding UiScaleText}" AutomationProperties.AutomationId="UiScaleText" />
                         <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding AutoFitActionBar}" AutomationProperties.Name="Auto-fit action bar"><TextBlock Text="Auto-fit action bar" /></CheckBox>
-                        <TextBlock Style="{StaticResource Explain}" Text="When all clients of the install are closed (at start, before opening clients, or when the last one closes), the app sets WoW's UI Scale so every action bar you have on (bars 1â€“3, the right bars, bags) fits in every window â€“ Classic Era and Forever. Only then: WoW shares one UI Scale per install and saves it when a client closes. A backup is kept. It never goes below 0.75 by itself. Clients where the WoWBoxer AddOn fits the bars in each window (AddOn 1.3.0 or newer) keep their UI Scale: WoWBoxer never lowers it for them, and puts your own one back when the AddOn handles every window." />
+                        <TextBlock Style="{StaticResource Explain}" Text="When all clients of the install are closed (at start, before opening clients, or when the last one closes), the app sets WoW's UI Scale so every action bar you have on (bars 1–3, the right bars, bags) fits in every window – Classic Era and Forever. Only then: WoW shares one UI Scale per install and saves it when a client closes. A backup is kept. It never goes below 0.75 by itself. Clients where the WoWBoxer AddOn fits the bars in each window (AddOn 1.3.0 or newer) keep their UI Scale: WoWBoxer never lowers it for them, and puts your own one back when the AddOn handles every window." />
                         <WrapPanel Margin="0,12,0,0">
                             <Button Content="Fix action bar now" Command="{Binding FixUiScaleCommand}" Margin="0,0,8,8" AutomationProperties.AutomationId="FixUiScale"
                                     ToolTip="Sets the UI Scale now (all clients closed), or tells you what to set in game" />
@@ -74,7 +74,13 @@
                         <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding Animations}"><TextBlock Text="Animations" /></CheckBox>
                         <TextBlock Style="{StaticResource Explain}" Text="Windows glide into place on the map, and waiting slots pulse. Turn off for a calmer screen." />
                         <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding StartPlacingOnOpen}" AutomationProperties.AutomationId="StartPlacingOnOpen"><TextBlock Text="Start placing windows when the app opens" /></CheckBox>
-                        <TextBlock Style="{StaticResource Explain}" Text="Off (default): the app opens stopped and leaves every window alone â€“ safe when you play another game or WoW version â€“ until you press Start placing windows. Desktop layout shortcuts always start." />
+                        <TextBlock Style="{StaticResource Explain}" Text="Off (default): the app opens stopped and leaves every window alone – safe when you play another game or WoW version – until you press Start placing windows. Desktop layout shortcuts always start." />
+                        <!-- Ko-fi card: the same as its "I already support WoWBoxer" (14 days or 10 starts, then it asks again) -->
+                        <Button Content="I support WoWBoxer – hide the reminder for a while" Command="{Binding SupportAcknowledgeCommand}" HorizontalAlignment="Left" Margin="0,14,0,0"
+                                AutomationProperties.AutomationId="SupporterAcknowledge" ToolTip="Hides the Ko-fi card in Setup for 14 days or 10 starts, whichever comes first" />
+                        <TextBlock Style="{StaticResource Explain}" Text="Hides the Ko-fi card in Setup for 14 days or 10 starts, whichever comes first – then it asks again. Nothing is sent anywhere." />
+                        <TextBlock Style="{StaticResource Explain}" Text="{Binding SupporterNote}" Foreground="{StaticResource UiGoldBrush}" AutomationProperties.AutomationId="SupporterNote"
+                                   Visibility="{Binding SupporterAcknowledged, Converter={x:Static app:BoolVisibility.Instance}}" />
                     </StackPanel>
                 </ContentControl>
 
@@ -82,11 +88,11 @@
                     <StackPanel>
                         <TextBlock Style="{StaticResource H2}" Text="WoW client" />
                         <DockPanel Margin="0,12,0,0">
-                            <Button DockPanel.Dock="Right" Content="Browseâ€¦" Command="{Binding BrowseGameCommand}" Margin="8,0,0,0" />
+                            <Button DockPanel.Dock="Right" Content="Browse…" Command="{Binding BrowseGameCommand}" Margin="8,0,0,0" />
                             <TextBox Text="{Binding GameExe, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="WoW client"
                                      ToolTip="Found automatically: the open clients' install, else the last one used" />
                         </DockPanel>
-                        <TextBlock Style="{StaticResource Explain}" Text="Every WoW install works (Classic Era, Forever, Retail â€¦). The squad follows the install with the most open windows; this is the one &quot;Open WoW clients&quot;, UI Scale and the account hints use when none is open. The WTF folder is only read, except the UI Scale." />
+                        <TextBlock Style="{StaticResource Explain}" Text="Every WoW install works (Classic Era, Forever, Retail …). The squad follows the install with the most open windows; this is the one &quot;Open WoW clients&quot;, UI Scale and the account hints use when none is open. The WTF folder is only read, except the UI Scale." />
                         <Button Content="Read accounts and characters again" Command="{Binding RefreshHintsCommand}" HorizontalAlignment="Left" Margin="0,12,0,0" />
                     </StackPanel>
                 </ContentControl>
@@ -95,10 +101,10 @@
                     <StackPanel>
                         <TextBlock Style="{StaticResource H2}" Text="Battle.net" />
                         <DockPanel Margin="0,12,0,0">
-                            <Button DockPanel.Dock="Right" Content="Browseâ€¦" Command="{Binding BrowseBattleNetCommand}" Margin="8,0,0,0" />
+                            <Button DockPanel.Dock="Right" Content="Browse…" Command="{Binding BrowseBattleNetCommand}" Margin="8,0,0,0" />
                             <TextBox Text="{Binding BattleNetExe, UpdateSourceTrigger=LostFocus}" ToolTip="Found automatically; change it only if Battle.net lives somewhere unusual" />
                         </DockPanel>
-                        <TextBlock Style="{StaticResource Explain}" Text="&quot;Open Battle.net instead&quot; starts it if it is not running. Start it normally â€“ not as administrator." />
+                        <TextBlock Style="{StaticResource Explain}" Text="&quot;Open Battle.net instead&quot; starts it if it is not running. Start it normally – not as administrator." />
                     </StackPanel>
                 </ContentControl>
 
@@ -120,7 +126,7 @@
 
                         <StackPanel Visibility="{Binding SwapHotkeysEnabled, Converter={x:Static app:BoolVisibility.Instance}}">
                             <TextBlock Text="{Binding SwapStatusText}" Foreground="{StaticResource OkBrush}" FontSize="12" Margin="0,12,60,0" TextWrapping="Wrap" AutomationProperties.AutomationId="SwapStatus" />
-                            <!-- another WoWBoxer (Dev build, beta â€¦) holds them: ask it to let go â€“ a notice to that app, nothing is closed -->
+                            <!-- another WoWBoxer (Dev build, beta …) holds them: ask it to let go – a notice to that app, nothing is closed -->
                             <Button Content="{Binding TakeOverHotkeysLabel}" Command="{Binding TakeOverHotkeysCommand}" ToolTip="{Binding TakeOverHotkeysTip}" HorizontalAlignment="Left" Margin="0,8,0,0"
                                     Visibility="{Binding CanTakeOverHotkeys, Converter={x:Static app:BoolVisibility.Instance}}" AutomationProperties.AutomationId="SwapTakeOver" />
                             <TextBlock Style="{StaticResource Explain}" Text="Click a box and press the keys (Esc cancels). Two or more of Ctrl, Alt and Shift keep them away from your game keys. The key press goes to WoWBoxer, not to the game." />
@@ -156,7 +162,7 @@
 
                             <TextBlock Style="{StaticResource Muted}" FontSize="11.5" Margin="0,16,0,4" Text="Next / previous go through" />
                             <ComboBox ItemsSource="{Binding SwapScopeChoices}" SelectedItem="{Binding SwapScope}" HorizontalAlignment="Left" MinWidth="300" AutomationProperties.Name="Next and previous go through" />
-                            <TextBlock Style="{StaticResource Explain}" Text="With 6â€“10 clients each party has its own main slot. &quot;The party of the active window&quot; cycles the party whose window has your keys." />
+                            <TextBlock Style="{StaticResource Explain}" Text="With 6–10 clients each party has its own main slot. &quot;The party of the active window&quot; cycles the party whose window has your keys." />
 
                             <TextBlock Style="{StaticResource Muted}" FontSize="11.5" Margin="0,14,0,4" Text="Order" />
                             <ItemsControl ItemsSource="{Binding SwapOrderPresets}">
@@ -175,7 +181,7 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <Border Background="#33E8C66A" BorderBrush="{StaticResource GoldBrush}" BorderThickness="1" CornerRadius="10" Padding="8,2" Margin="0,0,6,6" Cursor="Hand"
-                                                Tag="{Binding}" ToolTip="Drag to move Â· click to remove" AllowDrop="True"
+                                                Tag="{Binding}" ToolTip="Drag to move · click to remove" AllowDrop="True"
                                                 PreviewMouseLeftButtonDown="OnChipDown" PreviewMouseMove="OnChipMove" PreviewMouseLeftButtonUp="OnChipUp" Drop="OnChipDrop">
                                             <TextBlock Text="{Binding Label}" FontSize="11.5" Foreground="{StaticResource GoldHiBrush}" />
                                         </Border>
@@ -200,7 +206,7 @@
                         <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding UseFewerResourcesInTray}" Margin="0,18,0,0" AutomationProperties.AutomationId="UseFewerResourcesInTray">
                             <TextBlock Text="Use fewer resources in the tray" />
                         </CheckBox>
-                        <TextBlock Style="{StaticResource Explain}" Text="While WoWBoxer sits in the tray (the â€“ button), it looks for new WoW clients every 5 seconds instead of every second. Your layout, hover, sound and swap hotkeys keep working. Off by default." />
+                        <TextBlock Style="{StaticResource Explain}" Text="While WoWBoxer sits in the tray (the – button), it looks for new WoW clients every 5 seconds instead of every second. Your layout, hover, sound and swap hotkeys keep working. Off by default." />
                     </StackPanel>
                 </ContentControl>
             </StackPanel>
@@ -212,7 +218,7 @@
                         <WrapPanel Margin="0,12,0,0">
                             <Button Content="Identify all windows" Command="{Binding IdentifyCommand}" Margin="0,0,8,8" ToolTip="Show each window's number on top of it for a few seconds (Ctrl+I)" />
                             <Button Content="Close clients I started" Command="{Binding CloseMineCommand}" Margin="0,0,8,8"
-                                    ToolTip="Closes only the login screens this app opened â€“ never your own clients" />
+                                    ToolTip="Closes only the login screens this app opened – never your own clients" />
                             <Button Content="Give title bars back" Command="{Binding RestoreFramesCommand}" Margin="0,0,8,8"
                                     ToolTip="Undo &quot;Remove title bars&quot; on every open WoW window" />
                             <Button Content="Open layouts folder" Command="{Binding OpenLayoutsFolderCommand}" Margin="0,0,8,8" />
@@ -226,7 +232,7 @@
                     <StackPanel DataContext="{Binding Hover}">
                         <TextBlock Style="{StaticResource H2}" Text="Switching windows" />
                         <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding Enabled}" AutomationProperties.AutomationId="HoverToggleSettings" AutomationProperties.Name="Hover to activate windows"><TextBlock Text="Hover to activate windows" /></CheckBox>
-                        <TextBlock Style="{StaticResource Explain}" Text="Turns on Windows' own &quot;Activate a window by hovering over it with the mouse&quot; (Ease of Access). The window under the mouse becomes active, so your next key press goes there. A Windows setting for your user â€“ WoWBoxer still never sends anything to the game." />
+                        <TextBlock Style="{StaticResource Explain}" Text="Turns on Windows' own &quot;Activate a window by hovering over it with the mouse&quot; (Ease of Access). The window under the mouse becomes active, so your next key press goes there. A Windows setting for your user – WoWBoxer still never sends anything to the game." />
                         <TextBlock Style="{StaticResource Muted}" FontSize="11.5" Margin="0,12,0,0" Text="Delay" />
                         <DockPanel Margin="0,2,60,0">
                             <TextBlock DockPanel.Dock="Right" Text="{Binding DelayText}" Width="120" Margin="10,0,0,0" Foreground="{StaticResource ParchmentBrush}" VerticalAlignment="Center" />
@@ -238,7 +244,7 @@
                                     ToolTip="Sets the delay back to 30 ms, at once" />
                             <TextBlock Text="{Binding DefaultDelayText}" FontSize="11.5" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
                         </DockPanel>
-                        <TextBlock Style="{StaticResource Explain}" Text="0â€“500 ms. Turning hover on sets 30 ms, the default (the mark): it stops windows from activating while the mouse just passes over them. Move the slider for faster or slower; it applies when you let go. Reset to default puts 30 ms back." />
+                        <TextBlock Style="{StaticResource Explain}" Text="0–500 ms. Turning hover on sets 30 ms, the default (the mark): it stops windows from activating while the mouse just passes over them. Move the slider for faster or slower; it applies when you let go. Reset to default puts 30 ms back." />
                         <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding BringToFront}"><TextBlock Text="Bring window to front when activated" /></CheckBox>
                         <TextBlock Style="{StaticResource Explain}" Text="Off keeps floating overlays visible: the active window stays where it is in the stack. Works best with &quot;Always on top&quot; (the pin in Your squad) on the floating followers." />
                         <Border Style="{StaticResource TipBox}" Margin="0,14,60,0">
@@ -246,12 +252,12 @@
                                 <Run Text="Hover to activate is a Windows setting. It sends nothing to the game; WoWBoxer never sends keys or clicks." />
                                 <LineBreak />
                                 <Hyperlink Command="{Binding OpenGuideCommand}" Foreground="{StaticResource GoldHiBrush}">Guide</Hyperlink>
-                                <Run Text=" Â· " Foreground="{StaticResource MutedBrush}" />
+                                <Run Text=" · " Foreground="{StaticResource MutedBrush}" />
                                 <Hyperlink Command="{Binding OpenRulesCommand}" Foreground="{StaticResource GoldHiBrush}">Rules on the website</Hyperlink>
                             </TextBlock>
                         </Border>
                         <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding TurnOffOnExit}" AutomationProperties.AutomationId="HoverOffOnExit"><TextBlock Text="Turn hover to activate off when WoWBoxer quits" /></CheckBox>
-                        <TextBlock Style="{StaticResource Explain}" Text="On by default: closing the app (the window's âœ•, Quit in the tray, or signing out of Windows) turns it off again. The delay stays for next time." />
+                        <TextBlock Style="{StaticResource Explain}" Text="On by default: closing the app (the window's ✕, Quit in the tray, or signing out of Windows) turns it off again. The delay stays for next time." />
                         <TextBlock Style="{StaticResource Explain}" Margin="0,14,60,0" Text="{Binding OriginalText}" AutomationProperties.AutomationId="HoverOriginal" />
                         <Button Content="Restore my original Windows settings" Command="{Binding RestoreCommand}" HorizontalAlignment="Left" Margin="0,10,0,0" AutomationProperties.AutomationId="HoverRestore"
                                 ToolTip="Puts hover to activate, its delay and &quot;bring to front&quot; back the way they were before WoWBoxer first changed them" />
@@ -310,14 +316,14 @@
                         <ComboBox ItemsSource="{Binding UpdateChannelChoices}" SelectedItem="{Binding UpdateChannel}" HorizontalAlignment="Left" MinWidth="160"
                                   AutomationProperties.AutomationId="UpdateChannel" AutomationProperties.Name="Update channel"
                                   ToolTip="Stable: normal releases only. Beta: also test versions, a few days before everyone else." />
-                        <TextBlock Style="{StaticResource Explain}" Text="Stable (the default) gets normal releases only. Beta also gets test versions a few days before everyone else â€“ they may still have bugs. A change counts from the next update check (the next start). Back to Stable keeps the version you have until a newer stable one is out." />
+                        <TextBlock Style="{StaticResource Explain}" Text="Stable (the default) gets normal releases only. Beta also gets test versions a few days before everyone else – they may still have bugs. A change counts from the next update check (the next start). Back to Stable keeps the version you have until a newer stable one is out." />
                     </StackPanel>
                 </ContentControl>
 
                 <ContentControl Style="{StaticResource OrnatePanel}" Padding="24,20" Margin="0,16,0,0" AutomationProperties.AutomationId="ExperimentalPanel">
                     <StackPanel>
                         <TextBlock Style="{StaticResource H2}" Text="Experimental" />
-                        <TextBlock Style="{StaticResource Explain}" Text="New features that could still misbehave arrive here first, switched off. Turn one on to try it; if it causes trouble, turn it off again â€“ no update needed." />
+                        <TextBlock Style="{StaticResource Explain}" Text="New features that could still misbehave arrive here first, switched off. Turn one on to try it; if it causes trouble, turn it off again – no update needed." />
                         <ItemsControl ItemsSource="{Binding ExperimentalSwitches}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>

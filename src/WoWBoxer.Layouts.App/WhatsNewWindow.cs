@@ -12,6 +12,8 @@ internal static class WhatsNewWindow
     /// <summary>The newest changes first. Keep it to what a player notices; only the first <see cref="Shown"/> are listed.</summary>
     public static readonly (string Title, string Text)[] Changes =
     [
+        ("Ko-fi card: \"I already support WoWBoxer\"",
+            "The Ko-fi card in Setup now waits until your squad has come up once. Already a supporter? \"I already support WoWBoxer\" (on the card or in Settings › Windows) hides it for 14 days or 10 starts, then it asks again. Not now closes it until the next start. Nothing is sent anywhere."),
         ("Support WoWBoxer on Ko-fi",
             "WoWBoxer stays free, with no paid features. If it saves you an evening, the red Support button at the top opens Ko-fi right inside WoWBoxer – or in your browser. Nothing is sent anywhere; Ko-fi handles the payment."),
         ("Follower volume slider",
