@@ -25,8 +25,10 @@ visiting the site, not the app sending anything.
 the support card open Ko-fi only when you click them: either Ko-fi's own page in a WoWBoxer window (Microsoft Edge
 WebView2) or, with "Continue in browser", `ko-fi.com` in your default browser. Ko-fi (and its card or PayPal checkout)
 handles any payment; WoWBoxer never sees it, reads nothing from the page and sends nothing. Cookies from that window are
-kept on your PC in WoWBoxer's own folder (`%LOCALAPPDATA%\WoWBoxer\Layouts\WebView2`). The card keeps
-no state: it shows each time the app opens and nothing is counted.
+kept on your PC in WoWBoxer's own folder (`%LOCALAPPDATA%\WoWBoxer\Layouts\WebView2`). The Ko-fi link is
+just a link: clicking it opens Ko-fi, and the app sends nothing. The card in Setup keeps a few plain numbers in your
+local settings file – how often the app opened, whether a squad has come up complete once, and when you clicked
+"I already support WoWBoxer" – only to decide when to show it. They never leave your PC.
 
 The installer may also download the .NET 10 Desktop Runtime from Microsoft, once, if your PC does not have it.
 

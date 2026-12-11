@@ -5,7 +5,7 @@ using WoWBoxer.Layouts.Core;
 namespace WoWBoxer.Layouts.App;
 
 /// <summary>Small per-user settings in %APPDATA%\WoWBoxer\Layouts\settings.json. Nothing leaves the PC.</summary>
-public sealed class AppSettings
+public sealed class AppSettings : ISupportCardSettings
 {
     public static string Folder => Demo.On ? Path.Combine(Demo.Root, "roaming") : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "WoWBoxer", AppFlavor.DataFolder);
     public static string ProfilesFolder => Path.Combine(Folder, "profiles");
@@ -96,6 +96,18 @@ public sealed class AppSettings
     public Dictionary<string, string> LayoutKeys { get; set; } = [];
     /// <summary>What Layout N switches to ("preset:overlay", "saved:My squad"); missing = the default, "" = nothing.</summary>
     public Dictionary<int, string> LayoutSlots { get; set; } = [];
+
+    /// <summary>How often the app has opened (the Ko-fi card's re-ask after "I already support WoWBoxer"). Local only.</summary>
+    public int AppOpenCount { get; set; }
+    /// <summary>A squad came up complete at least once; the Ko-fi card never shows before that. Local only.</summary>
+    public bool SquadStarted { get; set; }
+    /// <summary>When "I already support WoWBoxer" was last clicked (card or Settings); null = never.</summary>
+    public DateTime? SupporterAckAt { get; set; }
+    /// <summary><see cref="AppOpenCount"/> when it was clicked.</summary>
+    public int SupporterAckAtOpen { get; set; }
+    /// <summary>The card stays away this many days after it, or <see cref="SupporterHideOpens"/> further starts, whichever comes first.</summary>
+    public int SupporterHideDays { get; set; } = SupportCard.DefaultHideDays;
+    public int SupporterHideOpens { get; set; } = SupportCard.DefaultHideOpens;
 
     private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web) { WriteIndented = true };
 

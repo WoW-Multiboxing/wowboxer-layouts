@@ -12,6 +12,10 @@ internal static class WhatsNewWindow
     /// <summary>The newest changes first. Keep it to what a player notices; only the first <see cref="Shown"/> are listed.</summary>
     public static readonly (string Title, string Text)[] Changes =
     [
+        ("Ko-fi card: \"I already support WoWBoxer\"",
+            "The Ko-fi card in Setup now waits until your squad has come up once. Already a supporter? \"I already support WoWBoxer\" (on the card or in Settings › Windows) hides it for 14 days or 10 starts, then it asks again. Not now closes it until the next start. Nothing is sent anywhere."),
+        ("Layout hotkeys",
+            "Switch layouts without leaving the game: Ctrl+Alt+Shift+F1–F10 picks Layout 1–10, Ctrl+Alt+Shift+Up / Down the next or previous one. Off by default – Settings › Advanced › Layout hotkeys, where you choose each slot's layout and your own keys. A switch only moves and resizes windows, like picking the layout in WoWBoxer: nothing is sent to the game."),
         ("Small windows on top of the main",
             "A client in a small slot – picture in picture on top of the main, down to the editor's smallest window – stays in the squad. It used to vanish from it once it was placed, and its slot said Awaiting. WoWBoxer's own window now always opens inside the screen, also on a small laptop."),
         ("Clients not in use stay behind",

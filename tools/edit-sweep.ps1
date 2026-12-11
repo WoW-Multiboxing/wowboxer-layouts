@@ -52,7 +52,7 @@ function Find($name, $in = (MainWin)) { $in.FindFirst($Scope::Descendants, (New-
 function FindId($id, $in = (MainWin)) { $in.FindFirst($Scope::Descendants, (New-Object System.Windows.Automation.PropertyCondition ($A::AutomationIdProperty, $id))) }
 function Pat($e, $p) { $o = $null; if ($e -and $e.TryGetCurrentPattern($p, [ref]$o)) { $o } else { throw "no pattern on $($e.Current.Name)" } }
 function Invoke($e) { (Pat $e ([System.Windows.Automation.InvokePattern]::Pattern)).Invoke(); Start-Sleep -Milliseconds 500 }
-function Press($name) { $e = Find $name; if (-not $e) { throw "not found: $name" }; Invoke $e }
+function Press($name) { $e = $null; for ($i = 0; $i -lt 15 -and -not $e; $i++) { $e = Find $name; if (-not $e) { Start-Sleep -Milliseconds 200 } }; if (-not $e) { throw "not found: $name" }; Invoke $e }   # a menu may take a moment to open
 function Toggle($name, $on) { $e = Find $name; $t = Pat $e ([System.Windows.Automation.TogglePattern]::Pattern); if (($t.Current.ToggleState -eq 'On') -ne $on) { $t.Toggle(); Start-Sleep -Milliseconds 500 } }
 function Card($name) {
     $cond = New-Object System.Windows.Automation.AndCondition (New-Object System.Windows.Automation.PropertyCondition ($A::NameProperty, $name)), (New-Object System.Windows.Automation.PropertyCondition ($A::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button))

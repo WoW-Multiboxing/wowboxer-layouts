@@ -1,6 +1,31 @@
 # Changelog
 
-## Next – Layout hotkeys (unreleased)
+## v0.7.6 – Layout hotkeys, no window stuck on top, the main in the main slot (2026-12-14)
+Fixes for what you reported in #help, and a new way to switch layouts:
+
+- **Layout hotkeys** (off by default – Settings › Advanced). Ctrl+Alt+Shift+F1 … F10 picks Layout 1 … 10, and
+  Ctrl+Alt+Shift+Up / Down the next or previous one. Choose a layout and your own keys for each slot. A switch does
+  exactly what picking the layout in WoWBoxer does: it only moves and resizes windows, the active window stays active,
+  and nothing is sent to the game.
+- **No window stuck on top any more.** A follower that should float on top is never left on top while the game has made
+  it much bigger than its slot – it goes behind the main window. Lower the client count and the clients without a slot
+  are shown as "Not in use" and go behind the main window (or are minimised). **Release on top** in the tray takes every
+  window off "on top" in one click.
+- **The first client you start gets window 1 – every time**, however fast each one loads, and WoWBoxer remembers who
+  sits where, also after a restart or an update. Each new login screen shows its window number for 10 seconds.
+  **Identify** is now a button in Your squad.
+- **Small windows on top of the main stay in the squad** (they used to drop out and say "Awaiting"), and **WoWBoxer's own
+  window always opens inside the screen**, also on a small laptop.
+- **Fewer resizes at start:** a client that keeps its own size is left alone after a few tries. The UI Scale note on the
+  map can now be closed.
+- **The Ko-fi card is calmer.** It waits until your squad has come up once. Already a supporter? **I already support
+  WoWBoxer** (on the card or in Settings › Windows) hides it for 14 days or 10 starts. Nothing is sent anywhere.
+- Fixed: a few dashes and the ✕ in Settings showed as garbled characters.
+- Fixed: switching to Overlays no longer logs "on top was lost" for followers that are still shrinking into their slots.
+
+Thanks to Rosenthau, HammerManC, afkgamer, DiddyBabysitting and NatroN for the reports and ideas in #help.
+
+## Details – Layout hotkeys (v0.7.6)
 - **Layout hotkeys** (Settings › Advanced, their own switch, off by default; owner's decision 2026-12-08). Switch to
   another layout with a global hotkey, the same way the swap hotkeys swap clients: **Ctrl+Alt+Shift+F1 … F10** for
   Layout 1 … 10, **Ctrl+Alt+Shift+Up / Down** for the next / previous layout. Each Layout slot has a dropdown with the
@@ -18,7 +43,7 @@
   Layout slot; a deleted one leaves the slot empty.
 - For scripts and tests: `WoWBoxer.exe --layout next|previous|1…10` asks the running copy for a layout hotkey action.
 
-## Next – Fixes from #help: no window stuck on top, the main in the main slot (unreleased)
+## Details – Fixes from #help: no window stuck on top, the main in the main slot (v0.7.6)
 Fixes for the #help reports of 30 Nov and 8 Dec (PR #24), on top of v0.7.5.
 
 - **An "always on top" window is never left larger than its slot.** (Rosenthau, "Window resize bugging out": with the
@@ -78,11 +103,27 @@ Fixes for the #help reports of 30 Nov and 8 Dec (PR #24), on top of v0.7.5.
   "Hovering into a window takes up to a second". While hover to activate is on and CurseForge (or Overwolf) is open,
   Activity says once what was reported. WoWBoxer only reads the process list for that.
 
-## Next – WoWBoxer Dev updates itself (unreleased; test build only)
+## Details – WoWBoxer Dev updates itself (v0.7.6; test build only)
 - `tools/dev-build.ps1` publishes every dev build to a local Velopack feed on this PC
   (`%LOCALAPPDATA%\WoWBoxer\Dev\feed`). An open **WoWBoxer Dev** checks it at start and every 30 s and offers the new
   build with the normal flow (Update now / Later → restart → What's new) – only while its window is active, never over
   the game. It never looks on GitHub; the normal app and betas are unchanged.
+
+## Details – Ko-fi: "I already support WoWBoxer" (v0.7.6)
+- **Support WoWBoxer on Ko-fi** – a heart next to Discord and YouTube, and a calm reminder card you can hide with
+  "I already support WoWBoxer" (it re-asks later); nothing is sent anywhere.
+  - The card in Setup now shows only once your squad has come up complete at least once (never during the first run
+    or before you have really used WoWBoxer), then once each time WoWBoxer opens, when nothing is being opened or placed.
+  - New on the card: **I already support WoWBoxer** hides it for 14 days or 10 starts, whichever comes first, and then
+    it asks again. **Not now**, the ✕ and Esc close it until the next start. **Buy me a coffee** and **Continue in
+    browser** open Ko-fi and close the card for this start – a click is not taken as support, so it comes back next
+    time. There is no "never show again".
+  - Settings › Windows: **I support WoWBoxer – hide the reminder for a while** does the same as the card's link and
+    says when it will ask again.
+  - The settings file keeps a few plain values for this (`appOpenCount`, `squadStarted`, `supporterAckAt`,
+    `supporterAckAtOpen`, plus `supporterHideDays` = 14 and `supporterHideOpens` = 10). Nothing leaves the PC.
+  - For testing: the hidden `--support-card` shows the card at that start anyway (WoWBoxer Dev and `--demo` only).
+- Fixed: some dashes, dots and the ✕ in Settings showed as garbled characters (an earlier edit had double-encoded them).
 
 ## v0.7.5 – The Ko-fi card shows at once (2026-12-10)
 - **Keep WoWBoxer free and updated** is there the moment WoWBoxer opens. It no longer waits for open WoW windows to

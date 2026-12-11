@@ -109,6 +109,7 @@ public sealed partial class MainViewModel : ObservableObject
         OpenDiscordCommand = new RelayCommand(() => OpenUrl(Community.Links.Discord));
         OpenYouTubeCommand = new RelayCommand(() => OpenUrl(Community.Links.YouTube));
         OpenWebsiteCommand = new RelayCommand(() => OpenUrl(Community.Links.Website));
+        Support.CountAppOpen();   // the Ko-fi card's "I already support" re-asks after 10 starts (or 14 days)
 
         Status.Lines.CollectionChanged += (_, _) => LastStatus = Status.Lines.LastOrDefault();
         Layouts =
@@ -147,7 +148,7 @@ public sealed partial class MainViewModel : ObservableObject
         _keeper.Refused = OnClientKeepsSize;
         _lastRunning = RunningClientsNow();
         _loaded = true;
-        TickSupport();    // the Ko-fi card is there the moment the window opens
+        TickSupport();    // the Ko-fi card (when due) is there the moment the window opens
         ApplyHotkeys();   // window swap (Settings › Advanced): registers its hotkeys only when switched on
         AutoFitUiScale("the app started");
     }
@@ -341,6 +342,9 @@ public sealed partial class MainViewModel : ObservableObject
     private void OnZCorrected(nint handle, ZOrder z)
     {
         var slot = Windows.FirstOrDefault(w => w.Window.Handle == handle)?.Slot ?? 0;
+        // still being placed (a switch to Overlays): a follower gets "on top" only once it has shrunk to its slot
+        // (OnTopRule), so the guard may set it first – that is the placement, not something taking it away
+        if (z == ZOrder.Top && _keeper.IsSettling(handle)) return;
         if (_zLogged.TryGetValue(handle, out var at) && DateTime.UtcNow - at < TimeSpan.FromMinutes(1)) return;   // log once a minute per window
         _zLogged[handle] = DateTime.UtcNow;
         Status.Info($"Window {slot}: \"on top\" was {(z == ZOrder.Top ? "lost" : "set by something else")} – put right again.");
