@@ -25,6 +25,10 @@ public partial class App : Application
         // English UI with the same number format on every PC ("1.25", not "1,25").
         System.Globalization.CultureInfo.DefaultThreadCurrentCulture = System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
         var demoArgs = DemoArgs(e.Args);
+        // The hidden "--support-card": the Ko-fi card shows at this start even when it is not due (Dev build and --demo
+        // only, for testing; the normal app ignores it). The screenshot set renders it in its own shot anyway.
+        ViewModels.MainViewModel.ForceSupportCard = (AppFlavor.IsDev || demoArgs is { Shots: null })
+            && e.Args.Any(a => a.Equals("--support-card", StringComparison.OrdinalIgnoreCase));
         if (demoArgs is { } demo)
         {
             StartDemo(demo.Shots);

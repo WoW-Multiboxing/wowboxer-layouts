@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.7.6-beta.1 – Ko-fi: "I already support WoWBoxer" (unreleased)
+- **Support WoWBoxer on Ko-fi** – a heart next to Discord and YouTube, and a calm reminder card you can hide with
+  "I already support WoWBoxer" (it re-asks later); nothing is sent anywhere.
+  - The card in Setup now shows only once your squad has come up complete at least once (never during the first run
+    or before you have really used WoWBoxer), then once each time WoWBoxer opens, when nothing is being opened or placed.
+  - New on the card: **I already support WoWBoxer** hides it for 14 days or 10 starts, whichever comes first, and then
+    it asks again. **Not now**, the ✕ and Esc close it until the next start. **Buy me a coffee** and **Continue in
+    browser** open Ko-fi and close the card for this start – a click is not taken as support, so it comes back next
+    time. There is no "never show again".
+  - Settings › Windows: **I support WoWBoxer – hide the reminder for a while** does the same as the card's link and
+    says when it will ask again.
+  - The settings file keeps a few plain values for this (`appOpenCount`, `squadStarted`, `supporterAckAt`,
+    `supporterAckAtOpen`, plus `supporterHideDays` = 14 and `supporterHideOpens` = 10). Nothing leaves the PC.
+  - For testing: the hidden `--support-card` shows the card at that start anyway (WoWBoxer Dev and `--demo` only).
+- Fixed: some dashes, dots and the ✕ in Settings showed as garbled characters (an earlier edit had double-encoded them).
+
 ## v0.7.5 – The Ko-fi card shows at once (2026-12-10)
 - **Keep WoWBoxer free and updated** is there the moment WoWBoxer opens. It no longer waits for open WoW windows to
   settle first (that took up to 30 seconds).
