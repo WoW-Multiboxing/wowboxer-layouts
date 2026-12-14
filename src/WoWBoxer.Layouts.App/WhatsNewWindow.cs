@@ -12,6 +12,14 @@ internal static class WhatsNewWindow
     /// <summary>The newest changes first. Keep it to what a player notices; only the first <see cref="Shown"/> are listed.</summary>
     public static readonly (string Title, string Text)[] Changes =
     [
+        ("Small windows on top of the main",
+            "A client in a small slot – picture in picture on top of the main, down to the editor's smallest window – stays in the squad. It used to vanish from it once it was placed, and its slot said Awaiting. WoWBoxer's own window now always opens inside the screen, also on a small laptop."),
+        ("Clients not in use stay behind",
+            "Lower the client count (or pick a layout with fewer windows) and the clients without a slot are never left on top: they go behind the main window – or are minimised, Settings › Windows – and Your squad shows them as \"Not in use\". Raise the count and they get their slots back in number order."),
+        ("No full-size window on top",
+            "A follower that should float on top is never left on top while the game has made it much bigger than its slot: WoWBoxer puts it behind the main window and says so. It gives up after a few tries instead of resizing a window for 30 s. Tray › Release on top takes every window off \"on top\" in one click."),
+        ("The main lands in the main slot",
+            "The first client you start gets window 1, however fast each one loads, and WoWBoxer remembers who sits where – also after a restart. Each new login screen shows its number and the account you picked for it. Identify is now in the Your squad header."),
         ("Support WoWBoxer on Ko-fi",
             "WoWBoxer stays free, with no paid features. If it saves you an evening, the red Support button at the top opens Ko-fi right inside WoWBoxer – or in your browser. Nothing is sent anywhere; Ko-fi handles the payment."),
         ("Follower volume slider",

@@ -23,7 +23,16 @@ public sealed record WindowInfo(nint Handle, uint Pid, string ProcessName, strin
 /// </summary>
 public static unsafe class WindowFinder
 {
-    private const int MinWidth = 300, MinHeight = 200;
+    /// <summary>
+    /// Smallest window counted as a game window (a WoW process's small tool windows are not). Must stay below the smallest
+    /// slot the layout editor allows (<see cref="SlotEditing.MinSlotSize"/>, shrunk to the narrowest shape): it was
+    /// 300×200 from the prototype, so a client placed in a smaller slot – picture in picture on top of the main – stopped
+    /// being found and its slot said "Awaiting" (#help 2026-12-08).
+    /// </summary>
+    public const int MinWidth = 100, MinHeight = 75;
+
+    /// <summary>True when a window of a WoW process is large enough to be a game window (see <see cref="MinWidth"/>).</summary>
+    public static bool IsGameSize(PixelRect rect) => rect.Width >= MinWidth && rect.Height >= MinHeight;
 
     public static bool IsWowProcessName(string? name) => GameDetection.IsWowProcessName(name);
 
@@ -59,7 +68,7 @@ public static unsafe class WindowFinder
     /// </summary>
     public static List<WindowInfo> FindGameWindows(WowGame? game = null)
     {
-        if (Sandbox.Active) return Sandbox.GameWindows().Where(w => game is not { } g || w.Game == g).ToList();
+        if (Sandbox.Active) return Sandbox.GameWindows().Where(w => (game is not { } g || w.Game == g) && IsGameSize(w.Rect)).ToList();
         var wowPids = new HashSet<uint>();
         foreach (var p in Process.GetProcesses())
         {
@@ -84,13 +93,42 @@ public static unsafe class WindowFinder
             if (pid == self) continue;   // never our own windows (app, Identify overlays)
             var gx = ClassOf(h).StartsWith("GxWindowClass", StringComparison.Ordinal);
             if (!gx && !wowPids.Contains(pid) && !IsWowPath(ProcessInfo.ImagePath(pid))) continue;
-            var rect = RectOf(h);
-            if (!gx && (rect.Width < MinWidth || rect.Height < MinHeight)) continue;
+            // a minimised client is judged by its restored size: it is still open and keeps its slot (it used to look
+            // closed – about 160×28 – and lose its slot; #help 2026-12-02, clients not in use can be minimised)
+            var rect = IsIconic(h) ? RestoredRectOf(h) : RectOf(h);
+            if (!gx && !IsGameSize(rect)) continue;
             var info = Describe(h);
             if (game is { } g && info.Game != g) continue;
             found.Add(info);
         }
         return found.OrderBy(w => w.ProcessStartedUtc ?? DateTime.MaxValue).ThenBy(w => w.Handle).ToList();
+    }
+
+    /// <summary>
+    /// Running WoW game clients (process id, exe, start time), with or without a window yet. Launch order: a client
+    /// whose window is not there yet keeps its place in the queue (<see cref="LaunchOrder"/>).
+    /// </summary>
+    public static List<(uint Pid, string ExePath, DateTime Started)> GameProcesses()
+    {
+        if (Sandbox.Active) return [.. Sandbox.PendingClients];
+        var list = new List<(uint, string, DateTime)>();
+        foreach (var p in Process.GetProcesses())
+        {
+            using (p)
+            {
+                try
+                {
+                    if (!IsWowProcessName(p.ProcessName)) continue;
+                    var pid = (uint)p.Id;
+                    if (ProcessInfo.StartTime(pid) is { } started) list.Add((pid, ProcessInfo.ImagePath(pid), started));
+                }
+                catch (InvalidOperationException)
+                {
+                    // exited meanwhile
+                }
+            }
+        }
+        return list;
     }
 
     public static WindowInfo Describe(nint h)
@@ -121,6 +159,14 @@ public static unsafe class WindowFinder
     }
 
     public static PixelRect RectOf(nint h) => Sandbox.Active ? Sandbox.RectOf(h) : GetWindowRect(h, out var r) ? MonitorReader.ToRect(r) : default;
+
+    /// <summary>Where a minimised window goes when it is restored (its normal position), else its rect.</summary>
+    public static PixelRect RestoredRectOf(nint h)
+    {
+        if (Sandbox.Active) return Sandbox.RectOf(h);
+        var p = new WINDOWPLACEMENT { Length = (uint)Marshal.SizeOf<WINDOWPLACEMENT>() };
+        return GetWindowPlacement(h, ref p) ? MonitorReader.ToRect(p.NormalPosition) : RectOf(h);
+    }
 
     /// <summary>The size the game actually renders at (inside title bar and borders).</summary>
     public static (int Width, int Height) ClientSizeOf(nint h) => Sandbox.Active ? (Sandbox.RectOf(h).Width, Sandbox.RectOf(h).Height) : GetClientRect(h, out var r) ? (r.Right - r.Left, r.Bottom - r.Top) : default;

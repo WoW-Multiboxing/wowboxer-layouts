@@ -6,7 +6,9 @@
 #          guard must put every window back to its slot's state within a second.
 # Nothing is sent to a game window (no keys, no clicks, no activation); WoW windows are only read, moved and restacked
 # the way the app itself does it. Needs: the app running, one open WoW window per slot of the current layout.
-param([int]$Rounds = 3, [int]$Disturbances = 24, [int[]]$TopSlots = @(2, 3))
+# -CountCycle: clients not in use instead – Overlays 3 → 1 → 2 → 3 with WoWBoxer Dev and fake clients (topmost-count-check.ps1).
+param([int]$Rounds = 3, [int]$Disturbances = 24, [int[]]$TopSlots = @(2, 3), [switch]$CountCycle)
+if ($CountCycle) { & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'topmost-count-check.ps1'); exit $LASTEXITCODE }
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
 if (-not ('TopCheck' -as [type])) {

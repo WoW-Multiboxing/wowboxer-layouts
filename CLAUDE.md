@@ -45,7 +45,12 @@ screen, installer + auto-update. The CLI (`wbx`) is only the engine and test har
   registered combination to the app, and that key press never reaches the game. A swap only moves/resizes windows
   (client into the main slot, the client there into its old slot); it never changes focus, never activates a window and
   never sends input. The UI shows the owner's note: "Moves windows only – nothing is sent to the game. Blizzard has not
-  ruled on window-swap tools; use at your own judgement." No other hotkeys, no focus switching, no round robin.
+  ruled on window-swap tools; use at your own judgement."
+  Extended by the owner's decision (2026-12-08) with **layout hotkeys** (Settings › Advanced, its own switch, off by
+  default), same limits: `RegisterHotKey` (MOD_NOREPEAT), Next/Previous layout and Layout 1–10 (each a preset or a saved
+  layout). A switch does exactly what picking that layout in the app does, through the same code path – it only
+  moves/resizes windows, never changes focus, never activates a window, never sends input, never shows a dialog. Same
+  owner's note in the UI. No other hotkeys, no focus switching, no round robin.
 - Third exception, by the owner's decision (2026-11-10): **"Sound follows the main window"** (off by default, beta
   first). Sets the per-process level/mute of the WoW client processes in Windows' volume mixer (Core Audio
   `ISimpleAudioVolume`) – the client in the main slot (or the active one) plays, the others are muted or turned down.

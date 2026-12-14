@@ -15,6 +15,9 @@ Tools:
 - `tools/topmost-check.ps1` – toggles "Always on top" per slot through the app (row ▾ details) and reads WS_EX_TOPMOST on the
   real windows, then 24 disturbance rounds (another program clears/sets on-top, a window moves, focus switches between
   our own windows) with slots 2+3 on top.
+  `-CountCycle` (`tools/topmost-count-check.ps1`): clients not in use – WoWBoxer Dev + 3 fake clients, Overlays, client
+  count 3 → 1 → 2 → 3 in the app's Clients row; per step WS_EX_TOPMOST of each window, "behind the main" (z-order) or
+  minimised, and the "Not in use" rows and map note. Two passes (behind the main / minimise).
 - `tools/guarded-drag.ps1` – real-mouse drags inside our own window only (squad row reorder).
 - `tools/guarded-drag.ps1` – real mouse drag that aborts the moment the cursor is over any other process.
 - `wbx info` / `wbx snap` – exact window rectangles / pictures of the game windows.

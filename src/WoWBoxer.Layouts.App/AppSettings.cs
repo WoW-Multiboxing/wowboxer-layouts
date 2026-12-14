@@ -37,6 +37,15 @@ public sealed class AppSettings
     public List<string> UiScaleRestored { get; set; } = [];
     /// <summary>WoW account folder per slot (index = slot - 1). Local only, never part of a shared layout.</summary>
     public List<string> Accounts { get; set; } = [];
+    /// <summary>Which running client sat in which slot (process id + start time), so restarting WoWBoxer keeps who sits where.</summary>
+    public List<ClientSlotMemory> ClientSlots { get; set; } = [];
+    /// <summary>Show each new client's slot - and the WoW account picked for it - on its login screen for a few seconds.</summary>
+    public bool ShowSlotOnNewWindows { get; set; } = true;
+
+    /// <summary>Clients without a slot (fewer slots than clients): minimised instead of behind the main window.</summary>
+    public bool MinimizeNotInUse { get; set; }
+    /// <summary>The UI Scale notice on the map that the user closed; it shows again only when its text changes.</summary>
+    public string? DismissedUiScaleNotice { get; set; }
     /// <summary>The user's own hover-to-activate values from before the app first changed them; null = the app never changed them.</summary>
     public HoverSettings? HoverOriginal { get; set; }
     /// <summary>Put the original hover-to-activate values back when the app quits (wins over <see cref="TurnHoverOffOnExit"/>).</summary>
@@ -81,6 +90,13 @@ public sealed class AppSettings
     /// <summary>The last placement per layout name (client → slot). Always kept, so swapped windows are recognised after a restart.</summary>
     public Dictionary<string, int[]> SwapPositions { get; set; } = [];
 
+    /// <summary>Layout hotkeys (Settings › Advanced): switch layouts with a global hotkey. Off by default; only moves windows, never sends input.</summary>
+    public bool LayoutHotkeys { get; set; }
+    /// <summary>Hotkey text per layout action ("Ctrl+Alt+Shift+F2"); missing = the default, "" = no hotkey.</summary>
+    public Dictionary<string, string> LayoutKeys { get; set; } = [];
+    /// <summary>What Layout N switches to ("preset:overlay", "saved:My squad"); missing = the default, "" = nothing.</summary>
+    public Dictionary<int, string> LayoutSlots { get; set; } = [];
+
     private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web) { WriteIndented = true };
 
     public static AppSettings Load()
@@ -107,4 +123,13 @@ public sealed class AppSettings
             // settings are a convenience; never crash over them
         }
     }
+}
+
+/// <summary>A running client and its slot: the same process (id + start time) gets the same slot after a WoWBoxer restart.</summary>
+public sealed class ClientSlotMemory
+{
+    public uint Pid { get; set; }
+    public long StartedTicks { get; set; }
+    public int Slot { get; set; }
+    public string Layout { get; set; } = "";
 }

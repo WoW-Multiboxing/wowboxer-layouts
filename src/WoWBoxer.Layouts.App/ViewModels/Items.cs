@@ -265,3 +265,6 @@ public sealed record AspectChoice(double Value, string Label)
 {
     public override string ToString() => Label;
 }
+
+/// <summary>A client without a slot (fewer slots than clients), greyed in Your squad with its number.</summary>
+public sealed record NotInUseItem(int Number, string Text, string Tip);

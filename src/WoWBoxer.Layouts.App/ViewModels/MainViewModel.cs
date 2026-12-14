@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Reflection;
@@ -26,7 +27,7 @@ public interface IUserDialogs
     string? OpenFile(string filter);
     string? SaveFile(string filter, string fileName);
     void CopyToClipboard(string text);
-    void ShowIdentify(IReadOnlyList<(PixelRect Rect, string Number, string Caption)> labels);
+    void ShowIdentify(IReadOnlyList<(PixelRect Rect, string Number, string Caption)> labels, TimeSpan? duration = null);
 }
 
 /// <summary>
@@ -137,11 +138,12 @@ public sealed partial class MainViewModel : ObservableObject
 
         RefreshMonitors();
         LoadProfiles();
+        Profiles.CollectionChanged += (_, _) => RefreshLayoutTargets();   // the Layout N dropdowns list the saved layouts
         RefreshWindows();
         ReadWowAccounts();
         ApplyOnTop();
         // Keeps "on top" right when Windows changes the foreground window or a WoW window moves (listening only).
-        _guard = new ZOrderGuard(WantedZOrder, OnZCorrected, OnZFight);
+        _guard = new ZOrderGuard(WantedZOrder, OnZCorrected, OnZFight) { MustNotBeOnTop = h => _onTopReleased || _tooBig.Contains(h) || _keeper.IsNotInUse(h) };
         _keeper.Refused = OnClientKeepsSize;
         _lastRunning = RunningClientsNow();
         _loaded = true;
@@ -154,11 +156,160 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly Dictionary<nint, DateTime> _zLogged = [];
     private int _lastRunning;
 
-    /// <summary>The open WoW windows with the z-order of the slot each one is in. Nothing while paused.</summary>
+    /// <summary>
+    /// The open WoW windows with the z-order of the slot each one is in. Nothing while paused. A window whose slot wants
+    /// "on top" is not kept on top while it is larger than its slot, or while the user has released "on top"
+    /// (#help 2026-11-30: a full-size on-top follower covered everything and only Alt+F4 helped).
+    /// </summary>
     private IReadOnlyList<(nint Handle, ZOrder Z)> WantedZOrder()
     {
         if (Placed is not { } placed || _paused) return [];
-        return Windows.Where(w => w.Slot - 1 < placed.Slots.Count && WindowFinder.StillOwnedBy(w.Window)).Select(w => (w.Window.Handle, placed.Slots[w.Slot - 1].Z)).ToList();
+        var rects = _lastPlan is { } plan && plan.Slots.Count == placed.Slots.Count ? plan.Slots.Select(s => s.Rect).ToList() : null;
+        var list = new List<(nint, ZOrder)>();
+        var tooBig = new List<(GameWindowItem Window, PixelRect Slot, PixelRect Now)>();
+        foreach (var w in Windows)
+        {
+            if (w.Slot - 1 >= placed.Slots.Count || !WindowFinder.StillOwnedBy(w.Window)) continue;
+            var z = placed.Slots[w.Slot - 1].Z;
+            if (z == ZOrder.Top && rects is not null)
+            {
+                var now = WindowFinder.VisibleRectOf(w.Window.Handle);
+                var slot = rects[w.Slot - 1];
+                if (OnTopRule.TooBig(z, now, slot)) tooBig.Add((w, slot, now));
+                z = OnTopRule.Effective(z, now, slot, _onTopReleased);
+            }
+            else if (z == ZOrder.Top && _onTopReleased) z = ZOrder.Normal;
+            list.Add((w.Window.Handle, z));
+        }
+        // clients without a slot are never on top – the guard takes it off whatever sets it (#help 2026-12-02)
+        foreach (var (h, _) in _keeper.NotInUse) list.Add((h, ZOrder.Normal));
+        SendTooBigBack(tooBig, placed);
+        return list;
+    }
+
+    /// <summary>"Release on top" (tray): no WoW window is kept on top until Re-arrange, Start or another layout.</summary>
+    private bool _onTopReleased;
+
+    private readonly HashSet<nint> _tooBig = [];      // wants "on top" but is larger than its slot right now
+    private readonly HashSet<nint> _sentBack = [];    // … and was put behind the main window for it
+    private readonly Dictionary<nint, DateTime> _tooBigSaid = [];
+
+    /// <summary>
+    /// A follower that should be on top got larger than its slot: it goes behind the main window once (so it cannot
+    /// cover it) and the user is told once per window every 10 minutes. It comes back on top when it fits again.
+    /// </summary>
+    private void SendTooBigBack(List<(GameWindowItem Window, PixelRect Slot, PixelRect Now)> tooBig, LayoutProfile placed)
+    {
+        var now = tooBig.Select(t => t.Window.Window.Handle).ToHashSet();
+        _tooBig.Clear();
+        _tooBig.UnionWith(now);
+        _sentBack.RemoveWhere(h => !now.Contains(h));   // fits again: sent back again if it grows again
+        if (tooBig.Count == 0) return;
+        var main = MainWindow(placed, now);
+        foreach (var (w, slot, rect) in tooBig)
+        {
+            if (_sentBack.Contains(w.Window.Handle)) continue;
+            if (!_paused && _keeper.IsSettling(w.Window.Handle)) continue;   // still being placed: just not on top yet
+            _sentBack.Add(w.Window.Handle);
+            WindowPlacer.SendBack(w.Window.Handle, main);
+            if (_tooBigSaid.TryGetValue(w.Window.Handle, out var at) && DateTime.UtcNow - at < TimeSpan.FromMinutes(10)) continue;
+            _tooBigSaid[w.Window.Handle] = DateTime.UtcNow;
+            Status.Warn(ClientSizeText.TooBigForOnTop(w.Slot, slot, rect));
+        }
+    }
+
+    /// <summary>The main window: the biggest squad window in a slot that is not "on top" (0 when there is none).</summary>
+    private nint MainWindow(LayoutProfile placed, ICollection<nint>? except = null) =>
+        Windows.Where(w => w.Slot - 1 < placed.Slots.Count && placed.Slots[w.Slot - 1].Z != ZOrder.Top && except?.Contains(w.Window.Handle) != true)
+            .OrderByDescending(w => { var r = WindowFinder.VisibleRectOf(w.Window.Handle); return (long)r.Width * r.Height; })
+            .Select(w => w.Window.Handle).FirstOrDefault();
+
+    // ---------- clients not in use (fewer slots than clients) ----------
+
+    private readonly HashSet<nint> _parkedDone = [];   // not-in-use windows already put behind the main / minimised
+
+    /// <summary>Clients without a slot, greyed in Your squad with their number.</summary>
+    public ObservableCollection<NotInUseItem> NotInUse { get; } = [];
+
+    public bool HasNotInUse => NotInUse.Count > 0;
+
+    /// <summary>The note on the map: "2 clients not in use – behind the main window"; "" when none.</summary>
+    public string NotInUseText => NotInUse.Count == 0 ? ""
+        : $"{NotInUse.Count} client{(NotInUse.Count == 1 ? "" : "s")} not in use – {NotInUsePlace}. Raise the client count to use {(NotInUse.Count == 1 ? "it" : "them")} again.";
+
+    private string NotInUsePlace => _settings.MinimizeNotInUse ? "minimised" : "behind the main window";
+
+    /// <summary>Settings › Windows: 0 = behind the main window (default), 1 = minimise.</summary>
+    public int NotInUseChoice
+    {
+        get => _settings.MinimizeNotInUse ? 1 : 0;
+        set
+        {
+            if ((value == 1) == _settings.MinimizeNotInUse) return;
+            SetSetting(() => _settings.MinimizeNotInUse = value == 1);
+            _parkedDone.Clear();   // apply the new choice to the clients not in use now
+            ParkNotInUse();
+            UpdateNotInUseView(force: true);
+        }
+    }
+
+    /// <summary>
+    /// Clients that have no slot (the client count went down, another layout) are never left on top of anything: each is
+    /// taken off "always on top" and put behind the main window, or minimised – once when it loses its slot; the z-order
+    /// guard keeps it off top after that. Not while paused. They get their slot (and its "on top") back in number order.
+    /// </summary>
+    private void ParkNotInUse()
+    {
+        var now = _keeper.NotInUse.Select(n => n.Window).ToHashSet();
+        _parkedDone.IntersectWith(now);
+        if (_paused || now.Count == 0 || Placed is not { } placed) return;
+        var main = MainWindow(placed);
+        foreach (var (h, _) in _keeper.NotInUse)
+            if (_parkedDone.Add(h)) WindowPlacer.Park(h, main, _settings.MinimizeNotInUse);
+    }
+
+    private void UpdateNotInUseView(bool force = false)
+    {
+        var items = _keeper.NotInUse.Select(n => new NotInUseItem(n.Number, $"Not in use – {NotInUsePlace}",
+            $"Client {n.Number} has no slot: the layout has {Current?.Slots.Count ?? 0}. It is never on top; raise the client count to use it again.")).ToList();
+        if (!force && items.SequenceEqual(NotInUse)) return;
+        NotInUse.Clear();
+        foreach (var item in items) NotInUse.Add(item);
+        OnPropertyChanged(nameof(HasNotInUse));
+        OnPropertyChanged(nameof(NotInUseText));
+    }
+
+    /// <summary>
+    /// "Release on top" (tray, Setup): takes every WoW window off "always on top" at once – the one-click way out when a
+    /// window covers the others. Re-arrange, Start or another layout put "on top" back.
+    /// </summary>
+    public void ReleaseOnTop()
+    {
+        _onTopReleased = true;
+        ApplyOnTop();
+        foreach (var w in Windows) if (WindowFinder.StillOwnedBy(w.Window) && WindowPlacer.IsTopmost(w.Window.Handle)) WindowPlacer.ApplyZOrder(w.Window.Handle, ZOrder.Normal);
+        Status.Info("\"On top\" released: no WoW window is kept on top now. Re-arrange (or Start) puts it back.");
+        OnPropertyChanged(nameof(OnTopReleased));
+    }
+
+    public bool OnTopReleased => _onTopReleased;
+
+    /// <summary>Tray: "on top" as the layout says again (after <see cref="ReleaseOnTop"/>), without moving any window.</summary>
+    public void PutOnTopBack()
+    {
+        ResumeOnTop();
+        _guard?.Resume();
+        ApplyOnTop();
+        Status.Info("\"On top\" is back as the layout says.");
+    }
+
+    /// <summary>Re-arrange, Start or another layout: "on top" as the layout says again.</summary>
+    private void ResumeOnTop()
+    {
+        _sentBack.Clear();
+        if (!_onTopReleased) return;
+        _onTopReleased = false;
+        OnPropertyChanged(nameof(OnTopReleased));
     }
 
     /// <summary>The guard gave up on a window: another program keeps changing its "on top" (#help 2026-11-10, Altsy).</summary>
@@ -183,7 +334,8 @@ public sealed partial class MainViewModel : ObservableObject
         }
         var plan = _lastPlan;
         var wanted = plan is not null && slot < plan.Slots.Count ? plan.Slots[slot].Rect : default;
-        Status.Warn(ClientSizeText.KeepsSize(slot + 1, wanted, kept, plan?.Game ?? WowGame.Unknown));
+        var onTop = plan is not null && slot < plan.Slots.Count && plan.Slots[slot].Slot.Z == ZOrder.Top;
+        Status.Warn(ClientSizeText.KeepsSize(slot + 1, wanted, kept, plan?.Game ?? WowGame.Unknown, onTop));
     }
 
     private void OnZCorrected(nint handle, ZOrder z)
@@ -281,7 +433,7 @@ public sealed partial class MainViewModel : ObservableObject
             if (!BuildFeatures.OffhandCompanion && value is { MainSpans: true }) value = Presets.SpanMain(value, Monitors, on: false);
             if (!Set(ref _current, value)) return;
             SyncSwapToLayout();
-            foreach (var name in new[] { nameof(Borderless), nameof(CoverTaskbar), nameof(SelectedAspect), nameof(OptionsDifferText), nameof(OptionsDiffer), nameof(ClientCount), nameof(LayoutTitle), nameof(SavedText) })
+            foreach (var name in new[] { nameof(Borderless), nameof(CoverTaskbar), nameof(SelectedAspect), nameof(OptionsDifferText), nameof(OptionsDiffer), nameof(ClientCount), nameof(LayoutTitle), nameof(SavedText), nameof(CurrentLayoutText) })
                 OnPropertyChanged(name);
             RefreshScreens();
             if ((value?.Slots.Count ?? 0) != _slotChoices.Count)
@@ -315,6 +467,7 @@ public sealed partial class MainViewModel : ObservableObject
             _redo.Clear();
             MonitorNotice = "";
             _guard?.Resume();
+            ResumeOnTop();
             Current = value.Profile;
             LoadDraft();
             _selection.Clear();
@@ -386,6 +539,7 @@ public sealed partial class MainViewModel : ObservableObject
             {
                 _keeper.Settle();   // windows that opened or moved meanwhile go to their slots now
                 _guard?.Resume();
+                ResumeOnTop();
                 ApplyOnTop();
                 Status.Info("Started: every WoW window of the squad goes to its slot.");
             }
@@ -444,7 +598,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         if (Current is null || !TryPreset(kind, clients ?? Current.Clients, out var preset, quiet: false, screens, split, followersOnSecond, mainSpans: mainSpans)) return;
         ResetSwap(quiet: true);   // a new layout starts at home
-        var slots = preset.Slots.Select((s, i) => i < Current.Slots.Count ? s with { Name = Current.Slots[i].Name, Class = Current.Slots[i].Class, CombatRole = Current.Slots[i].CombatRole } : s).ToList();
+        var slots = LayoutHotkeys.KeepSquad(Current, preset).ToList();   // the same rule for a card and a layout hotkey
         // Custom with another number of clients: the windows that exist keep their places
         var keepPlaces = kind == PresetKind.Custom && Current.Preset == PresetKind.Custom && screens is null;
         if (keepPlaces) slots = [.. CustomLayouts.WithCount(Current.Slots, preset)];
@@ -1310,6 +1464,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (!_dialogs.Confirm("Delete layout", $"Delete \"{_selectedProfile.Name}\"? This cannot be undone.")) return;
         _store.Delete(_selectedProfile.Path);
         _drafts.Save(_selectedProfile.Name, null);
+        RenameLayoutSlots(_selectedProfile.Name, null);   // a Layout N hotkey for it now does nothing
         var index = Profiles.IndexOf(_selectedProfile);
         Profiles.Remove(_selectedProfile);
         _selectedProfile = null;
@@ -1338,7 +1493,11 @@ public sealed partial class MainViewModel : ObservableObject
         }
         _selectedProfile.Profile = profile;
         _selectedProfile.Refresh();
-        if (profile.Name != Current.Name) _drafts.Rename(Current.Name, profile.Name);
+        if (profile.Name != Current.Name)
+        {
+            _drafts.Rename(Current.Name, profile.Name);
+            RenameLayoutSlots(Current.Name, profile.Name);   // a Layout N hotkey follows its layout
+        }
         Current = profile;
         if (profile.Preset == PresetKind.Custom && _draft is { } draft) SaveDraft(draft with { Custom = profile });   // the draft follows every change
         LastProfileName = profile.Name;
@@ -1477,6 +1636,13 @@ public sealed partial class MainViewModel : ObservableObject
         set => SetSetting(() => _settings.RenameWindows = value);
     }
 
+    /// <summary>Settings › Windows: a new client's number, role and account show on its login screen for 10 s (on by default).</summary>
+    public bool ShowSlotOnNewWindows
+    {
+        get => _settings.ShowSlotOnNewWindows;
+        set => SetSetting(() => _settings.ShowSlotOnNewWindows = value);
+    }
+
     /// <summary>Settings › Advanced: in the tray, look for new clients every 5 s instead of every second (off by default).</summary>
     public bool UseFewerResourcesInTray
     {
@@ -1572,7 +1738,7 @@ public sealed partial class MainViewModel : ObservableObject
     // Squad
     // =====================================================================================
 
-    public string SquadHint => "Drag ⋮⋮ to change who sits where – the real windows follow. ▾ opens a window's details: class, WoW account, always on top, Identify, size.";
+    public string SquadHint => "The first client you start gets window 1 (the main), the next one window 2 … – however fast each one loads. Drag ⋮⋮ to change who sits where – the real windows follow, and WoWBoxer remembers it while the clients run (also after a restart of WoWBoxer). Identify shows each window's number on the game. ▾ opens a window's details: class, WoW account (shown on its login screen), always on top, size.";
 
     // ---------- which windows: the squad's install, always watching ----------
 
@@ -1640,7 +1806,22 @@ public sealed partial class MainViewModel : ObservableObject
 
         var switched = install is not null && _squadInstall is not null && !string.Equals(install, _squadInstall, StringComparison.OrdinalIgnoreCase);
         _squadInstall = install ?? _squadInstall;
-        var (added, removed) = _keeper.Sync(squad, Current.Slots.Count, SitsIn);
+        var byPid = all.Select(w => w.Pid).ToHashSet();
+        List<DateTime>? windowless = null;   // read only when a new window is there
+        bool Waits(WindowInfo w)
+        {
+            windowless ??= WindowFinder.GameProcesses()
+                .Where(p => !byPid.Contains(p.Pid) && (string.Equals(Path.GetDirectoryName(p.ExePath), install, StringComparison.OrdinalIgnoreCase) || _included.Contains(Path.GetDirectoryName(p.ExePath) ?? "")))
+                .Select(p => p.Started).ToList();
+            return LaunchOrder.MustWait(w.ProcessStartedUtc, windowless, DateTime.UtcNow);
+        }
+        var started = squad.ToDictionary(w => w.Handle, w => w.ProcessStartedUtc);
+        // Where a window sits counts only for clients that were open before WoWBoxer started (arranged earlier); a new
+        // client goes by launch order, wherever the game opens it (#help 2026-11-30).
+        int SitsInIfOld(nint h) => started.GetValueOrDefault(h) is { } t && t < AppStartedUtc ? SitsIn(h) : -1;
+        var wasNotInUse = _keeper.NotInUse.Select(n => n.Window).ToHashSet();
+        var (added, removed) = _keeper.Sync(squad, Current.Slots.Count, SitsInIfOld, RememberedSlot, Waits);
+        _waiting = windowless is null ? 0 : squad.Count(w => !_keeper.Slots.ContainsKey(w.Handle) && !_keeper.IsNotInUse(w.Handle) && LaunchOrder.MustWait(w.ProcessStartedUtc, windowless, DateTime.UtcNow));
         if (_firstSync)
         {
             if (added.Count > 0) Status.Info($"Found {added.Count} open WoW window(s): each keeps its slot or gets the next free one.");
@@ -1652,19 +1833,21 @@ public sealed partial class MainViewModel : ObservableObject
         else
         {
             foreach (var (h, slot) in removed)
-                Status.Info(WindowFinder.Exists(h) ? $"Window {slot + 1}'s slot is gone (fewer clients): that window is left where it is." : $"Window {slot + 1} closed – its slot is free again.");
-            foreach (var (_, slot) in added)
-                Status.Ok($"New WoW window → window {slot + 1} ({Party.ElementAtOrDefault(slot)?.Title ?? $"slot {slot + 1}"}).");
+                Status.Info(_keeper.IsNotInUse(h)
+                    ? $"Window {slot + 1} is not in use now (fewer slots than clients): {NotInUsePlace}, never on top. It gets its slot back when there is one again."
+                    : $"Window {slot + 1} closed – its slot is free again.");
+            foreach (var (h, slot) in added)
+                if (wasNotInUse.Contains(h)) Status.Ok($"Client {slot + 1} is in use again → window {slot + 1} ({Party.ElementAtOrDefault(slot)?.Title ?? $"slot {slot + 1}"}).");
+                else Status.Ok($"New WoW window → window {slot + 1} ({Party.ElementAtOrDefault(slot)?.Title ?? $"slot {slot + 1}"}).");
+            ShowNewWindowSlots(added.Where(a => !wasNotInUse.Contains(a.Window)).ToList());
         }
         if (_firstSync) AfterFirstSwapSync();
         _firstSync = false;
         if (updateView)
         {
             IgnoredText = string.Join(" · ", ignored.GroupBy(w => w.Game).Select(g => $"{g.Count()} {GameDetection.DisplayName(g.Key)} window{(g.Count() == 1 ? "" : "s")} ignored"));
-            var extra = squad.Where(w => !_keeper.Slots.ContainsKey(w.Handle)).ToList();
-            ExtraText = extra.Count == 0 ? ""
-                : string.Join(" · ", extra.GroupBy(w => w.Game).Select(g => $"{g.Count()} extra {GameDetection.DisplayName(g.Key)} window{(g.Count() == 1 ? "" : "s")}"))
-                  + $" left as {(extra.Count == 1 ? "it is" : "they are")} – more windows than slots";
+            // more windows than slots: they are the "Not in use" rows (UpdateNotInUseView); only the waiting ones are said here
+            ExtraText = _waiting > 0 ? $"{_waiting} new window{(_waiting == 1 ? "" : "s")} waiting for the client started before {(_waiting == 1 ? "it" : "them")} (launch order: the first client you start gets window 1)" : "";
             OnPropertyChanged(nameof(IgnoredText));
             OnPropertyChanged(nameof(ExtraText));
         }
@@ -1678,11 +1861,57 @@ public sealed partial class MainViewModel : ObservableObject
         {
             Windows.Clear();
             foreach (var (window, slot) in mapping) Windows.Add(new GameWindowItem(window) { Slot = slot });
+            RememberSlots(mapping);
             CommandManager.InvalidateRequerySuggested();
             Sound.Now();   // a new or closed window: who plays may change
         }
+        ParkNotInUse();
         if (added.Count > 0) ApplyOnTop();
-        if (updateView) UpdatePartyWindows();
+        if (updateView)
+        {
+            UpdatePartyWindows();
+            UpdateNotInUseView();
+        }
+    }
+
+    /// <summary>When this WoWBoxer started: clients started before it may keep the slot they sit in.</summary>
+    private static readonly DateTime AppStartedUtc = Process.GetCurrentProcess().StartTime.ToUniversalTime();
+
+    /// <summary>New windows that wait for an earlier-started client's window (launch order).</summary>
+    private int _waiting;
+
+    /// <summary>The slot this very client (process id + start) had before WoWBoxer restarted, in this layout; or -1.</summary>
+    private int RememberedSlot(WindowInfo w) =>
+        w.ProcessStartedUtc is { } t && Current is not null
+            ? _settings.ClientSlots.FirstOrDefault(c => c.Pid == w.Pid && c.StartedTicks == t.Ticks && c.Layout == Current.Name)?.Slot ?? -1
+            : -1;
+
+    /// <summary>Saves which client sits in which slot, so a WoWBoxer restart (or update) keeps the squad's order.</summary>
+    private void RememberSlots(IEnumerable<(WindowInfo Window, int Slot)> mapping)
+    {
+        if (Current is null) return;
+        var list = mapping.Where(m => m.Window.ProcessStartedUtc is not null)
+            .Select(m => new ClientSlotMemory { Pid = m.Window.Pid, StartedTicks = m.Window.ProcessStartedUtc!.Value.Ticks, Slot = m.Slot - 1, Layout = Current.Name }).ToList();
+        if (list.Select(c => (c.Pid, c.StartedTicks, c.Slot, c.Layout)).SequenceEqual(_settings.ClientSlots.Select(c => (c.Pid, c.StartedTicks, c.Slot, c.Layout)))) return;
+        _settings.ClientSlots = list;
+        _settings.Save();
+    }
+
+    /// <summary>
+    /// A new client got its slot: its number, role and the WoW account picked for it show on its login screen for a few
+    /// seconds, so the right account goes into the right window (a click-through label; nothing is sent to the game).
+    /// </summary>
+    private void ShowNewWindowSlots(IReadOnlyList<(nint Window, int Slot)> added)
+    {
+        if (added.Count == 0 || _paused || !_settings.ShowSlotOnNewWindows || Placed is not { } placed || Monitors.Count == 0) return;
+        var rects = LayoutEngine.Resolve(placed, Monitors);
+        var labels = added.Where(a => a.Slot < rects.Count).Select(a =>
+        {
+            var title = Party.ElementAtOrDefault(a.Slot)?.Title ?? $"Window {a.Slot + 1}";
+            var account = a.Slot < _settings.Accounts.Count && _settings.Accounts[a.Slot].Length > 0 ? $" – log in as {_settings.Accounts[a.Slot]}" : "";
+            return (rects[a.Slot].Rect, (a.Slot + 1).ToString(), title + account);
+        }).ToList();
+        if (labels.Count > 0) _dialogs.ShowIdentify(labels, TimeSpan.FromSeconds(10));
     }
 
     /// <summary>The slot a window already sits in exactly (so windows arranged earlier keep their places), or -1.</summary>
@@ -2019,7 +2248,31 @@ public sealed partial class MainViewModel : ObservableObject
     private string _uiScaleNotice = "";
 
     /// <summary>A short line on the map after Auto-fit changed the UI Scale ("" = nothing to say).</summary>
-    public string UiScaleNotice { get => _uiScaleNotice; private set => Set(ref _uiScaleNotice, value); }
+    public string UiScaleNotice
+    {
+        get => _uiScaleNotice;
+        private set
+        {
+            if (Set(ref _uiScaleNotice, value)) OnPropertyChanged(nameof(UiScaleNoticeShown));
+        }
+    }
+
+    /// <summary>
+    /// The notice as shown on the map: hidden after its ✕ until its text changes (#help, afkgamer: the UI size message
+    /// would not go away – it had no way to close it). The same text stays closed after a restart.
+    /// </summary>
+    public string UiScaleNoticeShown => _uiScaleNotice.Length > 0 && _uiScaleNotice != _settings.DismissedUiScaleNotice ? _uiScaleNotice : "";
+
+    private void DismissUiScaleNotice()
+    {
+        _settings.DismissedUiScaleNotice = _uiScaleNotice;
+        _settings.Save();
+        OnPropertyChanged(nameof(UiScaleNoticeShown));
+        Status.Info("UI Scale note closed. It comes back only when there is something new to say (Activity keeps the details).");
+    }
+
+    public ICommand DismissUiScaleNoticeCommand => _dismissUiScaleNotice ??= new RelayCommand(DismissUiScaleNotice);
+    private ICommand? _dismissUiScaleNotice;
 
     /// <summary>
     /// "Auto-fit action bar": while no client of the install runs (WoW rewrites Config.wtf when a client closes), set the
@@ -2163,7 +2416,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         if (Placed is not { } placed) return null;
         RefreshMonitors();
-        var plan = _lastPlan = new SquadPlan(placed, Monitors, RenameWindows && placed.Slots.Any(s => s.Name is { Length: > 0 }));
+        var plan = _lastPlan = new SquadPlan(placed, Monitors, RenameWindows && placed.Slots.Any(s => s.Name is { Length: > 0 })) { NoOnTop = _onTopReleased };
         if (!_paused) plan.SyncTopology(Status, Windows.Select(w => InstallOf(w.Window)));   // the Team Screen's monitor data (files only)
         return plan;
     }
@@ -2180,6 +2433,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         ResetSwap(quiet: true);   // Re-arrange = every client back in its home slot
         _guard?.Resume();
+        ResumeOnTop();
         if (Plan() is not { } plan) return;
         RefreshWindows();
         var placements = Placements();
@@ -2232,7 +2486,8 @@ public sealed partial class MainViewModel : ObservableObject
             {
                 var quiet = new QuietSink(Status);
                 var ok = await Task.Run(() => Arranger.ArrangeAsync(plan, placements, quiet, cancel), cancel);
-                if (ok) Status.Ok($"Moved {placements.Count} WoW window(s) to \"{plan.Profile.Name}\".");
+                // a layout hotkey already wrote its one line ("Layout: Overlays (Ctrl+Alt+Shift+F2)")
+                if (ok && !TakeQuietMove()) Status.Ok($"Moved {placements.Count} WoW window(s) to \"{plan.Profile.Name}\".");
                 RefreshWindows();
             }
             finally

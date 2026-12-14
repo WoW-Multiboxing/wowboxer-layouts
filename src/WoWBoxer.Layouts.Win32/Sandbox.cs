@@ -39,6 +39,7 @@ public static class Sandbox
     {
         Active = true;
         _monitors = monitors;
+        lock (Gate) Minimized.Clear();
     }
 
     public static IReadOnlyList<MonitorInfo> Monitors => _monitors;
@@ -84,6 +85,28 @@ public static class Sandbox
         lock (Gate) return Windows.TryGetValue(h, out var w) && w.Topmost;
     }
 
+    /// <summary>Tests: game clients that run but have no window yet (process id, exe, start time).</summary>
+    public static List<(uint Pid, string ExePath, DateTime Started)> PendingClients { get; } = [];
+
+    /// <summary>Tests: the game resizes one of its windows by itself (e.g. back to its own window size).</summary>
+    public static void GameResizes(nint h, PixelRect rect)
+    {
+        lock (Gate)
+            if (Windows.TryGetValue(h, out var w)) Windows[h] = w with { Rect = rect };
+    }
+
+    /// <summary>Tests: a new demo window whose client started at <paramref name="started"/> (process id = 9500 + n).</summary>
+    public static nint AddWindow(DateTime started)
+    {
+        lock (Gate)
+        {
+            var h = (nint)(FirstHandle + 100 + Windows.Count + 1);
+            var rect = new PixelRect(200, 200, 1280, 800);
+            Windows[h] = (new WindowInfo(h, (uint)(9500 + Windows.Count), "WowClassic", "waApplication Window", "World of Warcraft", rect, 0) { ExePath = GameExe, ProcessStartedUtc = started }, rect, false);
+            return h;
+        }
+    }
+
     /// <summary>
     /// Tests: a game client that changes the size it is given (e.g. Forever keeping 4:3). Null = every size is taken as is.
     /// </summary>
@@ -97,6 +120,23 @@ public static class Sandbox
             Windows[h] = w with { Rect = ClientRule?.Invoke(rect) ?? rect };
             return true;
         }
+    }
+
+    private static readonly HashSet<nint> Minimized = [];
+
+    internal static void Minimize(nint h)
+    {
+        lock (Gate) Minimized.Add(h);
+    }
+
+    internal static void Restore(nint h)
+    {
+        lock (Gate) Minimized.Remove(h);
+    }
+
+    internal static bool IsMinimized(nint h)
+    {
+        lock (Gate) return Minimized.Contains(h);
     }
 
     internal static bool SetTopmost(nint h, bool top)

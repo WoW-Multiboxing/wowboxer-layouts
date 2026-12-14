@@ -37,9 +37,9 @@ internal static unsafe partial class NativeMethods
     public const uint SWP_NOSIZE = 0x0001, SWP_NOMOVE = 0x0002, SWP_NOZORDER = 0x0004, SWP_NOACTIVATE = 0x0010,
         SWP_FRAMECHANGED = 0x0020, SWP_SHOWWINDOW = 0x0040, SWP_NOOWNERZORDER = 0x0200, SWP_ASYNCWINDOWPOS = 0x4000;
 
-    public static readonly nint HWND_TOPMOST = -1, HWND_NOTOPMOST = -2;
+    public static readonly nint HWND_TOPMOST = -1, HWND_NOTOPMOST = -2, HWND_BOTTOM = 1;
 
-    public const int SW_SHOWNOACTIVATE = 4;
+    public const int SW_SHOWNOACTIVATE = 4, SW_SHOWMINNOACTIVE = 7;
     public const uint GW_OWNER = 4;
     public const uint MONITORINFOF_PRIMARY = 1;
     public const uint WM_SETTEXT = 0x000C;
@@ -102,6 +102,18 @@ internal static unsafe partial class NativeMethods
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static partial bool IsIconic(nint hWnd);
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct WINDOWPLACEMENT
+    {
+        public uint Length, Flags, ShowCmd;
+        public int MinX, MinY, MaxX, MaxY;
+        public RECT NormalPosition;
+    }
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool GetWindowPlacement(nint hWnd, ref WINDOWPLACEMENT placement);
 
     [LibraryImport("user32.dll")]
     public static partial uint GetWindowThreadProcessId(nint hWnd, out uint pid);

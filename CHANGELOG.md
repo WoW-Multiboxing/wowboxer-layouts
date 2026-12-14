@@ -1,5 +1,83 @@
 # Changelog
 
+## Next – Layout hotkeys (unreleased)
+- **Layout hotkeys** (Settings › Advanced, their own switch, off by default; owner's decision 2026-12-08). Switch to
+  another layout with a global hotkey, the same way the swap hotkeys swap clients: **Ctrl+Alt+Shift+F1 … F10** for
+  Layout 1 … 10, **Ctrl+Alt+Shift+Up / Down** for the next / previous layout. Each Layout slot has a dropdown with the
+  presets and your saved layouts (out of the box: 1 Main + side, 2 Overlays, 3 Grid); Next / Previous go through the
+  slots that have one, in slot order. A switch does exactly what picking the layout in WoWBoxer does – client 1 to slot
+  1 and so on, the main slot rule, Not in use, on top as the layout says – and only moves and resizes windows: the
+  active window stays active, nothing is sent to the game, no dialog opens (an unsaved custom arrangement is kept as a
+  draft). One switch at a time; a press during a switch remembers only the newest. Swaps start fresh from the new
+  layout. One line in the status bar and Activity: `Layout: Overlays (Ctrl+Alt+Shift+F2)`.
+- Same editor as the swap hotkeys: your own combination for every action, Clear, Default, Apply / Discard, the same
+  warnings (NVIDIA, AMD, Alt+Tab …), plus a check against the swap hotkeys (the swap hotkey wins while both are on) and
+  between the layout hotkeys. Two copies of WoWBoxer (Dev and the normal app) share them the same way as the swap
+  hotkeys (Take over).
+- Tray: the layout in use and **Disable layout hotkeys**, while they are on. A saved layout that is renamed keeps its
+  Layout slot; a deleted one leaves the slot empty.
+- For scripts and tests: `WoWBoxer.exe --layout next|previous|1…10` asks the running copy for a layout hotkey action.
+
+## Next – Fixes from #help: no window stuck on top, the main in the main slot (unreleased)
+Fixes for the #help reports of 30 Nov and 8 Dec (PR #24), on top of v0.7.5.
+
+- **An "always on top" window is never left larger than its slot.** (Rosenthau, "Window resize bugging out": with the
+  Overlays / picture-in-picture layout the small on-top window sometimes ended at full size and covered everything –
+  only Alt+F4 helped). While a follower whose slot is on top is much larger than its slot (more than 25 % wider or
+  taller – the game put it back to its own window size), WoWBoxer does not keep it on top: it takes it off "on top" and
+  puts it right behind the main window, and says so once in Activity. When it has its slot's size again, it is on top
+  again. A client that keeps a slightly larger size of its own (Forever keeping 4:3) still floats as before.
+- **The first client you start gets window 1 – every time.** (Rosenthau, "Which game window is which": the main sometimes
+  landed in the small window). A new window used to take the first free slot the moment it *appeared*, so a client that
+  loaded faster could take the main slot. Now a new window waits (at most 90 s) while a client of the squad that was
+  started before it has no window yet. "Your squad" says so while one waits.
+- **Clients you don't use now are never left on top.** (Found by the owner while testing: with Overlays and 3 clients,
+  lowering the client count to 1 left both followers floating on top of the main; with 2, the third stayed on top of
+  another window). When there are fewer slots than open clients – the client count lowered, another layout – the
+  highest numbers have no slot. They are taken off "always on top" at once and put behind the main window (or
+  minimised: Settings › Windows › "Clients not in use"); the slot keeper, the "on top" guard and window swap never put
+  them on top again. Your squad lists them greyed as "Not in use" with their number, and the map says "2 clients not in
+  use". When the count goes up again, they get their slots back in number order – with their slot's "on top". (Before,
+  they were "left where they are" – and kept "always on top".) A client you minimise yourself now keeps its slot too –
+  before, WoWBoxer took a minimised window for a closed one.
+- **The WoWBoxer Offhand companion is switched off for now.** (Owner, 2 Dec.) Its checkbox is gone; a layout that had it
+  on is placed with the main window on its own monitor again, and WoWBoxer removes the WoWBoxerTopology data add-on it
+  wrote. The code stays in the repo behind a build switch – the plan is to work with the official Offhand add-on
+  instead (docs/offhand.md).
+- **Fewer resizes at start: WoWBoxer gives up after a few tries instead of fighting.** A window that was out of place 6
+  times in one placing round (after its first 10 loading seconds), in any pattern – also flipping between the slot and
+  the game's own size – is left alone, with one plain message: which size the game keeps, that it is not kept on top
+  when it is too big, and what to do ("Press Re-arrange once the client has loaded; if it jumps back again, set Display
+  Mode = Windowed"). Before, only "the same other size 3 times in a row" counted, so a window that flipped back and
+  forth was resized every second for 30 s.
+- **Release on top** in the tray menu: one click takes every WoW window off "always on top" (the way out when a window
+  covers the others). Click it again – or Re-arrange, Start, another layout – to put "on top" back.
+- **Who sits where survives a WoWBoxer restart or update.** WoWBoxer remembers each running client (its process and
+  start time – nothing is read from the game) with its slot, also after you drag the rows; a restarted WoWBoxer puts each
+  one back in the same slot. Where a window happens to sit now counts only for clients that were open before WoWBoxer
+  started, never for a new one.
+- **Each new login screen shows its window number for 10 s** – role and the WoW account you picked for that slot
+  (▾ in Your squad): "1 · Main – log in as WOW1". A click-through label; nothing is sent to the game. Settings › Windows ›
+  "Show the window number on each new login screen" (on by default).
+- **Identify** is now a button in the "Your squad" header (it was only in ▾, Settings and Help; still Ctrl+I and in the
+  tray). The squad's ? explains launch order and dragging.
+- **The UI Scale note on the map can be closed** (afkgamer: "the UI size message won't go away" – it had no way to
+  close it). Its ✕ hides it until it has something new to say, also after a restart; Activity keeps the details. It no
+  longer sits on top of the main-slot hint either.
+- **Small windows on top of the main stay in the squad.** (HammerManC, #help 8 Dec: 5 clients, a custom layout with 4
+  small windows on top of the main – the clients went "Awaiting" and could not be moved.) A WoW window smaller than
+  300×200 was not counted as a game window, so a client placed in a small slot dropped out of the squad and its slot
+  waited for a window that was already there. Now any WoW window from 100×75 counts – below the smallest slot the editor
+  allows (160 px). A layout with 4 followers on the right (larger slots) was never affected.
+- **WoWBoxer's own window always opens inside the screen.** (Rosenthau, #help "Window offset after install": on a new
+  laptop the title bar and menu were above the screen.) The window opens at 1440×900; on a smaller or highly scaled
+  screen (a 1366×768 laptop at 125 % has about 1093×582) it is now made smaller and moved so the whole window, title
+  bar first, is on its monitor – also when it is shown from the tray or a monitor changes.
+- **Help › Common problems:** "A client will not move to the other monitor" (`/console gxRestart` in that client, then
+  Re-arrange – found by DiddyBabysitting), "Hover to activate stops working while CurseForge is open" (Warfen), and
+  "Hovering into a window takes up to a second". While hover to activate is on and CurseForge (or Overwolf) is open,
+  Activity says once what was reported. WoWBoxer only reads the process list for that.
+
 ## Next – WoWBoxer Dev updates itself (unreleased; test build only)
 - `tools/dev-build.ps1` publishes every dev build to a local Velopack feed on this PC
   (`%LOCALAPPDATA%\WoWBoxer\Dev\feed`). An open **WoWBoxer Dev** checks it at start and every 30 s and offers the new

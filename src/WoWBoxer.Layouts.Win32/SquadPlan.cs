@@ -67,8 +67,18 @@ public sealed class SquadPlan
         }
     }
 
+    /// <summary>The user released "on top" (tray): no window is put on top by this plan.</summary>
+    public bool NoOnTop { get; init; }
+
     public PlaceResult Place(nint h, int slot) =>
-        WindowPlacer.Place(h, Slots[slot].Rect, Profile.Options.Borderless, Slots[slot].Slot.Z);
+        WindowPlacer.Place(h, Slots[slot].Rect, Profile.Options.Borderless, NoOnTop && Slots[slot].Slot.Z == ZOrder.Top ? ZOrder.Normal : Slots[slot].Slot.Z);
+
+    /// <summary>
+    /// Takes the window off "on top" when its slot wants it on top but the window is much larger than the slot (the game
+    /// resized it). True if it was on top. Never activates it; the app also puts it behind the main window.
+    /// </summary>
+    public bool DropOnTopIfTooBig(nint h, int slot) =>
+        OnTopRule.TooBig(Slots[slot].Slot.Z, WindowFinder.VisibleRectOf(h), Slots[slot].Rect) && WindowPlacer.IsTopmost(h) && WindowPlacer.ApplyZOrder(h, ZOrder.Normal);
 
     public bool IsPlaced(nint h, int slot) => WindowPlacer.IsAt(h, Slots[slot].Rect);
 

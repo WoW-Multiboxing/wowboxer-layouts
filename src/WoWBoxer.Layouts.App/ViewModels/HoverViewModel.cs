@@ -118,12 +118,44 @@ public sealed class HoverViewModel : ObservableObject
     /// <summary>Picks up changes made outside the app (Windows settings, another tool). Cheap: three system calls.</summary>
     public void Refresh()
     {
+        NoteCurseForge();
         var now = HoverActivation.Read();
         if (now == _now) return;
         var delayChanged = now.DelayMs != _now.DelayMs;
         _now = now;
         if (delayChanged) SetDelayPreview(now.DelayMs);
         RaiseAll();
+    }
+
+    private long _nextCurseForgeLook;
+    private bool _curseForgeSaid;
+
+    /// <summary>
+    /// #help 2026-12-08 (Warfen): hover to activate stopped working while CurseForge was open and worked again when it was
+    /// closed. While hover is on, WoWBoxer looks every 15 s whether CurseForge (or Overwolf, which it can run on) is open
+    /// and, the first time, says what was reported – once per run. It only reads the process list.
+    /// </summary>
+    private void NoteCurseForge()
+    {
+        if (_curseForgeSaid || !_now.Enabled || Sandbox.Active || Environment.TickCount64 < _nextCurseForgeLook) return;
+        _nextCurseForgeLook = Environment.TickCount64 + 15_000;
+        if (!CurseForgeRuns()) return;
+        _curseForgeSaid = true;
+        _status.Info(CurseForgeNote);
+    }
+
+    public const string CurseForgeNote =
+        "CurseForge is open. A player reported that hover to activate stopped working while CurseForge was open and worked again once it was closed. If windows stop activating when you hover, close CurseForge fully (also its tray icon).";
+
+    private static bool CurseForgeRuns()
+    {
+        foreach (var name in new[] { "CurseForge", "Overwolf" })
+        {
+            var found = System.Diagnostics.Process.GetProcessesByName(name);
+            foreach (var p in found) p.Dispose();
+            if (found.Length > 0) return true;
+        }
+        return false;
     }
 
     /// <summary>On quit: the user's own values back if they asked for that, else hover off (on by default).</summary>

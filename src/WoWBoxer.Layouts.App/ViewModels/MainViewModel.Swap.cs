@@ -92,25 +92,35 @@ public sealed partial class MainViewModel
             if (!_settings.SwapHotkeys) return "";
             if (Demo.On) return "Demo: hotkeys are not registered (nothing on this PC is changed).";
             if (_hotkeysGivenTo is { } given) return $"0 hotkeys active · given to {given.Name} (it took them over) – Take back to use them here";
-            var active = _hotkeys?.Active.Count ?? 0;
-            var text = $"{active} hotkey{(active == 1 ? "" : "s")} active";
-            if (_hotkeyFailures.Count > 0)
-            {
-                var reasons = _hotkeyFailures.Values.Distinct().ToList();
-                text += $" · {_hotkeyFailures.Count} not available" + (reasons.Count == 1 ? $" – {reasons[0]}" : " (see the list)");
-            }
-            return text;
+            return HotkeyCountText(layout: false);
         }
     }
 
+    /// <summary>"13 hotkeys active · 2 not available – …" for one of the two sets (swap or layout).</summary>
+    private string HotkeyCountText(bool layout)
+    {
+        var active = _hotkeys?.Active.Count(a => LayoutActions.IsLayoutAction(a) == layout) ?? 0;
+        var failures = _hotkeyFailures.Where(kv => LayoutActions.IsLayoutAction(kv.Key) == layout).ToList();
+        var text = $"{active} hotkey{(active == 1 ? "" : "s")} active";
+        if (failures.Count > 0)
+        {
+            var reasons = failures.Select(kv => kv.Value).Distinct().ToList();
+            text += $" · {failures.Count} not available" + (reasons.Count == 1 ? $" – {reasons[0]}" : " (see the list)");
+        }
+        return text;
+    }
+
+    /// <summary>Window swap or layout hotkeys are on: the hotkey window is needed.</summary>
+    private bool AnyHotkeysOn => _settings.SwapHotkeys || _settings.LayoutHotkeys;
+
     /// <summary>"Take over" (another WoWBoxer holds some of the hotkeys) or "Take back" (we gave ours away).</summary>
-    public bool CanTakeOverHotkeys => _settings.SwapHotkeys && (_hotkeyHolder is not null || _hotkeysGivenTo is not null);
+    public bool CanTakeOverHotkeys => AnyHotkeysOn && (_hotkeyHolder is not null || _hotkeysGivenTo is not null);
 
     public string TakeOverHotkeysLabel => _hotkeysGivenTo is not null ? "Take back" : "Take over";
 
     public string TakeOverHotkeysTip => _hotkeysGivenTo is { } g
-        ? $"Asks {g.Name} to release the swap hotkeys, then registers them here."
-        : _hotkeyHolder is { } h ? $"Asks {h.Name} to release its swap hotkeys (it keeps running), then registers them here." : "";
+        ? $"Asks {g.Name} to release the hotkeys, then registers them here."
+        : _hotkeyHolder is { } h ? $"Asks {h.Name} to release its swap and layout hotkeys (it keeps running), then registers them here." : "";
 
     /// <summary>Asks the other WoWBoxer to let go of the hotkeys (a notice to its hotkey window; nothing is closed), then registers ours.</summary>
     public ICommand TakeOverHotkeysCommand => new RelayCommand(() =>
@@ -120,7 +130,7 @@ public sealed partial class MainViewModel
             : _hotkeysGivenTo is { } g ? others.FirstOrDefault(o => o.Pid == g.Pid) : null;
         _hotkeysGivenTo = null;
         if (target is not null && target.Keys.Count > 0 && SwapHotkeyHost.AskToRelease(target))
-            Status.Info($"Swap hotkeys: asked {target.Name} to release them…");   // its "released" notice registers ours
+            Status.Info($"Hotkeys: asked {target.Name} to release them…");   // its "released" notice registers ours
         else
             ApplyHotkeys();
         OnHotkeyStateChanged();
@@ -129,13 +139,13 @@ public sealed partial class MainViewModel
     /// <summary>Another WoWBoxer pressed Take over: let go of every swap hotkey and tell it (no retrying until it lets go).</summary>
     private void OnHotkeysRequested(int pid)
     {
-        if (!_settings.SwapHotkeys || _hotkeys is null) return;
+        if (!AnyHotkeysOn || _hotkeys is null) return;
         var name = SwapHotkeyHost.Others().FirstOrDefault(o => o.Pid == pid)?.Name ?? "another WoWBoxer";
         _hotkeysGivenTo = (name, pid);
         _hotkeys.Clear();   // notifies the others, so the one that asked registers them at once
         _hotkeyFailures = new Dictionary<string, string>();
         _hotkeyHolder = null;
-        Status.Info($"Swap hotkeys given to {name} – it asked to take them over. Settings › Advanced › Take back, or they come back when it quits.");
+        Status.Info($"Swap and layout hotkeys given to {name} – it asked to take them over. Settings › Advanced › Take back, or they come back when it quits.");
         RefreshHotkeyRows();
         OnHotkeyStateChanged();
     }
@@ -143,7 +153,7 @@ public sealed partial class MainViewModel
     /// <summary>Another WoWBoxer let go of its hotkeys (quit, swap off, or gave them to us): try ours again at once.</summary>
     private void OnHotkeysReleased(int pid)
     {
-        if (!_settings.SwapHotkeys || Demo.On) return;
+        if (!AnyHotkeysOn || Demo.On) return;
         if (_hotkeysGivenTo is { } g && g.Pid == pid) _hotkeysGivenTo = null;   // the one that took them is done with them
         if (_hotkeysGivenTo is not null) return;
         if (_hotkeys is null || (_hotkeys.Active.Count == 0 && _hotkeys.Missing.Count == 0)) ApplyHotkeys();
@@ -157,14 +167,17 @@ public sealed partial class MainViewModel
             // the WoWBoxer that took them ended without a notice (crash, killed): ours again
             _hotkeysGivenTo = null;
             ApplyHotkeys();
-            if (_hotkeyFailures.Count == 0) Status.Ok($"Swap hotkeys: {g.Name} is gone – they work here again.");
+            if (_hotkeyFailures.Count == 0) Status.Ok($"Hotkeys: {g.Name} is gone – they work here again.");
             return;
         }
-        if (_hotkeys is null || !_settings.SwapHotkeys || _hotkeysGivenTo is not null || _hotkeyFailures.Count == 0) return;
+        if (_hotkeys is null || !AnyHotkeysOn || _hotkeysGivenTo is not null || _hotkeyFailures.Count == 0) return;
         var before = _hotkeys.Active.Count;
         SetFailures(_hotkeys.Retry(), warn: false);
         if (_hotkeys.Active.Count > before)
-            Status.Ok(_hotkeyFailures.Count == 0 ? "Swap hotkeys: all available again – " + SwapStatusText + "." : "Swap hotkeys: " + SwapStatusText + ".");
+        {
+            if (_settings.SwapHotkeys) Status.Ok(_hotkeyFailures.Keys.Any(a => !LayoutActions.IsLayoutAction(a)) ? "Swap hotkeys: " + SwapStatusText + "." : "Swap hotkeys: all available again – " + SwapStatusText + ".");
+            if (_settings.LayoutHotkeys) Status.Ok(_hotkeyFailures.Keys.Any(LayoutActions.IsLayoutAction) ? "Layout hotkeys: " + LayoutStatusText + "." : "Layout hotkeys: all available again – " + LayoutStatusText + ".");
+        }
         RefreshHotkeyRows();
         OnHotkeyStateChanged();
     }
@@ -189,19 +202,23 @@ public sealed partial class MainViewModel
             texts[action] = conflict.Text;
         }
         _hotkeyFailures = texts;
-        if (warn && texts.Count > 0)
-        {
-            var reasons = texts.Values.Distinct().ToList();
-            Status.Warn(reasons.Count == 1
-                ? $"Swap hotkeys: {texts.Count} not available – {reasons[0]}."
-                : $"Swap hotkeys: {texts.Count} not available – see Settings › Advanced.");
-        }
+        if (warn)
+            foreach (var layout in new[] { false, true })
+            {
+                var group = texts.Where(kv => LayoutActions.IsLayoutAction(kv.Key) == layout).ToList();
+                if (group.Count == 0) continue;
+                var reasons = group.Select(kv => kv.Value).Distinct().ToList();
+                var what = layout ? "Layout hotkeys" : "Swap hotkeys";
+                Status.Warn(reasons.Count == 1
+                    ? $"{what}: {group.Count} not available – {reasons[0]}."
+                    : $"{what}: {group.Count} not available – see Settings › Advanced.");
+            }
         UpdateRetryTimer();
     }
 
     private void UpdateRetryTimer()
     {
-        var need = _settings.SwapHotkeys && (_hotkeyFailures.Count > 0 || _hotkeysGivenTo is not null) && !Demo.On;
+        var need = AnyHotkeysOn && (_hotkeyFailures.Count > 0 || _hotkeysGivenTo is not null) && !Demo.On;
         if (need && _hotkeyRetry is null)
         {
             _hotkeyRetry = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
@@ -227,6 +244,7 @@ public sealed partial class MainViewModel
     private void OnHotkeyStateChanged()
     {
         OnPropertyChanged(nameof(SwapStatusText));
+        OnPropertyChanged(nameof(LayoutStatusText));
         OnPropertyChanged(nameof(CanTakeOverHotkeys));
         OnPropertyChanged(nameof(TakeOverHotkeysLabel));
         OnPropertyChanged(nameof(TakeOverHotkeysTip));
@@ -616,13 +634,13 @@ public sealed partial class MainViewModel
 
     // ---------- hotkeys ----------
 
-    /// <summary>Registers the hotkeys from the settings (or none when swap is off) and refreshes the editor rows.</summary>
+    /// <summary>Registers the hotkeys from the settings (swap and layout, each only while it is on) and refreshes the editor rows.</summary>
     public void ApplyHotkeys()
     {
         if (Demo.On) _hotkeyFailures = new Dictionary<string, string>();
-        else if (_settings.SwapHotkeys)
+        else if (AnyHotkeysOn)
         {
-            _hotkeys ??= new SwapHotkeyHost(RunSwapAction, OnHotkeysRequested, OnHotkeysReleased);
+            _hotkeys ??= new SwapHotkeyHost(OnHotkey, OnHotkeysRequested, OnHotkeysReleased);
             if (_hotkeysGivenTo is not null) _hotkeyFailures = new Dictionary<string, string>();   // given away: wait for it
             else SetFailures(_hotkeys.Apply(EffectiveHotkeys()), warn: true);
         }
@@ -634,13 +652,32 @@ public sealed partial class MainViewModel
             _hotkeysGivenTo = null;
         }
         RefreshHotkeyRows();
+        RefreshLayoutHotkeyRows();
         OnHotkeyStateChanged();
     }
 
-    private IReadOnlyDictionary<string, Hotkey> EffectiveHotkeys()
+    /// <summary>A registered hotkey was pressed: a swap or a layout action.</summary>
+    private void OnHotkey(string action)
+    {
+        if (LayoutActions.IsLayoutAction(action)) RunLayoutAction(action, fromHotkey: true);
+        else RunSwapAction(action);
+    }
+
+    /// <summary>The swap hotkeys in use (a combination works for one action only).</summary>
+    private Dictionary<string, Hotkey> EffectiveSwapHotkeys()
     {
         var keys = Hotkeys.Effective(_settings.SwapKeys).ToDictionary();
-        foreach (var dup in Hotkeys.Duplicates(keys).Keys) keys.Remove(dup);   // a combination works for one action only
+        foreach (var dup in Hotkeys.Duplicates(keys).Keys) keys.Remove(dup);
+        return keys;
+    }
+
+    /// <summary>Everything to register: the swap hotkeys while swap is on, the layout hotkeys while they are on (a layout hotkey that is also a swap hotkey is left to the swap).</summary>
+    private IReadOnlyDictionary<string, Hotkey> EffectiveHotkeys()
+    {
+        var keys = _settings.SwapHotkeys ? EffectiveSwapHotkeys() : [];
+        if (_settings.LayoutHotkeys)
+            foreach (var (action, key) in EffectiveLayoutHotkeys())
+                if (!keys.ContainsValue(key)) keys[action] = key;
         return keys;
     }
 
@@ -649,6 +686,7 @@ public sealed partial class MainViewModel
         var saved = Hotkeys.Effective(_settings.SwapKeys);
         var keys = Hotkeys.Effective(_pendingKeys ?? _settings.SwapKeys);
         var dups = Hotkeys.Duplicates(keys);
+        var layoutKeys = LayoutHotkeys.Effective(_pendingLayoutKeys ?? _settings.LayoutKeys);
         if (HotkeyRows.Count != SwapActions.All.Count)
         {
             HotkeyRows.Clear();
@@ -661,6 +699,8 @@ public sealed partial class MainViewModel
             var changed = saved.GetValueOrDefault(row.Action) != key;
             if (changed) notes.Add($"Not applied yet (in use now: {saved.GetValueOrDefault(row.Action)?.ToString() ?? "none"}).");
             if (dups.TryGetValue(row.Action, out var first)) notes.Add($"Already used for \"{SwapActions.Describe(first)}\" – not active.");
+            else if (key is not null && layoutKeys.FirstOrDefault(kv => kv.Value == key).Key is { } clash)
+                notes.Add($"Also the layout hotkey \"{LayoutActions.Describe(clash)}\" – the swap hotkey wins while both are on.");
             if (!changed && _hotkeyFailures.TryGetValue(row.Action, out var why)) notes.Add($"Not available: {why}.");
             if (key is not null) notes.AddRange(Hotkeys.Warnings(key));
             row.Update(key?.ToString() ?? "", string.Join(" ", notes), Hotkeys.Defaults.TryGetValue(row.Action, out var d) && d == key);
@@ -688,6 +728,7 @@ public sealed partial class MainViewModel
     {
         _pendingKeys = null;
         RefreshHotkeyRows();
+        RefreshLayoutHotkeyRows();
         Status.Info("Swap hotkey changes discarded.");
     });
 
@@ -698,12 +739,14 @@ public sealed partial class MainViewModel
         if (text is null) _pendingKeys.Remove(action);
         else _pendingKeys[action] = text;
         RefreshHotkeyRows();
+        RefreshLayoutHotkeyRows();   // its clash notes follow
     }
 
     public ICommand ResetAllHotkeysCommand => new RelayCommand(() =>
     {
         _pendingKeys = [];
         RefreshHotkeyRows();
+        RefreshLayoutHotkeyRows();
     });
 
     /// <summary>A hotkey box is waiting for keys: let go of the hotkeys meanwhile, so pressing one reaches the box.</summary>
@@ -728,14 +771,44 @@ public sealed record ScopeChoice(SwapCycleScope Scope, string Label)
 /// <summary>A client in the custom next/previous order (<see cref="Position"/> -1 = in the list to add from).</summary>
 public sealed record OrderChip(int Position, int Number, string Label);
 
-/// <summary>One action in the hotkey editor: its hotkey text, notes (conflicts, warnings) and Clear / Default.</summary>
+/// <summary>
+/// One action in the hotkey editor (swap or layout): its hotkey text, notes (conflicts, warnings) and Clear / Default.
+/// A Layout N row also has the dropdown with the layout it switches to.
+/// </summary>
 public sealed class HotkeyRow(string action, Action<string, string?> set) : ObservableObject
 {
     private string _text = "", _notes = "";
     private bool _isDefault;
+    private IReadOnlyList<LayoutTargetChoice> _targets = [];
+    private LayoutTargetChoice? _target;
 
     public string Action => action;
-    public string Title => SwapActions.Describe(action);
+    public string Title => LayoutActions.IsLayoutAction(action) ? LayoutActions.Describe(action) : SwapActions.Describe(action);
+
+    /// <summary>Layout N rows: called with the picked target (or null for "nothing").</summary>
+    public Action<LayoutTargetChoice?>? SetTarget { get; init; }
+    public bool HasTarget => SetTarget is not null;
+    public IReadOnlyList<LayoutTargetChoice> Targets { get => _targets; private set => Set(ref _targets, value); }
+
+    public LayoutTargetChoice? Target
+    {
+        get => _target;
+        set
+        {
+            if (value is null || value == _target) return;   // a refilled list briefly selects nothing
+            _target = value;
+            OnPropertyChanged();
+            SetTarget?.Invoke(value);
+        }
+    }
+
+    /// <summary>Fills the dropdown without calling back.</summary>
+    public void ShowTarget(IReadOnlyList<LayoutTargetChoice> choices, LayoutTargetChoice selected)
+    {
+        if (!choices.SequenceEqual(_targets)) Targets = choices;
+        _target = selected;
+        OnPropertyChanged(nameof(Target));
+    }
     public string Text { get => _text; private set => Set(ref _text, value); }
     public string Notes { get => _notes; private set => Set(ref _notes, value); }
     public bool HasNotes => _notes.Length > 0;
