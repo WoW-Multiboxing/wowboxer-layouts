@@ -33,11 +33,12 @@ installs it at once (the first time, or when Dev is not open). It lives next to 
 | Shortcut, Apps entry | WoWBoxer | WoWBoxer Dev (uninstall it in Settings › Apps) |
 | Settings, layouts, logs | `%APPDATA%\WoWBoxer\Layouts`, `%LOCALAPPDATA%\WoWBoxer\Layouts` | `%APPDATA%\WoWBoxer\Dev`, `%LOCALAPPDATA%\WoWBoxer\Dev` |
 | Looks | gold icon | teal icon, **DEV** badge in the title bar, "WoWBoxer Dev" in the title and tray |
-| Updates | from GitHub (Stable or Beta channel) | only from the **local feed** `%LOCALAPPDATA%\WoWBoxer\Dev\feed` on this PC (never GitHub): every `dev-build.ps1` run publishes there, and an open Dev offers it within 30 s |
+| Updates | from GitHub (Stable or Beta channel) | only from the **local feed** `%LOCALAPPDATA%\WoWBoxer\Dev\feed` on this PC (never GitHub): every `dev-build.ps1` run publishes there, Dev installs it at its next start, and an open Dev offers it within 30 s |
 | Version | `X.Y.Z` / `X.Y.Z-beta.N` | `X.Y.Z-dev.<yyyyMMddHHmm>` |
 
 **Dev updates itself, locally.** `dev-build.ps1` copies each build (release index + packages, no installer) to
-`%LOCALAPPDATA%\WoWBoxer\Dev\feed`. WoWBoxer Dev checks that folder at start and every 30 s and offers a newer build with
+`%LOCALAPPDATA%\WoWBoxer\Dev\feed`. WoWBoxer Dev checks that folder at start (a newer build is installed right away, without a question) and every 30 s
+while it is open; then it offers the build with
 the normal flow: "New dev build – Update now / Later" → it closes, opens again, shows What's new. It asks only while its
 own window is active (a build found while you play waits until you switch to it); Later installs it on quit. Nothing is
 uploaded and the folder is never read from GitHub; the normal app and betas keep using GitHub.

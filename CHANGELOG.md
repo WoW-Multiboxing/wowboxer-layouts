@@ -16,6 +16,8 @@
   answer keeps the copy on this PC, for 14 days at most (the time the list stands for).
 - Names are plain text: one line, no control, invisible or direction characters, at most 32 characters (`SupporterList`).
 - The line stands still while the window is minimised or in the tray (`SupporterLine`). Tests: `SupporterTests`.
+- WoWBoxer Dev: a newer dev build is installed at the next start without a question; an open What's new window no longer
+  stops Dev from looking for builds, and a failed download is tried again.
 - For looking at it without the website: `WoWBoxer.exe --demo --supporters FILE`.
 
 ## v0.7.7 – Maximise a window, clearer AddOn hints, WoWBoxer always opens (unreleased)

@@ -95,6 +95,11 @@ public partial class App : Application
         CreateTray();
         if (!startInTray) _main.Show();
         _started = StartupFailure.Started = true;
+        // Before What's new: that window waits for a click, and until then Dev would not look for a newer build.
+        if (AppFlavor.IsDev)
+            DevUpdates.Start(_main, _main.ViewModel.Status, version => PromptWindow.Confirm(_main, "New dev build",
+                $"WoWBoxer Dev {version} is ready (you have {ViewModels.MainViewModel.AppVersion}).\n\nUpdate now? WoWBoxer Dev closes and opens again in a few seconds. Later installs it when you quit.",
+                "Update now", "Later"), e.Args, installAtStart: startProfile is null);
         var version = ViewModels.MainViewModel.AppVersion;
         if (!startInTray && WhatsNewWindow.ShouldShow(settings, version))   // a tray start shows it next time
         {
@@ -102,12 +107,9 @@ public partial class App : Application
             settings.LastSeenVersion = version;
             settings.Save();
         }
+        if (Updater.RestartingForUpdate) return;   // a newer dev build came while What's new was open
         _ = Community.RefreshAsync(settings.CheckForUpdates);   // community links and supporter names, at most once a day
-        if (AppFlavor.IsDev)
-            DevUpdates.Start(_main, _main.ViewModel.Status, version => PromptWindow.Confirm(_main, "New dev build",
-                $"WoWBoxer Dev {version} is ready (you have {ViewModels.MainViewModel.AppVersion}).\n\nUpdate now? WoWBoxer Dev closes and opens again in a few seconds. Later installs it when you quit.",
-                "Update now", "Later"), e.Args);
-        else if (settings.CheckForUpdates)
+        if (settings.CheckForUpdates && !AppFlavor.IsDev)
             _ = Updater.CheckAsync(_main.ViewModel.Status, settings.UpdateChannel, startInTray ? null : version => PromptWindow.Confirm(_main, "Update available",
                 $"WoWBoxer {version} is ready (you have {ViewModels.MainViewModel.AppVersion}).\n\nUpdate now? The app closes and opens again in a few seconds. Later installs it when you quit.",
                 "Update now", "Later"), e.Args);

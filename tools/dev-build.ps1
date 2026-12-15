@@ -1,12 +1,12 @@
 # Builds "WoWBoxer Dev" from whatever is checked out (any branch, uncommitted changes included) and, with -Install,
 # installs it next to the normal WoWBoxer. See docs/release-process.md.
 #
-#   ./tools/dev-build.ps1             # build it and publish it to the local feed: an open WoWBoxer Dev updates itself
+#   ./tools/dev-build.ps1             # build it and publish it to the local feed: WoWBoxer Dev updates itself
 #   ./tools/dev-build.ps1 -Install    # ... and install it now (first install, or no Dev open); it opens when done
 #
 # Local feed: every build is copied to %LOCALAPPDATA%\WoWBoxer\Dev\feed (a Velopack folder feed on this PC only). WoWBoxer
-# Dev looks there at start and every 30 s – never on GitHub – and offers the new build with the normal app's flow
-# ("New dev build" → restart → What's new), only while its window is the active one. The normal app and betas keep
+# Dev looks there at start (and installs a newer build without asking) and every 30 s while it is open (then it asks:
+# "New dev build" → restart → What's new), only while its window is the active one. Never on GitHub. The normal app and betas keep
 # updating from GitHub.
 #
 # The dev build is its own app as far as Windows is concerned:
@@ -67,8 +67,9 @@ $feed = Join-Path $env:LOCALAPPDATA 'WoWBoxer\Dev\feed'
 New-Item -ItemType Directory -Force $feed | Out-Null
 Get-ChildItem $feed -File | Where-Object { -not (Test-Path (Join-Path $releases $_.Name)) } | Remove-Item -Force
 Get-ChildItem $releases -File | Where-Object { $_.Name -notlike '*Setup.exe' -and $_.Name -notlike '*Portable.zip' } |
+    Sort-Object { $_.Extension -ne '.nupkg' } |   # packages first: an open Dev must never read an index whose package is not there yet
     Copy-Item -Destination $feed -Force
-Write-Host "Published to the local feed: $feed (an open WoWBoxer Dev picks it up within 30 s)"
+Write-Host "Published to the local feed: $feed (an open WoWBoxer Dev asks within 30 s; a closed one installs it at its next start)"
 
 if ($Install) {
     # Setup installs per user (no admin) into %LOCALAPPDATA%\WoWBoxer.Dev, or updates the dev build already there.
