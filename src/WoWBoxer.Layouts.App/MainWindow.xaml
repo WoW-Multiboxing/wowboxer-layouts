@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:app="clr-namespace:WoWBoxer.Layouts.App"
         xmlns:v="clr-namespace:WoWBoxer.Layouts.App.Views"
+        xmlns:c="clr-namespace:WoWBoxer.Layouts.App.Controls"
         Title="{Binding WindowTitle, Mode=OneWay}" Width="1440" Height="900" MinWidth="1120" MinHeight="700"
         WindowStartupLocation="CenterScreen" Icon="Assets/app.ico"
         Background="{StaticResource NightBrush}" Foreground="{StaticResource TextBrush}"
@@ -40,6 +41,7 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="56" />
                     <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="30" />
                 </Grid.RowDefinitions>
 
@@ -166,7 +168,14 @@
                 </Border>
 
                 <!-- ===== Pages ===== -->
-                <Grid Grid.Row="1" x:Name="Pages" Margin="20,16,20,10">
+                <Grid Grid.Row="1" x:Name="Pages">
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Margin" Value="20,16,20,10" />
+                            <!-- room for the supporter line: at the default size Setup's left column still fits without a scrollbar -->
+                            <Style.Triggers><DataTrigger Binding="{Binding SupporterLineVisible}" Value="True"><Setter Property="Margin" Value="20,11,20,6" /></DataTrigger></Style.Triggers>
+                        </Style>
+                    </Grid.Style>
                     <v:SetupView x:Name="SetupPage" Visibility="{Binding SelectedTab, Converter={x:Static app:TabVisibility.Instance}, ConverterParameter=Setup}" />
                     <v:GuideView Visibility="{Binding SelectedTab, Converter={x:Static app:TabVisibility.Instance}, ConverterParameter=Guide}" />
                     <v:SettingsView Visibility="{Binding SelectedTab, Converter={x:Static app:TabVisibility.Instance}, ConverterParameter=Settings}" />
@@ -174,8 +183,27 @@
                     <v:AboutView Visibility="{Binding SelectedTab, Converter={x:Static app:TabVisibility.Instance}, ConverterParameter=About}" />
                 </Grid>
 
+                <!-- ===== Supporter thank-you: every name on the website's list rolls by (Controls/SupporterLine); no list, no line ===== -->
+                <Border Grid.Row="2" Height="22" Background="#CC07090E" BorderBrush="{StaticResource LineSoftBrush}" BorderThickness="0,1,0,0" AutomationProperties.AutomationId="SupporterThanks"
+                        Visibility="{Binding SupporterLineVisible, Converter={x:Static app:BoolVisibility.Instance}}"
+                        ToolTip="They bought WoWBoxer a coffee in the last 14 days. Thank you! Settings › Windows turns this line off." ToolTipService.InitialShowDelay="1200">
+                    <DockPanel Margin="16,0">
+                        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
+                            <Viewbox Width="12" Height="12" Margin="0,0,8,0" VerticalAlignment="Center">
+                                <Canvas Width="24" Height="24"><Path Fill="{StaticResource SupportRedBrush}" Data="M12,20.6 C11.6,20.6 11.3,20.4 11,20.2 C6.2,16.2 2.6,13 2.6,8.9 C2.6,6 4.8,3.8 7.6,3.8 C9.4,3.8 11,4.8 12,6.3 C13,4.8 14.6,3.8 16.4,3.8 C19.2,3.8 21.4,6 21.4,8.9 C21.4,13 17.8,16.2 13,20.2 C12.7,20.4 12.4,20.6 12,20.6 Z" /></Canvas>
+                            </Viewbox>
+                            <TextBlock Text="Thank you" FontFamily="{StaticResource DisplaySemiFont}" FontSize="12" Foreground="{StaticResource UiGoldBrush}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <c:SupporterLine Names="{Binding Supporters}" Animations="{Binding Animations}" Foreground="{StaticResource ParchmentBrush}" Accent="{StaticResource GoldBrush}" TextBlock.FontSize="12">
+                            <c:SupporterLine.OpacityMask>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#00000000" Offset="0" /><GradientStop Color="#FF000000" Offset="0.012" /><GradientStop Color="#FF000000" Offset="0.97" /><GradientStop Color="#00000000" Offset="1" /></LinearGradientBrush>
+                            </c:SupporterLine.OpacityMask>
+                        </c:SupporterLine>
+                    </DockPanel>
+                </Border>
+
                 <!-- ===== Status bar: the last activity line; click it for the whole activity log ===== -->
-                <Border Grid.Row="2" Background="#CC07090E" BorderBrush="{StaticResource LineSoftBrush}" BorderThickness="0,1,0,0">
+                <Border Grid.Row="3" Background="#CC07090E" BorderBrush="{StaticResource LineSoftBrush}" BorderThickness="0,1,0,0">
                     <DockPanel Margin="16,0">
                         <TextBlock DockPanel.Dock="Right" Text="{Binding MonitorSummary}" Foreground="{StaticResource MutedBrush}" FontSize="11.5" VerticalAlignment="Center" />
                         <!-- community links: small and always there, never a pop-up -->
@@ -197,7 +225,7 @@
                         </ToggleButton>
                     </DockPanel>
                 </Border>
-                <Popup x:Name="ActivityPopup" Grid.Row="2" IsOpen="{Binding IsChecked, ElementName=ActivityToggle}" PlacementTarget="{Binding ElementName=ActivityToggle}" Placement="Top"
+                <Popup x:Name="ActivityPopup" Grid.Row="3" IsOpen="{Binding IsChecked, ElementName=ActivityToggle}" PlacementTarget="{Binding ElementName=ActivityToggle}" Placement="Top"
                        StaysOpen="False" Closed="OnActivityClosed" AllowsTransparency="True" VerticalOffset="-6">
                     <Border Width="760" Height="320" CornerRadius="6" BorderThickness="1" BorderBrush="#8E8E8E" Padding="12,8">
                         <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#F00C0F1E" Offset="0" /><GradientStop Color="#F0060812" Offset="1" /></LinearGradientBrush></Border.Background>

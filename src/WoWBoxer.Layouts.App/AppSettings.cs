@@ -41,6 +41,8 @@ public sealed class AppSettings : ISupportCardSettings
     public List<ClientSlotMemory> ClientSlots { get; set; } = [];
     /// <summary>Show each new client's slot - and the WoW account picked for it - on its login screen for a few seconds.</summary>
     public bool ShowSlotOnNewWindows { get; set; } = true;
+    /// <summary>The line with the supporters' names at the bottom of the window (Settings › Windows).</summary>
+    public bool ShowSupporterThanks { get; set; } = true;
 
     /// <summary>Clients without a slot (fewer slots than clients): minimised instead of behind the main window.</summary>
     public bool MinimizeNotInUse { get; set; }

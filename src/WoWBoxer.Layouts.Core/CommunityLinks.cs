@@ -8,13 +8,18 @@ namespace WoWBoxer.Layouts.Core;
 /// <code>
 /// { "format": "wowboxer-links/1",
 ///   "discord": "https://discord.gg/…", "discordHelp": "https://discord.gg/…",
-///   "youtube": "https://www.youtube.com/@…", "website": "https://wowboxer.com", "kofi": "https://ko-fi.com/…" }
+///   "youtube": "https://www.youtube.com/@…", "website": "https://wowboxer.com", "kofi": "https://ko-fi.com/…",
+///   "kofiSupporters": "https://wowboxer.com/supporters.json" }
 /// </code>
 /// Every field is optional; a missing or unsafe one keeps the compiled-in value (<see cref="Defaults"/>). Unknown keys are
-/// ignored, so older app versions read a newer file (they ignore "kofi").
+/// ignored, so older app versions read a newer file (they ignore "kofi"). "kofiSupporters" (<see cref="SupporterList"/>) has no
+/// compiled-in value: without it there is no supporter list and nothing is asked for.
 /// </summary>
 public sealed record CommunityLinks(string Discord, string DiscordHelp, string YouTube, string Website, string Kofi)
 {
+    /// <summary>Where the supporter names are; empty = no list. Only on our own website.</summary>
+    public string Supporters { get; init; } = "";
+
     public const string Format = "wowboxer-links/1";
 
     /// <summary>Compiled in: used until the website's file has been read once, and whenever it cannot be read.</summary>
@@ -39,7 +44,10 @@ public sealed record CommunityLinks(string Discord, string DiscordHelp, string Y
                 Pick("discordHelp", Defaults.DiscordHelp, "discord.gg", "discord.com"),
                 Pick("youtube", Defaults.YouTube, "youtube.com", "www.youtube.com", "youtu.be"),
                 Pick("website", Defaults.Website, "wowboxer.com", "www.wowboxer.com"),
-                Pick("kofi", Defaults.Kofi, "ko-fi.com", "www.ko-fi.com"));
+                Pick("kofi", Defaults.Kofi, "ko-fi.com", "www.ko-fi.com"))
+            {
+                Supporters = Pick("kofiSupporters", "", "wowboxer.com", "www.wowboxer.com"),
+            };
         }
         catch (JsonException)
         {

@@ -138,6 +138,7 @@ public sealed class GuideViewModel : ObservableObject
                     "Never sends keys or mouse clicks to the game – no broadcasting, no round robin.",
                     "Never reads game memory or injects anything.",
                     "Never logs in for you, and sends no telemetry.",
+                    "The Thank you line at the bottom shows who bought WoWBoxer a coffee in the last 14 days. WoWBoxer reads the names from wowboxer.com at most once a day and sends nothing. Settings › Windows › Show supporter thank-you turns the line off; About has the names as a list.",
                 ],
                 "That is why it runs without administrator rights and is fully open source."),
         ];

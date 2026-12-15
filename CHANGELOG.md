@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.7.8 – A thank-you to everyone who bought a coffee (unreleased)
+- **Supporter thank-you:** a slim line at the bottom of the window with everyone who supported WoWBoxer on Ko-fi in the
+  last 14 days – every name, all the same size, no amounts. It rolls by slowly and stops while the mouse is over it. With
+  animations off (in Windows or in WoWBoxer) one name at a time fades in instead. Empty list, no line.
+- **Turn it off** in Settings › Windows › Show supporter thank-you.
+- **About › Supporters** has the same names as a list.
+- The names come from wowboxer.com, at most once a day, together with the community links. Nothing is sent, and the same
+  switch (Check for updates) turns it off.
+
+## Details – v0.7.8
+- `links.json` has a new optional key `kofiSupporters` (https on wowboxer.com only, no compiled-in value). The file:
+  `{ "updated": "…", "supporters": [ { "name": "…" } ] }`. Without the key or the file there is no line and no list.
+- Same rules as links.json (`DailyFile`): asked for at most once in 24 hours, also after a failed try; offline or a broken
+  answer keeps the copy on this PC, for 14 days at most (the time the list stands for).
+- Names are plain text: one line, no control, invisible or direction characters, at most 32 characters (`SupporterList`).
+- The line stands still while the window is minimised or in the tray (`SupporterLine`). Tests: `SupporterTests`.
+- For looking at it without the website: `WoWBoxer.exe --demo --supporters FILE`.
+
 ## v0.7.7 – Maximise a window, clearer AddOn hints, WoWBoxer always opens (unreleased)
 Fixes for what you reported on Discord:
 

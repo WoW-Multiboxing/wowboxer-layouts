@@ -83,9 +83,11 @@
                         </DockPanel>
                         <TextBlock Style="{StaticResource Explain}" Text="When there are fewer slots than open clients (you lowered the client count or picked another layout), the highest numbers have no slot. They are never on top of anything: they go behind the main window, or are minimised. When there are slots again, they get them back in number order." />
                         <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding Animations}"><TextBlock Text="Animations" /></CheckBox>
-                        <TextBlock Style="{StaticResource Explain}" Text="Windows glide into place on the map, and waiting slots pulse. Turn off for a calmer screen." />
+                        <TextBlock Style="{StaticResource Explain}" Text="Windows glide into place on the map, waiting slots pulse and the supporter line rolls. Turn off for a calmer screen." />
                         <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding StartPlacingOnOpen}" AutomationProperties.AutomationId="StartPlacingOnOpen"><TextBlock Text="Start placing windows when the app opens" /></CheckBox>
                         <TextBlock Style="{StaticResource Explain}" Text="Off (default): the app opens stopped and leaves every window alone – safe when you play another game or WoW version – until you press Start placing windows. Desktop layout shortcuts always start." />
+                        <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding ShowSupporterThanks}" AutomationProperties.AutomationId="ShowSupporterThanks"><TextBlock Text="Show supporter thank-you" /></CheckBox>
+                        <TextBlock Style="{StaticResource Explain}" Text="A slim line at the bottom of the window with everyone who bought WoWBoxer a coffee in the last 14 days. It pauses while the mouse is over it, and is not there when the list is empty. The names are in About too." />
                         <!-- Ko-fi card: the same as its "I've already supported WoWBoxer" (14 days or 10 starts, then it asks again) -->
                         <Button Content="I support WoWBoxer – hide the reminder for a while" Command="{Binding SupportAcknowledgeCommand}" HorizontalAlignment="Left" Margin="0,14,0,0"
                                 AutomationProperties.AutomationId="SupporterAcknowledge" ToolTip="Hides the Ko-fi card in Setup for 14 days or 10 starts, whichever comes first" />
@@ -378,7 +380,7 @@
                     <StackPanel>
                         <TextBlock Style="{StaticResource H2}" Text="Updates and privacy" />
                         <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding CheckForUpdates}"><TextBlock Text="Check for updates when the app starts" /></CheckBox>
-                        <TextBlock Style="{StaticResource Explain}" Text="Asks GitHub for a new version (you choose Update now or Later) and, at most once a day, reads the community links from wowboxer.com. Both are plain web requests that send nothing about you. Off = no network at all. No telemetry, ever." />
+                        <TextBlock Style="{StaticResource Explain}" Text="Asks GitHub for a new version (you choose Update now or Later) and, at most once a day, reads the community links and the list of supporter names from wowboxer.com. All are plain web requests that send nothing about you. Off = no network at all. No telemetry, ever." />
                         <TextBlock Style="{StaticResource Muted}" FontSize="11.5" Margin="0,14,0,4" Text="Update channel" />
                         <ComboBox ItemsSource="{Binding UpdateChannelChoices}" SelectedItem="{Binding UpdateChannel}" HorizontalAlignment="Left" MinWidth="160"
                                   AutomationProperties.AutomationId="UpdateChannel" AutomationProperties.Name="Update channel"
