@@ -12,6 +12,8 @@ internal static class WhatsNewWindow
     /// <summary>The newest changes first. Keep it to what a player notices; only the first <see cref="Shown"/> are listed.</summary>
     public static readonly (string Title, string Text)[] Changes =
     [
+        ("Thank you, supporters",
+            "A slim line at the bottom of the window thanks everyone who bought WoWBoxer a coffee in the last 14 days. It stops while your mouse is over it; Settings › Windows turns it off. About has the same names as a list."),
         ("Maximise a small window",
             "Maximise a follower to see it full screen: WoWBoxer now leaves it alone, also when it floats on top of the main. Restore it and it goes back to its slot. Re-arrange, or a swap that moves that window, restores it too."),
         ("\"Needs the AddOn\" says what is missing",

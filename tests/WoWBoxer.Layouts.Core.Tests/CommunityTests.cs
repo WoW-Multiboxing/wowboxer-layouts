@@ -40,6 +40,17 @@ public class CommunityTests
     }
 
     [Theory]
+    [InlineData("https://wowboxer.com/supporters.json", "https://wowboxer.com/supporters.json")]
+    [InlineData("http://wowboxer.com/supporters.json", "")]
+    [InlineData("https://evil.example/supporters.json", "")]
+    [InlineData("https://wowboxer.com.evil.example/supporters.json", "")]
+    public void The_supporters_file_is_only_read_from_our_own_website(string url, string expected) =>
+        Assert.Equal(expected, CommunityLinks.Parse($$"""{ "kofiSupporters": "{{url}}" }""").Supporters);
+
+    [Fact]
+    public void Without_kofiSupporters_there_is_no_supporters_file() => Assert.Equal("", CommunityLinks.Defaults.Supporters);
+
+    [Theory]
     [InlineData("not json")]
     [InlineData("[]")]
     [InlineData("{}")]

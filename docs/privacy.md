@@ -3,7 +3,7 @@
 WoWBoxer (the app) collects **no telemetry**, shows no ads and has no accounts. Nothing about you, your PC or
 your characters is sent anywhere.
 
-## Network calls (two, both behind one switch)
+## Network calls (three, all behind one switch)
 **1. The update check.** An installed copy asks GitHub Releases (`github.com/WoW-Multiboxing/wowboxer-layouts`) whether a newer version
 exists when the app starts, and downloads it if so. That is a normal web request to GitHub. GitHub sees your IP
 address, as with any download ([GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement)).
@@ -16,7 +16,16 @@ simply ignore it), so they can change without a new version. It is a plain `GET`
 cookies, identifiers or data about you (the website sees your IP address, as with any page). The file is kept in
 `%LOCALAPPDATA%\WoWBoxer\Layouts\links.json`; until it has been read, or when it cannot be, the links built into the
 app are used. Only https links to discord.gg/discord.com, youtube.com, wowboxer.com and ko-fi.com are accepted from it. The same
-switch (**Check for updates**) turns this off too, so with it off the app uses no network at all.
+switch (**Check for updates**) turns this off too.
+
+**3. The supporter names.** If `links.json` names a supporters file (`kofiSupporters`, accepted only on wowboxer.com), the
+app reads it at most once a day: `https://wowboxer.com/supporters.json`, the names of people who supported WoWBoxer on
+Ko-fi in the last 14 days, as the website publishes them (no amounts). It is the same plain `GET` request: no cookies,
+identifiers or data about you (the website sees your IP address, as with any page). The app shows the names in the thank-you
+line at the bottom of the window and in About, and nothing that is not in the file. The file is kept in
+`%LOCALAPPDATA%\WoWBoxer\Layouts\supporters.json`; a copy that could not be renewed for 14 days is not shown any more.
+**Settings → Windows → Show supporter thank-you** hides the line. **Check for updates** off stops the request too, so with
+it off the app uses no network at all.
 
 Opening a link (the Discord, YouTube and website icons, or "Post in Discord") opens it in your browser – that is you
 visiting the site, not the app sending anything.
@@ -38,7 +47,7 @@ The installer may also download the .NET 10 Desktop Runtime from Microsoft, once
 | Layouts | `%APPDATA%\WoWBoxer\Layouts\profiles\*.json` |
 | Settings: window titles, update check, Battle.net / WoW paths, the WoW account names you pick per slot (for the "last played" hint), your original hover-to-activate values | `%APPDATA%\WoWBoxer\Layouts\settings.json` |
 | Logs, Diagnose reports and problem reports (`wowboxer-report-*.txt`) | `%LOCALAPPDATA%\WoWBoxer\Layouts\logs` |
-| The community links file and when it was last read | `%LOCALAPPDATA%\WoWBoxer\Layouts\links.json`, `links.checked` |
+| The community links and supporter names files and when they were last read | `%LOCALAPPDATA%\WoWBoxer\Layouts\links.json`, `supporters.json`, `links.checked`, `supporters.checked` |
 | The app itself (installed copy) | `%LOCALAPPDATA%\WoWBoxer.Layouts` |
 
 Logs and Diagnose reports replace your Windows user folder with `%USERPROFILE%`. Shared layouts (`WBX1:` codes and

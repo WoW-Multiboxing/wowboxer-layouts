@@ -45,6 +45,31 @@ public sealed partial class MainViewModel
     /// <summary>Set by MainWindow: shows the Ko-fi window for a Ko-fi page. Without it (tests) Ko-fi opens in the browser.</summary>
     public Action<string>? ShowKofiWindow { get; set; }
 
+    /// <summary>The names from the website's supporters file, as they are in it (About, and the line at the bottom).</summary>
+    public IReadOnlyList<string> Supporters => Community.Supporters;
+
+    public bool HasSupporters => Supporters.Count > 0;
+
+    /// <summary>Settings › Windows: the thank-you line at the bottom of the window (on by default).</summary>
+    public bool ShowSupporterThanks
+    {
+        get => _settings.ShowSupporterThanks;
+        set
+        {
+            SetSetting(() => _settings.ShowSupporterThanks = value);
+            OnPropertyChanged(nameof(SupporterLineVisible));
+        }
+    }
+
+    public bool SupporterLineVisible => ShowSupporterThanks && HasSupporters;
+
+    private void OnSupportersChanged()
+    {
+        OnPropertyChanged(nameof(Supporters));
+        OnPropertyChanged(nameof(HasSupporters));
+        OnPropertyChanged(nameof(SupporterLineVisible));
+    }
+
     private void OpenKofiInApp(string url)
     {
         if (ShowKofiWindow is { } show) show(url);

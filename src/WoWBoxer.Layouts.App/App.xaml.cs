@@ -31,7 +31,8 @@ public partial class App : Application
             && e.Args.Any(a => a.Equals("--support-card", StringComparison.OrdinalIgnoreCase));
         if (demoArgs is { } demo)
         {
-            StartDemo(demo.Shots, e.Args.Any(a => a.Equals("--layout-check", StringComparison.OrdinalIgnoreCase)));
+            StartDemo(demo.Shots, e.Args.Any(a => a.Equals("--layout-check", StringComparison.OrdinalIgnoreCase)),
+                Array.FindIndex(e.Args, a => a.Equals("--supporters", StringComparison.OrdinalIgnoreCase)) is >= 0 and var at && at + 1 < e.Args.Length ? e.Args[at + 1] : null);
             return;
         }
 
@@ -94,6 +95,11 @@ public partial class App : Application
         CreateTray();
         if (!startInTray) _main.Show();
         _started = StartupFailure.Started = true;
+        // Before What's new: that window waits for a click, and until then Dev would not look for a newer build.
+        if (AppFlavor.IsDev)
+            DevUpdates.Start(_main, _main.ViewModel.Status, version => PromptWindow.Confirm(_main, "New dev build",
+                $"WoWBoxer Dev {version} is ready (you have {ViewModels.MainViewModel.AppVersion}).\n\nUpdate now? WoWBoxer Dev closes and opens again in a few seconds. Later installs it when you quit.",
+                "Update now", "Later"), e.Args, installAtStart: startProfile is null);
         var version = ViewModels.MainViewModel.AppVersion;
         if (!startInTray && WhatsNewWindow.ShouldShow(settings, version))   // a tray start shows it next time
         {
@@ -101,12 +107,9 @@ public partial class App : Application
             settings.LastSeenVersion = version;
             settings.Save();
         }
-        _ = Community.RefreshAsync(settings.CheckForUpdates);   // community links, at most once a day
-        if (AppFlavor.IsDev)
-            DevUpdates.Start(_main, _main.ViewModel.Status, version => PromptWindow.Confirm(_main, "New dev build",
-                $"WoWBoxer Dev {version} is ready (you have {ViewModels.MainViewModel.AppVersion}).\n\nUpdate now? WoWBoxer Dev closes and opens again in a few seconds. Later installs it when you quit.",
-                "Update now", "Later"), e.Args);
-        else if (settings.CheckForUpdates)
+        if (Updater.RestartingForUpdate) return;   // a newer dev build came while What's new was open
+        _ = Community.RefreshAsync(settings.CheckForUpdates);   // community links and supporter names, at most once a day
+        if (settings.CheckForUpdates && !AppFlavor.IsDev)
             _ = Updater.CheckAsync(_main.ViewModel.Status, settings.UpdateChannel, startInTray ? null : version => PromptWindow.Confirm(_main, "Update available",
                 $"WoWBoxer {version} is ready (you have {ViewModels.MainViewModel.AppVersion}).\n\nUpdate now? The app closes and opens again in a few seconds. Later installs it when you quit.",
                 "Update now", "Later"), e.Args);
@@ -129,10 +132,13 @@ public partial class App : Application
 
     /// <summary>Demo mode: its own temporary settings, no single-instance lock, tray, update check or network.</summary>
     /// <param name="layoutCheck">"--layout-check": instead of the website's screenshots, the layout-hotkey check (<see cref="LayoutHotkeyCheck"/>).</param>
-    private async void StartDemo(string? shots, bool layoutCheck = false)
+    /// <param name="supporters">"--supporters FILE": made-up supporter names, to look at the thank-you line.</param>
+    private async void StartDemo(string? shots, bool layoutCheck = false, string? supporters = null)
     {
         Demo.Rendering = shots is not null;
-        _main = new MainWindow(Demo.Start());
+        var demoSettings = Demo.Start();
+        if (supporters is not null) Community.UseDemoFile(supporters);
+        _main = new MainWindow(demoSettings);
         _main.Closed += (_, _) => Shutdown();
         if (shots is null)
         {
