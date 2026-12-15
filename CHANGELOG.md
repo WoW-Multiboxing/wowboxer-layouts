@@ -12,6 +12,8 @@ Fixes for what you reported on Discord:
 - **No more silent crash at start:** if WoWBoxer can't start, it says so and writes the details to its log file.
 - **Help** has new entries: UI add-ons that look broken after a swap in combat, maximised windows, the AddOn labels and
   "WoWBoxer does not open".
+- **Ko-fi card:** the button is now called **I've already supported WoWBoxer** and has no hover text any more. It still hides
+  the card for 14 days or 10 starts.
 - A client that keeps a slightly larger size of its own (Forever's smallest width) gets one short note instead of several
   warnings.
 

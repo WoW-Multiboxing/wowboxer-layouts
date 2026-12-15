@@ -55,7 +55,7 @@ PC. The script converts the pictures to WebP and writes `manifest.json`:
 - `release.yml` renders it again from the release's own build into `docs/screenshots/site/` and attaches
   `site-screenshots.zip`. If rendering ever fails on the runner, the committed set is attached instead (warning in the log).
 - `WoWBoxer.exe --demo` opens the same demo for a look by hand; it runs next to an open WoWBoxer.
-- The Ko-fi card shows once per start after the first complete squad; "I already support WoWBoxer" hides it for 14 days
+- The Ko-fi card shows once per start after the first complete squad; "I've already supported WoWBoxer" hides it for 14 days
   or 10 starts. To see it anyway, start **WoWBoxer Dev** or `--demo` with the hidden `--support-card` (quit a running
   Dev first – the switch is read at start; the normal app ignores it). The screenshot set always includes the card
   (`support-card.png`).

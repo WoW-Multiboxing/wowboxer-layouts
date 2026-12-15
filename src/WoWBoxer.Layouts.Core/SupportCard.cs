@@ -7,11 +7,11 @@ public interface ISupportCardSettings
     int AppOpenCount { get; set; }
     /// <summary>A squad has come up complete at least once (every slot's window in place). Before that the card never shows.</summary>
     bool SquadStarted { get; set; }
-    /// <summary>When the user last said "I already support WoWBoxer"; null = never.</summary>
+    /// <summary>When the user last said "I've already supported WoWBoxer"; null = never.</summary>
     DateTime? SupporterAckAt { get; set; }
     /// <summary><see cref="AppOpenCount"/> at that moment.</summary>
     int SupporterAckAtOpen { get; set; }
-    /// <summary>"I already support WoWBoxer" hides the card for this many days…</summary>
+    /// <summary>"I've already supported WoWBoxer" hides the card for this many days…</summary>
     int SupporterHideDays { get; set; }
     /// <summary>…or this many further starts, whichever comes first; then it asks again.</summary>
     int SupporterHideOpens { get; set; }
@@ -21,7 +21,7 @@ public interface ISupportCardSettings
 /// The Ko-fi card ("Keep WoWBoxer free and updated"). Owner's rule (2026-12-11): once a squad has come up complete at
 /// least once, the card shows once per start, as soon as the app is idle. "Not now", ✕ and Esc hide it for this start
 /// only. "Buy me a coffee" opens Ko-fi and also closes it for this start only – a click is not support, so it comes back
-/// next start. The one real hide is "I already support WoWBoxer": the card stays away for
+/// next start. The one real hide is "I've already supported WoWBoxer": the card stays away for
 /// <see cref="ISupportCardSettings.SupporterHideDays"/> days or <see cref="ISupportCardSettings.SupporterHideOpens"/>
 /// further starts, whichever comes first, then gently asks again. There is no "never show again". Nothing is sent
 /// anywhere, and the card never takes focus.
@@ -57,7 +57,7 @@ public sealed class SupportCard(ISupportCardSettings settings, Func<DateTime> ut
     private int HideDays => settings.SupporterHideDays > 0 ? settings.SupporterHideDays : DefaultHideDays;
     private int HideOpens => settings.SupporterHideOpens > 0 ? settings.SupporterHideOpens : DefaultHideOpens;
 
-    /// <summary>"I already support WoWBoxer" is still in force (fewer than the days and fewer than the starts since).</summary>
+    /// <summary>"I've already supported WoWBoxer" is still in force (fewer than the days and fewer than the starts since).</summary>
     public bool Acknowledged =>
         settings.SupporterAckAt is { } at
         && utcNow() < at.AddDays(HideDays)
@@ -100,7 +100,7 @@ public sealed class SupportCard(ISupportCardSettings settings, Func<DateTime> ut
         Changed?.Invoke();
     }
 
-    /// <summary>"I already support WoWBoxer" (the card's link or Settings): hidden for the days or starts, then asks again.</summary>
+    /// <summary>"I've already supported WoWBoxer" (the card's link or Settings): hidden for the days or starts, then asks again.</summary>
     public void Acknowledge()
     {
         settings.SupporterAckAt = utcNow();

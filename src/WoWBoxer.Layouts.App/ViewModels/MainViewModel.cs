@@ -109,7 +109,7 @@ public sealed partial class MainViewModel : ObservableObject
         OpenDiscordCommand = new RelayCommand(() => OpenUrl(Community.Links.Discord));
         OpenYouTubeCommand = new RelayCommand(() => OpenUrl(Community.Links.YouTube));
         OpenWebsiteCommand = new RelayCommand(() => OpenUrl(Community.Links.Website));
-        Support.CountAppOpen();   // the Ko-fi card's "I already support" re-asks after 10 starts (or 14 days)
+        Support.CountAppOpen();   // the Ko-fi card's "I've already supported" re-asks after 10 starts (or 14 days)
 
         Status.Lines.CollectionChanged += (_, _) => LastStatus = Status.Lines.LastOrDefault();
         Layouts =

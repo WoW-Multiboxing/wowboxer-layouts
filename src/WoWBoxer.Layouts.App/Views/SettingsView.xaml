@@ -86,7 +86,7 @@
                         <TextBlock Style="{StaticResource Explain}" Text="Windows glide into place on the map, and waiting slots pulse. Turn off for a calmer screen." />
                         <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding StartPlacingOnOpen}" AutomationProperties.AutomationId="StartPlacingOnOpen"><TextBlock Text="Start placing windows when the app opens" /></CheckBox>
                         <TextBlock Style="{StaticResource Explain}" Text="Off (default): the app opens stopped and leaves every window alone – safe when you play another game or WoW version – until you press Start placing windows. Desktop layout shortcuts always start." />
-                        <!-- Ko-fi card: the same as its "I already support WoWBoxer" (14 days or 10 starts, then it asks again) -->
+                        <!-- Ko-fi card: the same as its "I've already supported WoWBoxer" (14 days or 10 starts, then it asks again) -->
                         <Button Content="I support WoWBoxer – hide the reminder for a while" Command="{Binding SupportAcknowledgeCommand}" HorizontalAlignment="Left" Margin="0,14,0,0"
                                 AutomationProperties.AutomationId="SupporterAcknowledge" ToolTip="Hides the Ko-fi card in Setup for 14 days or 10 starts, whichever comes first" />
                         <TextBlock Style="{StaticResource Explain}" Text="Hides the Ko-fi card in Setup for 14 days or 10 starts, whichever comes first – then it asks again. Nothing is sent anywhere." />
