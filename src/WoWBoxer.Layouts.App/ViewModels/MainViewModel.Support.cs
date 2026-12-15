@@ -8,7 +8,7 @@ namespace WoWBoxer.Layouts.App.ViewModels;
 /// <summary>
 /// Support WoWBoxer on Ko-fi: the red "Support" pill in the title bar, the heart next to Discord and YouTube, the About
 /// block, and the card in Setup (<see cref="SupportCard"/>). The card shows once per start after the first complete squad;
-/// "Not now", ✕, Esc and a coffee click hide it for this start only; "I already support WoWBoxer" (card or Settings)
+/// "Not now", ✕, Esc and a coffee click hide it for this start only; "I've already supported WoWBoxer" (card or Settings)
 /// hides it for 14 days or 10 starts, then it asks again. A click opens Ko-fi's own page in the Ko-fi window (KofiWindow)
 /// or, with "Continue in browser", the default browser. The card never takes focus; nothing is sent anywhere.
 /// </summary>
@@ -37,7 +37,7 @@ public sealed partial class MainViewModel
 
     public bool SupporterAcknowledged => Support.Acknowledged;
 
-    /// <summary>Settings: when the card asks again after "I already support WoWBoxer"; empty when it is not hidden.</summary>
+    /// <summary>Settings: when the card asks again after "I've already supported WoWBoxer"; empty when it is not hidden.</summary>
     public string SupporterNote => Support.AcknowledgedUntil is { } until
         ? $"Thank you! The reminder is hidden until {until.Until.ToLocalTime():d MMM} or {until.StartsLeft} more start{(until.StartsLeft == 1 ? "" : "s")}, whichever comes first."
         : "";

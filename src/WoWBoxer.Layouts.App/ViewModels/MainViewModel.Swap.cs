@@ -537,7 +537,7 @@ public sealed partial class MainViewModel
     {
         if (_paused || Plan() is not { } plan) return;
         foreach (var (window, slot) in Placements())
-            if (slot < plan.Slots.Count) plan.Place(window.Handle, slot);
+            if (slot < plan.Slots.Count && !_keeper.LeavesMaximized(window.Handle, plan.Slots[slot].Rect)) plan.Place(window.Handle, slot);
         // and keep them there for a few seconds (the game's own resize right after the move); not 30 s like a new
         // window – a client that keeps its own size is left alone after a few tries (SlotKeeper.HoldLimit)
         _keeper.Settle(SwapSettleTime);

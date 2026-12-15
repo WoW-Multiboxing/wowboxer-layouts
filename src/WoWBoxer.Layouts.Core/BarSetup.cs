@@ -88,6 +88,10 @@ public sealed record BridgeFit(bool Addon, string? Mode, double? Scale, int Wind
         return new BridgeFit(on, LuaData.Text(bridge, "barMode"), LuaData.Number(bridge, "barScale"), (int)w, (int)h);
     }
 
+    /// <summary>True when the addon has run on this account (it writes <c>bridge</c> at every login), whatever its version.</summary>
+    public static bool SeenIn(string savedVariablesText) =>
+        LuaData.Text(LuaData.ParseFile(savedVariablesText).GetValueOrDefault("WoWBoxerDB"), "bridge", "character") is { Length: > 0 };
+
     /// <summary>
     /// What the addon's result says about a window with this game area: true = every bar fits (as it is, scaled or
     /// stacked), false = the addon found no way, null = it does not handle the bars, or "nofit" was for another window
@@ -99,6 +103,18 @@ public sealed record BridgeFit(bool Addon, string? Mode, double? Scale, int Wind
         if (Mode != "nofit") return true;
         var same = WindowWidth > 0 && Math.Abs(WindowWidth - width) <= SameWindow && Math.Abs(WindowHeight - height) <= SameWindow;
         return same ? false : null;
+    }
+
+    public static bool SeenInFile(string path)
+    {
+        try
+        {
+            return File.Exists(path) && SeenIn(File.ReadAllText(path));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
     }
 
     public static BridgeFit? ReadFile(string path)
@@ -118,6 +134,9 @@ public sealed record BridgeFit(bool Addon, string? Mode, double? Scale, int Wind
 /// <param name="AddonFit">The WoWBoxer AddOn's own bar fit for this account (null: no addon, or an older one).</param>
 public sealed record AccountBars(string Account, string? Character, IReadOnlyList<BarBox> Bars, string Source, BridgeFit? AddonFit = null)
 {
+    /// <summary>The WoWBoxer AddOn has run on this account, whatever its version.</summary>
+    public bool AddonSeen { get; init; }
+
     /// <summary>The addon lays out this account's bars in each window itself: the app never lowers UI Scale for it.</summary>
     public bool AddonFits => AddonFit?.Addon == true;
 
@@ -166,7 +185,7 @@ public static class BarSetup
                 {
                 }
             }
-            result[account.Name] = For(account.Name, character?.Name, game, mask, bridge) with { AddonFit = BridgeFit.ReadFile(file) };
+            result[account.Name] = For(account.Name, character?.Name, game, mask, bridge) with { AddonFit = BridgeFit.ReadFile(file), AddonSeen = BridgeFit.SeenInFile(file) };
         }
         return result;
     }

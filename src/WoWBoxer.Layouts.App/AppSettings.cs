@@ -97,11 +97,11 @@ public sealed class AppSettings : ISupportCardSettings
     /// <summary>What Layout N switches to ("preset:overlay", "saved:My squad"); missing = the default, "" = nothing.</summary>
     public Dictionary<int, string> LayoutSlots { get; set; } = [];
 
-    /// <summary>How often the app has opened (the Ko-fi card's re-ask after "I already support WoWBoxer"). Local only.</summary>
+    /// <summary>How often the app has opened (the Ko-fi card's re-ask after "I've already supported WoWBoxer"). Local only.</summary>
     public int AppOpenCount { get; set; }
     /// <summary>A squad came up complete at least once; the Ko-fi card never shows before that. Local only.</summary>
     public bool SquadStarted { get; set; }
-    /// <summary>When "I already support WoWBoxer" was last clicked (card or Settings); null = never.</summary>
+    /// <summary>When "I've already supported WoWBoxer" was last clicked (card or Settings); null = never.</summary>
     public DateTime? SupporterAckAt { get; set; }
     /// <summary><see cref="AppOpenCount"/> when it was clicked.</summary>
     public int SupporterAckAtOpen { get; set; }

@@ -5,8 +5,8 @@
     <!-- The Ko-fi card (MainViewModel.Support): a banner in Setup above the footer, once per start after the first complete
          squad (once the app is idle). Dark inside, red outline with a glow that pulses slowly while it is on screen – hard
          to miss, but never a dialog: it never takes focus and never covers the map. The coffee, the browser link, "Not now",
-         the ✕ and Esc (while focus is inside it) hide it until the next start; "I already support WoWBoxer" hides it for
-         14 days or 10 starts. Tab: coffee → I already support → Not now → browser → ✕. DataContext = MainViewModel. -->
+         the ✕ and Esc (while focus is inside it) hide it until the next start; "I've already supported WoWBoxer" hides it for
+         14 days or 10 starts. Tab: coffee → I've already supported → Not now → browser → ✕. DataContext = MainViewModel. -->
     <UserControl.InputBindings>
         <KeyBinding Key="Escape" Command="{Binding SupportCloseCommand}" />
     </UserControl.InputBindings>
@@ -50,10 +50,9 @@
                         <TextBlock Text="Buy me a coffee (5 €)" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
-                <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Center" Margin="0,8,0,0" FontSize="12.5" Content="I already support WoWBoxer"
+                <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Center" Margin="0,8,0,0" FontSize="12.5" Content="I've already supported WoWBoxer"
                         Command="{Binding SupportAcknowledgeCommand}" AutomationProperties.AutomationId="SupportAcknowledge"
-                        AutomationProperties.Name="I already support WoWBoxer – hides this reminder for 14 days or 10 starts"
-                        ToolTip="Thank you! Hides this reminder for 14 days or 10 starts, whichever comes first – then it asks again." />
+                        AutomationProperties.Name="I've already supported WoWBoxer – hides this reminder for 14 days or 10 starts" />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,2,0,0">
                     <Button Style="{StaticResource LinkButton}" FontSize="12" Foreground="{StaticResource MutedBrush}" Content="Not now"
                             Command="{Binding SupportCloseCommand}" AutomationProperties.AutomationId="SupportNotNow"

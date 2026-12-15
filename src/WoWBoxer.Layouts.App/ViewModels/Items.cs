@@ -54,7 +54,7 @@ public sealed record MonitorChoice(IReadOnlyList<MonitorInfo> Screens, string Ti
 }
 
 /// <summary>A slot's window: none yet (Awaiting), being placed (first 30 s), in its slot (Connected), or moved out of it.</summary>
-public enum PartyState { Awaiting, Placing, Connected, Moved }
+public enum PartyState { Awaiting, Placing, Connected, Moved, Maximized }
 
 /// <summary>
 /// One slot of the squad ("Your squad" panel on Setup): the character (name, class – set by hand, never guessed), the WoW account
@@ -230,6 +230,7 @@ public sealed class PartyMember : ObservableObject
         PartyState.Connected => "Connected",
         PartyState.Placing => "Placing…",
         PartyState.Moved => "Moved",
+        PartyState.Maximized => "Maximised",
         _ => "Awaiting…",
     };
 
@@ -238,6 +239,7 @@ public sealed class PartyMember : ObservableObject
         PartyState.Connected => "The window is open and in its slot",
         PartyState.Placing => "A new window: it is put into its slot while WoW loads",
         PartyState.Moved => "The window left its slot – Re-arrange puts it back",
+        PartyState.Maximized => "You maximised this window: WoWBoxer leaves it alone. Restore it and it goes back to its slot",
         _ => "No WoW window in this slot yet – it is placed as soon as one opens",
     };
 

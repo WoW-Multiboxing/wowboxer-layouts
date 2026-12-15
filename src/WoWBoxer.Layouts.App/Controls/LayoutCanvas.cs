@@ -1003,6 +1003,7 @@ public sealed class LayoutCanvas : FrameworkElement
             ViewModels.PartyState.Connected => "CONNECTED",
             ViewModels.PartyState.Placing => "PLACING…",
             ViewModels.PartyState.Moved => "MOVED",
+            ViewModels.PartyState.Maximized => "MAXIMISED",
             _ => "AWAITING…",
         };
         return Text(text, 9, Brushes.White, ppd, display: true).Width + 16;
@@ -1018,6 +1019,7 @@ public sealed class LayoutCanvas : FrameworkElement
             ViewModels.PartyState.Connected => (Ok, "CONNECTED"),
             ViewModels.PartyState.Placing => (Amber, "PLACING…"),
             ViewModels.PartyState.Moved => (Amber, "MOVED"),
+            ViewModels.PartyState.Maximized => (Amber, "MAXIMISED"),
             _ => (GoldHi, "AWAITING…"),
         };
         var alpha = state != ViewModels.PartyState.Awaiting ? 1.0

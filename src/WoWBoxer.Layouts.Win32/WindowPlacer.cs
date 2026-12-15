@@ -93,6 +93,13 @@ public static class WindowPlacer
     public static bool IsMinimized(nint h) => Sandbox.Active ? Sandbox.IsMinimized(h) : IsIconic(h);
 
     /// <summary>
+    /// True if the window is maximised the normal Windows way: the title bar's button, a double-click on it, Win+Up. A
+    /// client in "Windowed (Fullscreen)" has no title bar and does not count – that is the game's own size.
+    /// </summary>
+    public static bool IsMaximized(nint h) =>
+        Sandbox.Active ? Sandbox.IsMaximized(h) : IsZoomed(h) && (GetWindowLong(h, GWL_STYLE) & WS_CAPTION) == WS_CAPTION;
+
+    /// <summary>
     /// Shrinks the window 2 px and back, so WoW gets a fresh resize and redraws at the real size
     /// (fixes UI drawn at the old size, e.g. cut-off action bars). Candidate fix from the launcher.
     /// </summary>

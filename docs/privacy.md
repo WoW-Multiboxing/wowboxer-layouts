@@ -28,7 +28,7 @@ handles any payment; WoWBoxer never sees it, reads nothing from the page and sen
 kept on your PC in WoWBoxer's own folder (`%LOCALAPPDATA%\WoWBoxer\Layouts\WebView2`). The Ko-fi link is
 just a link: clicking it opens Ko-fi, and the app sends nothing. The card in Setup keeps a few plain numbers in your
 local settings file – how often the app opened, whether a squad has come up complete once, and when you clicked
-"I already support WoWBoxer" – only to decide when to show it. They never leave your PC.
+"I've already supported WoWBoxer" – only to decide when to show it. They never leave your PC.
 
 The installer may also download the .NET 10 Desktop Runtime from Microsoft, once, if your PC does not have it.
 

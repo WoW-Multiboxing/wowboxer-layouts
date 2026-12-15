@@ -12,8 +12,8 @@ namespace WoWBoxer.Layouts.App;
 public partial class App : Application
 {
     private static string InstanceName => AppFlavor.InstanceName;
-    private Mutex? _mutex;
-    private EventWaitHandle? _showSignal;
+    private SingleInstance? _instance;
+    private bool _started;   // the window (or the tray icon) is there: from now on an error is logged and the app runs on
     private Forms.NotifyIcon? _tray;
     private MainWindow? _main;
     private Forms.ToolStripMenuItem? _pauseItem, _hoverItem;
@@ -35,30 +35,34 @@ public partial class App : Application
             return;
         }
 
-        _mutex = new Mutex(true, InstanceName, out var first);
-        if (!first)
+        var showsWindow = ShowsWindow(e.Args);
+        _instance = new SingleInstance(InstanceName, () =>
         {
             // Already running: hand our arguments (e.g. a shortcut's "--start NAME") to it and bring it up.
             try
             {
                 System.IO.Directory.CreateDirectory(AppSettings.Folder);
                 System.IO.File.WriteAllLines(PendingArgsFile, e.Args);
-                EventWaitHandle.OpenExisting(InstanceName + ".Show").Set();
             }
-            catch (System.IO.IOException)
+            catch (Exception error) when (error is System.IO.IOException or UnauthorizedAccessException)
             {
+                // it then just shows its window
             }
-            catch (WaitHandleCannotBeOpenedException)
-            {
-            }
+            // The user started us, so Windows lets us decide who may come to the front: the running WoWBoxer may.
+            if (showsWindow) OwnWindow.LetOthersComeToFront();
+        });
+        if (_instance.Result != SingleInstance.Outcome.First)
+        {
+            if (showsWindow && _instance.Result != SingleInstance.Outcome.Answered)
+                MessageBox.Show(AlreadyRunningText(_instance.Result), AppFlavor.Name, MessageBoxButton.OK, MessageBoxImage.Information);
             Shutdown();
             return;
         }
-        _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, InstanceName + ".Show");
-        new Thread(() =>
+        _instance.Listen(() => Dispatcher.BeginInvoke(() =>
         {
-            while (_showSignal.WaitOne()) Dispatcher.BeginInvoke(OnSecondInstance);
-        }) { IsBackground = true, Name = "single-instance" }.Start();
+            _instance?.Answer();   // first: what follows may open a question that waits for the user
+            OnSecondInstance();
+        }));
 
         var settings = AppSettings.Load();
         var (startInTray, startProfile) = ParseArgs(e.Args);
@@ -78,6 +82,9 @@ public partial class App : Application
         _main = new MainWindow(settings, paused);
         DispatcherUnhandledException += (_, args) =>
         {
+            // Before the window is there, an error must not be swallowed: that left a WoWBoxer without a window running,
+            // and every later start only woke that one. Program.Main logs it and tells the user.
+            if (!_started) return;
             // Log and keep running: a placement tool must not vanish in the middle of a squad start.
             _main.ViewModel.Status.Report(StatusLevel.Error, "Unexpected error: " + args.Exception.Message);
             System.IO.File.AppendAllText(System.IO.Path.Combine(ViewModels.StatusLog.LogFolder, "app.log"), args.Exception + Environment.NewLine);
@@ -86,6 +93,7 @@ public partial class App : Application
         _main.Closed += (_, _) => Shutdown();
         CreateTray();
         if (!startInTray) _main.Show();
+        _started = StartupFailure.Started = true;
         var version = ViewModels.MainViewModel.AppVersion;
         if (!startInTray && WhatsNewWindow.ShouldShow(settings, version))   // a tray start shows it next time
         {
@@ -152,6 +160,14 @@ public partial class App : Application
         }
     }
 
+    /// <summary>False for a start that only passes something on to the running copy (--tray, --pause, --swap …).</summary>
+    private static bool ShowsWindow(string[] args) =>
+        !ParseArgs(args).Tray && PauseArg(args) is null && SwapArg(args) is null && LayoutArg(args) is null;
+
+    private static string AlreadyRunningText(SingleInstance.Outcome outcome) => outcome == SingleInstance.Outcome.NoAccess
+        ? $"{AppFlavor.Name} is already running, started as administrator, so this start can't reach it.\n\nFind its icon by the clock (^ shows the hidden icons), right-click it and choose Quit. Then start {AppFlavor.Name} normally – it needs no administrator rights."
+        : $"{AppFlavor.Name} is already running but does not answer.\n\nEnd it in Task Manager (Ctrl+Shift+Esc › WoWBoxer › End task), then start it again.";
+
     private static string PendingArgsFile => System.IO.Path.Combine(AppSettings.Folder, "pending-args.txt");
 
     /// <summary>"--pause" (or "--paused") = true, "--resume" = false, neither = null.</summary>
@@ -199,7 +215,7 @@ public partial class App : Application
                 System.IO.File.Delete(PendingArgsFile);
             }
         }
-        catch (System.IO.IOException)
+        catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException)
         {
         }
         var (tray, start) = ParseArgs(args);
@@ -328,10 +344,32 @@ public partial class App : Application
 
     private void ShowMain()
     {
-        if (_main is null) return;
+        if (_main is null)
+        {
+            // still starting: the first-run screen is open, perhaps behind another window
+            foreach (Window w in Windows) if (w.IsVisible) BringUp(w);
+            return;
+        }
         _main.Show();
         if (_main.WindowState == WindowState.Minimized) _main.WindowState = WindowState.Normal;
-        _main.Activate();   // our own window, opened by the user: fine to activate
+        BringUp(_main);
+    }
+
+    /// <summary>Our own window, opened by the user: fine to activate. When Windows refuses, it at least comes above the others.</summary>
+    private static void BringUp(Window window)
+    {
+        if (window.Activate()) return;
+        window.Topmost = true;
+        window.Topmost = false;
+    }
+
+    /// <summary>After a failed start: no dead icon by the clock.</summary>
+    internal void RemoveTray()
+    {
+        if (_tray is null) return;
+        _tray.Visible = false;
+        _tray.Dispose();
+        _tray = null;
     }
 
     protected override void OnExit(ExitEventArgs e)
@@ -339,13 +377,8 @@ public partial class App : Application
         if (!Updater.RestartingForUpdate) _main?.ViewModel.Hover.OnAppExit();   // hover off (or the user's own values) on quit
         _main?.ViewModel.Sound.OnAppExit();   // every WoW client's own mixer volume back (also before an update restart)
         _main?.ViewModel.DisposeHotkeys();
-        if (_tray is not null)
-        {
-            _tray.Visible = false;
-            _tray.Dispose();
-        }
-        _showSignal?.Dispose();
-        _mutex?.Dispose();
+        RemoveTray();
+        _instance?.Dispose();
         Demo.End();
         base.OnExit(e);
     }

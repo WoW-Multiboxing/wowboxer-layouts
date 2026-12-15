@@ -2,7 +2,7 @@ namespace WoWBoxer.Layouts.Core.Tests;
 
 /// <summary>
 /// The Ko-fi card (owner, 2026-12-11): only after a squad came up once; then every start, once, while idle. "Not now" and
-/// a coffee click hide it for that start only; "I already support WoWBoxer" hides it for 14 days or 10 starts.
+/// a coffee click hide it for that start only; "I've already supported WoWBoxer" hides it for 14 days or 10 starts.
 /// </summary>
 public class SupportCardTests
 {
