@@ -55,6 +55,45 @@ public class AddonBarFitTests
     [Fact]
     public void No_result_while_the_addon_does_not_fit_the_bars() => Assert.Null(BridgeFit.Parse(Bridge("false"))!.FitsIn(870, 696));
 
+    /// <summary>#help 2026-12-15 (Tore Andre): the map said "Needs the AddOn" although it was installed.</summary>
+    [Fact]
+    public void Says_what_the_addon_is_missing()
+    {
+        static AccountBars Acc(string name, string? bridge) => BarSetup.For(name, "Testa", WowGame.Forever, 3, null) with
+            { AddonFit = bridge is null ? null : BridgeFit.Parse(bridge), AddonSeen = bridge is not null && BridgeFit.SeenIn(bridge) };
+        const string stable120 = "WoWBoxerDB = { [\"bridge\"] = { [\"version\"] = 1, [\"character\"] = \"Testa\" } }";   // 1.2.0: no barFit yet
+        var on = Acc("on", Bridge("\"addon\"", "layout"));
+        var off = Acc("off", Bridge("false", "off"));
+        var paused = Acc("paused", Bridge("false", "paused"));
+        var old = Acc("old", stable120);
+        var none = Acc("none", null);
+
+        Assert.Equal(AddonState.On, AddonAdvice.Of(on, [on]));
+        Assert.Equal(AddonState.Off, AddonAdvice.Of(off, [on, off]));
+        Assert.Equal(AddonState.Paused, AddonAdvice.Of(paused, [paused]));
+        Assert.Equal(AddonState.Old, AddonAdvice.Of(old, [old, none]));
+        Assert.Equal(AddonState.Missing, AddonAdvice.Of(none, [none]));
+        Assert.Equal(AddonState.Missing, AddonAdvice.Of(null, []));
+        // one install has one version: the file of an account that was not played since an update says nothing
+        Assert.Equal(AddonState.NotSeen, AddonAdvice.Of(old, [on, old]));
+        Assert.Equal(AddonState.NotSeen, AddonAdvice.Of(none, [on, none]));
+
+        // no account picked for the window
+        Assert.Equal(AddonState.Missing, AddonAdvice.OfAny([]));
+        Assert.Equal(AddonState.On, AddonAdvice.OfAny([on]));
+        Assert.Equal(AddonState.Off, AddonAdvice.OfAny([on, off, none]));
+        Assert.Equal(AddonState.NotSeen, AddonAdvice.OfAny([on, none]));
+        Assert.Equal(AddonState.Old, AddonAdvice.OfAny([old, none]));
+
+        Assert.Equal("Needs the AddOn", AddonAdvice.Short(AddonState.Missing));
+        foreach (var s in Enum.GetValues<AddonState>().Where(s => s is not (AddonState.Missing or AddonState.On)))
+        {
+            Assert.DoesNotContain("Needs", AddonAdvice.Short(s));
+            Assert.DoesNotContain("Install", AddonAdvice.Text(s));
+        }
+        Assert.Contains("Fit action bars", AddonAdvice.Text(AddonState.Off));
+    }
+
     [Fact]
     public void Account_bars_carry_the_handshake()
     {

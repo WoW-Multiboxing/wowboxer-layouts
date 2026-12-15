@@ -146,6 +146,7 @@ public sealed partial class MainViewModel : ObservableObject
         // Keeps "on top" right when Windows changes the foreground window or a WoW window moves (listening only).
         _guard = new ZOrderGuard(WantedZOrder, OnZCorrected, OnZFight) { MustNotBeOnTop = h => _onTopReleased || _tooBig.Contains(h) || _keeper.IsNotInUse(h) };
         _keeper.Refused = OnClientKeepsSize;
+        _keeper.MaximizedByUser = (_, slot) => Status.Info($"Window {slot + 1} is maximised: WoWBoxer leaves it alone until you restore it, then it goes back to its slot. (If you did not maximise it yourself: in WoW set Display Mode = Windowed.)");
         _lastRunning = RunningClientsNow();
         _loaded = true;
         TickSupport();    // the Ko-fi card (when due) is there the moment the window opens
@@ -172,6 +173,8 @@ public sealed partial class MainViewModel : ObservableObject
         {
             if (w.Slot - 1 >= placed.Slots.Count || !WindowFinder.StillOwnedBy(w.Window)) continue;
             var z = placed.Slots[w.Slot - 1].Z;
+            // maximised by the user: not a resize by the game – its z-order is left alone until it is restored (#help 2026-12-15)
+            if (_keeper.LeavesMaximized(w.Window.Handle, rects?[w.Slot - 1])) continue;
             if (z == ZOrder.Top && rects is not null)
             {
                 var now = WindowFinder.VisibleRectOf(w.Window.Handle);
@@ -320,7 +323,7 @@ public sealed partial class MainViewModel : ObservableObject
         Status.Warn($"Window {slot}: something else keeps changing its \"on top\" – another window tool (PowerToys Always On Top, a pin or \"keep on top\" app) or a second copy of WoWBoxer. WoWBoxer stopped correcting it, so the windows stop flipping. Turn the other tool off for WoW, then press Re-arrange.");
     }
 
-    private readonly Dictionary<(nint, PixelRect), DateTime> _keepsSaid = [];
+    private readonly Dictionary<(nint, int, int), DateTime> _keepsSaid = [];
 
     /// <summary>
     /// The game put a window back to its own size a few times in a row: WoWBoxer stopped resizing it (SlotKeeper.HoldLimit).
@@ -328,15 +331,18 @@ public sealed partial class MainViewModel : ObservableObject
     /// </summary>
     private void OnClientKeepsSize(nint handle, int slot, PixelRect kept)
     {
+        var key = (handle, kept.Width, kept.Height);   // the size, not the place: a swap gives the same size in another slot
         lock (_keepsSaid)
         {
-            if (_keepsSaid.TryGetValue((handle, kept), out var at) && DateTime.UtcNow - at < TimeSpan.FromMinutes(10)) return;
-            _keepsSaid[(handle, kept)] = DateTime.UtcNow;
+            if (_keepsSaid.TryGetValue(key, out var at) && DateTime.UtcNow - at < TimeSpan.FromMinutes(10)) return;
+            _keepsSaid[key] = DateTime.UtcNow;
         }
         var plan = _lastPlan;
         var wanted = plan is not null && slot < plan.Slots.Count ? plan.Slots[slot].Rect : default;
         var onTop = plan is not null && slot < plan.Slots.Count && plan.Slots[slot].Slot.Z == ZOrder.Top;
-        Status.Warn(ClientSizeText.KeepsSize(slot + 1, wanted, kept, plan?.Game ?? WowGame.Unknown, onTop));
+        // a little larger than its slot (Forever's smallest width) is no problem to fix: a note, not a warning
+        Status.Report(wanted.Width > 0 && OnTopRule.Fits(kept, wanted) ? StatusLevel.Info : StatusLevel.Warn,
+            ClientSizeText.KeepsSize(slot + 1, wanted, kept, plan?.Game ?? WowGame.Unknown, onTop));
     }
 
     private void OnZCorrected(nint handle, ZOrder z)
@@ -880,12 +886,10 @@ public sealed partial class MainViewModel : ObservableObject
             if (SlotCheck(SelectedSlotIndex, UiScaleNow).Fits) return "";
             var fit = SlotFitScale(SelectedSlotIndex);
             if (UiScalePolicy.NeedsAddon(fit))
-                return AddonFor(SelectedSlotIndex) is { Addon: false }
-                    ? "One shared UI Scale can't fit all your action bars in this window. Turn on Setup › Fit action bars in the WoWBoxer AddOn – it fits the bars in each window."
-                    : "One shared UI Scale can't fit all your action bars in this window. " + InstallAddonText;
+                return "One shared UI Scale can't fit all your action bars in this window. " + AddonAdvice.Text(AddonStateFor(SelectedSlotIndex));
             var (need, _, addonSlots) = SquadFit();
             if (addonSlots > 0)
-                return "The WoWBoxer AddOn fits the bars in your other windows, so WoWBoxer leaves UI Scale alone. " + InstallAddonText;
+                return "The WoWBoxer AddOn fits the bars in your other windows, so WoWBoxer leaves UI Scale alone. " + AddonAdvice.Text(AddonStateFor(SelectedSlotIndex));
             return _settings.AutoFitActionBar
                 ? $"Auto-fit sets UI Scale {need:0.00} the next time all clients are closed."
                 : $"Fix: UI Scale {fit:0.00} or lower (Settings › Action bar), or shorten this window.";
@@ -1955,6 +1959,7 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         }
         _nextTrayScan = now + 5000;
+        if (windowVisible) FollowAddonFiles();
         var running = RunningClientsNow();
         if (running == 0 && _lastRunning > 0) AutoFitUiScale("the last client closed");
         _lastRunning = running;
@@ -2206,6 +2211,7 @@ public sealed partial class MainViewModel : ObservableObject
             Party[i].Window = w is null ? "No window yet" : $"{w.Process} · {w.Detail}";
             Party[i].State = w is null ? PartyState.Awaiting
                 : i < placed.Count && WindowPlacer.IsAt(w.Window.Handle, placed[i].Rect) ? PartyState.Connected
+                : !_paused && i < placed.Count && _keeper.LeavesMaximized(w.Window.Handle, placed[i].Rect) ? PartyState.Maximized
                 : !_paused && _keeper.IsSettling(w.Window.Handle) ? PartyState.Placing
                 : PartyState.Moved;
         }
@@ -2484,7 +2490,9 @@ public sealed partial class MainViewModel : ObservableObject
         {
             await Task.Delay(350, cancel);
             if (Windows.Count == 0 || Plan() is not { } plan) return;
-            var placements = Placements();
+            // a window the user maximised stays as it is when its own slot did not change
+            var placements = Placements().Where(p => p.Slot >= plan.Slots.Count || !_keeper.LeavesMaximized(p.Window.Handle, plan.Slots[p.Slot].Rect)).ToList();
+            if (placements.Count == 0) return;
             await _liveLock.WaitAsync(cancel);
             try
             {

@@ -39,7 +39,11 @@ public static class Sandbox
     {
         Active = true;
         _monitors = monitors;
-        lock (Gate) Minimized.Clear();
+        lock (Gate)
+        {
+            Minimized.Clear();
+            Maximized.Clear();
+        }
     }
 
     public static IReadOnlyList<MonitorInfo> Monitors => _monitors;
@@ -131,7 +135,31 @@ public static class Sandbox
 
     internal static void Restore(nint h)
     {
-        lock (Gate) Minimized.Remove(h);
+        lock (Gate)
+        {
+            Minimized.Remove(h);
+            if (Maximized.Remove(h, out var normal) && Windows.TryGetValue(h, out var w)) Windows[h] = w with { Rect = normal };
+        }
+    }
+
+    private static readonly Dictionary<nint, PixelRect> Maximized = [];   // maximised window -> where it goes when restored
+
+    /// <summary>Tests: the user maximises a window (title bar button) …</summary>
+    public static void UserMaximizes(nint h, PixelRect workArea)
+    {
+        lock (Gate)
+        {
+            if (!Windows.TryGetValue(h, out var w) || !Maximized.TryAdd(h, w.Rect)) return;
+            Windows[h] = w with { Rect = workArea };
+        }
+    }
+
+    /// <summary>… and restores it: back to where it was.</summary>
+    public static void UserRestores(nint h) => Restore(h);
+
+    internal static bool IsMaximized(nint h)
+    {
+        lock (Gate) return Maximized.ContainsKey(h) && !Minimized.Contains(h);   // as IsZoomed: false while minimised
     }
 
     internal static bool IsMinimized(nint h)

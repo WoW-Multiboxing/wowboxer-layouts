@@ -1,5 +1,39 @@
 # Changelog
 
+## v0.7.7 – Maximise a window, clearer AddOn hints, WoWBoxer always opens (unreleased)
+Fixes for what you reported on Discord:
+
+- **Maximise a small window to see it full screen** – WoWBoxer leaves it alone, also when it floats on top. Restore it
+  and it goes back to its slot, on top again. (0.7.6 took it for a resize by the game and put it behind the main window.)
+- **"Needs the AddOn" now says what is missing** when you have the WoWBoxer AddOn: update it to 1.3.0 or newer, turn on
+  Setup › Fit action bars, or log in once on that WoW account. The map follows after /reload or logging out.
+- **Starting WoWBoxer again always shows it.** When it already runs in the tray, its window comes to the front. If the
+  running copy can't be reached (started as administrator) or hangs, you get a plain message.
+- **No more silent crash at start:** if WoWBoxer can't start, it says so and writes the details to its log file.
+- **Help** has new entries: UI add-ons that look broken after a swap in combat, maximised windows, the AddOn labels and
+  "WoWBoxer does not open".
+- A client that keeps a slightly larger size of its own (Forever's smallest width) gets one short note instead of several
+  warnings.
+
+Thanks to ali_wil42, NatroN, Tore Andre and Twiks for the reports.
+
+## Details – v0.7.7
+- **Maximised by the user** = Windows' own maximise on a window with a title bar (`IsZoomed` + `WS_CAPTION`). While it is
+  maximised, the "on top" guard, the slot keeper, swaps of other windows and layout edits skip it; a swap or layout that
+  moves its own slot, Re-arrange and Start restore it. After it is restored it is placed again for 5 s. A client that
+  maximises itself in its first 10 s, or before it was ever in its slot, is still placed, and the guard for full-size
+  on-top windows the game resized (v0.7.6) is unchanged. Tests: `MaximizedWindowTests`.
+- **Swap in combat and UI add-ons** (checked, no code change): a swap changes a window's size, place and "on top", and
+  nothing else – no UI Scale, no CVar, no Config.wtf; Auto-fit never runs on a swap.
+- **AddOn states** (`AddonAdvice`): `bridge.barFit` missing = AddOn older than 1.3.0 (stable 1.2.0 writes `bridge` without
+  it), `false` = off or a bar add-on owns the bars, `false` + `barMode "paused"` = paused. When no WoW account is picked
+  for a window, the first account that misses something decides.
+- **Second start** (`SingleInstance`): the second copy waits for an answer from the first (10 s) and lets it come to the
+  front; the lock and events are open to the same Windows user, as administrator or not; a first copy that is just
+  closing is waited for, and the new one takes over.
+- **Start-up errors**: an error before the main window is up is no longer swallowed (that left a copy without a window
+  running in the tray). Tests: `SingleInstanceTests`.
+
 ## v0.7.6 – Layout hotkeys, no window stuck on top, the main in the main slot (2026-12-14)
 Fixes for what you reported in #help, and a new way to switch layouts:
 

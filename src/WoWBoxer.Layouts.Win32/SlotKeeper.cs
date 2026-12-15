@@ -22,6 +22,9 @@ public sealed class SlotKeeper
     private readonly Dictionary<nint, int> _missed = [];          // steps (after loading) the window was not in place, this round
     private readonly HashSet<nint> _gaveUp = [];
     private readonly Dictionary<nint, int> _parked = [];          // not in use: window -> its number - 1 (the slot it had, or gets back first)
+    private readonly Dictionary<nint, PixelRect> _maximized = []; // maximised by the user -> its slot's rect at that moment
+    private readonly HashSet<nint> _landed = [];                  // was seen in its slot in this placing round
+    private readonly Dictionary<nint, DateTime> _first = [];      // when the window got a slot for the first time
     private List<(nint Window, int Number)> _notInUse = [];
 
     /// <summary>
@@ -40,6 +43,12 @@ public sealed class SlotKeeper
 
     /// <summary>A new window's first seconds don't count towards <see cref="HoldLimit"/>: WoW resizes itself while loading.</summary>
     public static readonly TimeSpan LoadingGrace = TimeSpan.FromSeconds(10);
+
+    /// <summary>How long a window is placed again after the user restored it from maximised.</summary>
+    public static readonly TimeSpan RestoredTime = TimeSpan.FromSeconds(5);
+
+    /// <summary>Called once when the user has maximised a window (window, slot): it is left alone until it is restored.</summary>
+    public Action<nint, int>? MaximizedByUser { get; set; }
 
     /// <summary>Windows WoWBoxer stopped resizing in this placing round (the game keeps its own size).</summary>
     public IReadOnlyCollection<nint> GaveUp => _gaveUp;
@@ -68,7 +77,29 @@ public sealed class SlotKeeper
     public nint WindowIn(int slot) => _slots.FirstOrDefault(kv => kv.Value == slot).Key;
 
     /// <summary>True while a window is still being placed (its first 30 s in the slot).</summary>
-    public bool IsSettling(nint h) => _since.TryGetValue(h, out var t) && Clock() - t < _for.GetValueOrDefault(h, SquadWatcher.ReapplyTime) && !_gaveUp.Contains(h);
+    public bool IsSettling(nint h) => _maximized.ContainsKey(h)
+        ? !WindowPlacer.IsMaximized(h) && !WindowPlacer.IsMinimized(h)   // just restored: the next step puts it in its slot
+        : IsBeingPlaced(h);
+
+    private bool IsBeingPlaced(nint h) => _since.TryGetValue(h, out var t) && Clock() - t < _for.GetValueOrDefault(h, SquadWatcher.ReapplyTime) && !_gaveUp.Contains(h);
+
+    /// <summary>
+    /// True while the user has maximised this window to look at it: not a resize by the game, so its size and its z-order
+    /// are left alone until it is restored – then it goes back to its slot (#help 2026-12-15, ali_wil42: a small on-top
+    /// follower he maximised was pushed behind the main). A client that maximises itself while it loads, before it was
+    /// ever in its slot, does not count. False again when its slot moved (<paramref name="slotRect"/>: a swap, another layout).
+    /// </summary>
+    /// <param name="slotRect">Where the window's slot is now; null when that is not known at the moment.</param>
+    public bool LeavesMaximized(nint h, PixelRect? slotRect)
+    {
+        if (!_slots.TryGetValue(h, out var slot) || !WindowPlacer.IsMaximized(h)) return false;
+        if (_maximized.TryGetValue(h, out var was)) return slotRect is not { } now || now == was;
+        if (IsBeingPlaced(h) && !(_landed.Contains(h) && _first.TryGetValue(h, out var first) && Clock() - first >= LoadingGrace)) return false;
+        if (slotRect is not { } rect) return true;
+        _maximized[h] = rect;
+        MaximizedByUser?.Invoke(h, slot);
+        return true;
+    }
 
     /// <summary>
     /// Brings the mapping up to date. Closed windows free their slot; slots past <paramref name="slotCount"/> are given up;
@@ -156,7 +187,15 @@ public sealed class SlotKeeper
         foreach (var (h, slot) in _slots.ToList())
         {
             // (the mapping may change while a nudge is awaited: skip windows that left meanwhile)
-            if (!plan.CanPlace(h) || slot >= plan.Slots.Count || !_since.TryGetValue(h, out var since) || !WindowFinder.Exists(h)) continue;
+            if (!plan.CanPlace(h) || slot >= plan.Slots.Count || !_since.ContainsKey(h) || !WindowFinder.Exists(h)) continue;
+            if (LeavesMaximized(h, plan.Slots[slot].Rect)) continue;
+            if (_maximized.ContainsKey(h))
+            {
+                if (WindowPlacer.IsMinimized(h)) continue;
+                Assign(h, slot);   // restored (or its slot moved): a short placing round puts it back, on top again if the slot says so
+                _for[h] = RestoredTime;
+            }
+            var since = _since[h];
             var age = Clock() - since;
             var span = _for.GetValueOrDefault(h, SquadWatcher.ReapplyTime);
             if (age >= span || _gaveUp.Contains(h))
@@ -165,7 +204,11 @@ public sealed class SlotKeeper
                 continue;
             }
             var ok = plan.IsPlaced(h, slot);   // checked before this step's move: the last move had a moment to land
-            if (ok) plan.Retitle(h, slot, _titled);
+            if (ok)
+            {
+                _landed.Add(h);
+                plan.Retitle(h, slot, _titled);
+            }
             if (Holds(h, ok, age, span))
             {
                 _gaveUp.Add(h);
@@ -176,7 +219,8 @@ public sealed class SlotKeeper
             plan.Place(h, slot);
             if (age.TotalSeconds < 3 || _explained.Contains(h)) continue;
             _misses[h] = ok ? 0 : _misses.GetValueOrDefault(h) + 1;
-            if (_misses[h] >= 8 && WindowFinder.Exists(h) && _explained.Add(h)) plan.ExplainNotPlaced(sink, h, slot, _before.GetValueOrDefault(h));
+            // only a window that never moved (admin rights …): one the game resized is explained once by Refused
+            if (_misses[h] >= 8 && WindowFinder.Exists(h) && WindowFinder.VisibleRectOf(h) == _before.GetValueOrDefault(h) && _explained.Add(h)) plan.ExplainNotPlaced(sink, h, slot, _before.GetValueOrDefault(h));
         }
     }
 
@@ -202,12 +246,14 @@ public sealed class SlotKeeper
 
     /// <summary>
     /// Places every window again – for 30 s after a pause or "Re-arrange", for <paramref name="span"/> after a swap (the
-    /// windows have loaded long ago; a few seconds catch the game's own resize, longer only fights it).
+    /// windows have loaded long ago; a few seconds catch the game's own resize, longer only fights it). A window the user
+    /// has maximised is left out of a swap's round, unless the swap moved it.
     /// </summary>
     public void Settle(TimeSpan? span = null)
     {
         foreach (var h in _slots.Keys.ToList())
         {
+            if (span is not null && _maximized.ContainsKey(h)) continue;
             Assign(h, _slots[h]);
             if (span is { } s) _for[h] = s;
         }
@@ -215,7 +261,8 @@ public sealed class SlotKeeper
 
     /// <summary>True when every window in a slot is where the plan wants it, or WoWBoxer has stopped resizing it.</summary>
     public bool AllLanded(SquadPlan plan) =>
-        _slots.All(kv => !plan.CanPlace(kv.Key) || kv.Value >= plan.Slots.Count || !WindowFinder.Exists(kv.Key) || _gaveUp.Contains(kv.Key) || plan.IsPlaced(kv.Key, kv.Value));
+        _slots.All(kv => !plan.CanPlace(kv.Key) || kv.Value >= plan.Slots.Count || !WindowFinder.Exists(kv.Key) || _gaveUp.Contains(kv.Key)
+            || plan.IsPlaced(kv.Key, kv.Value) || LeavesMaximized(kv.Key, plan.Slots[kv.Value].Rect));
 
     /// <summary>Squad reorder: the window in slot <paramref name="from"/> moves to <paramref name="to"/>, the ones between shift by one.</summary>
     public void Move(int from, int to, int slotCount)
@@ -251,6 +298,9 @@ public sealed class SlotKeeper
     {
         _slots[h] = slot;
         _since[h] = Clock();
+        _first.TryAdd(h, _since[h]);
+        _landed.Remove(h);
+        _maximized.Remove(h);
         _before[h] = WindowFinder.VisibleRectOf(h);
         _misses[h] = 0;
         _nudged.Remove(h);
@@ -266,6 +316,9 @@ public sealed class SlotKeeper
     {
         _slots.Remove(h);
         _since.Remove(h);
+        _first.Remove(h);
+        _landed.Remove(h);
+        _maximized.Remove(h);
         _before.Remove(h);
         _misses.Remove(h);
         _nudged.Remove(h);

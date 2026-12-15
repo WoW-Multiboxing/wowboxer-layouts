@@ -3,6 +3,12 @@
 Newest first. "Workaround" is what to do today; "Plan" is the fix.
 
 ## Open
+- **A UI add-on's layout is broken after a swap in combat** (reported 2026-12, Ellesmere UI): a swap changes only the
+  window's size, place and "on top"; WoW does not let add-ons move protected frames in combat, so an add-on that lays
+  itself out by window size can't follow until combat ends. *Workaround:* swap out of combat. No "wait until combat ends"
+  option: the app never reads the game.
+- **Maximised windows with title bars removed** are not recognised as maximised by the user (they have no title bar to
+  maximise with); the rules for a window the game resized apply.
 - **Layout hotkeys: a preset slot changes the layout in use** (v0.7.4, by design). Layout N set to a preset does what
   a click on that preset's card does: the selected saved layout becomes that preset (names and classes stay) and is
   saved. To switch between fixed arrangements without changing them, give the slots saved layouts instead. A switch

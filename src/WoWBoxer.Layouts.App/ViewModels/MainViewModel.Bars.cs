@@ -12,9 +12,12 @@ public sealed record BarMark(string Short, System.Windows.Media.Color Color);
 /// per slot, the WoWBoxer AddOn's own bar fit – its real result wins over the estimate.
 /// </summary>
 public sealed record BarFitContext(WowGame Game, UiScaleSetting Setting, IReadOnlyDictionary<int, IReadOnlyList<IReadOnlyList<BarBox>>> Slots,
-    IReadOnlyDictionary<int, BridgeFit?>? Addon = null)
+    IReadOnlyDictionary<int, BridgeFit?>? Addon = null, IReadOnlyDictionary<int, AddonState>? AddonStates = null)
 {
-    public const string AddonFitsShort = "AddOn fits bars", NeedsAddonShort = "Needs the AddOn";
+    public static readonly string AddonFitsShort = AddonAdvice.Short(AddonState.On);
+
+    /// <summary>"Needs the AddOn", or – when it is installed – what it is missing ("AddOn: bar fit is off").</summary>
+    private string NeedsAddonShort(int index) => AddonAdvice.Short(AddonStates?.GetValueOrDefault(index) ?? AddonState.Missing);
 
     /// <summary>The addon's result for this window: true = it fits every bar, false = it found no way, null = no result (use the estimate).</summary>
     public bool? AddonVerdict(int index, int w, int h) => Addon?.GetValueOrDefault(index)?.FitsIn(w, h);
@@ -47,7 +50,7 @@ public sealed record BarFitContext(WowGame Game, UiScaleSetting Setting, IReadOn
         if (AddonVerdict(index, w, h) is { } addon) return addon ? new BarMark(AddonFitsShort, ActionBar.Full) : new BarMark("Bars cut", ActionBar.Clipped);
         var check = Check(index, w, h);
         if (check.Fits) return new BarMark("All bars fit", ActionBar.Full);
-        if (NeedsAddon(index, w, h)) return new BarMark(NeedsAddonShort, ActionBar.Clipped);
+        if (NeedsAddon(index, w, h)) return new BarMark(NeedsAddonShort(index), ActionBar.Clipped);
         // Classic Era: below 4:3 only the gryphon ends go first (field tests)
         if (Game == WowGame.ClassicEra && check.Covered.Count == 0 && check.Outside.All(b => b.Key == "main")
             && h > 0 && (double)w / h / ActionBars.DrawnScale(Game, Setting, h) >= UiScale.GryphonsOnly)
@@ -135,6 +138,38 @@ public sealed partial class MainViewModel
         return _accountBars.Count > 0 && _accountBars.Values.All(a => a.AddonFits) ? new BridgeFit(true, null, null) : null;
     }
 
+    /// <summary>What the WoWBoxer AddOn is missing in slot <paramref name="index"/> (its account's; none chosen: the first account that misses something).</summary>
+    private AddonState AddonStateFor(int index)
+    {
+        var account = index < _settings.Accounts.Count ? _settings.Accounts[index] : "";
+        return account.Length > 0
+            ? AddonAdvice.Of(_accountBars.GetValueOrDefault(account), _accountBars.Values)
+            : AddonAdvice.OfAny(_accountBars.Values.ToList());
+    }
+
+    private DateTime _addonFilesAt;
+    private long _nextAddonLook;
+
+    /// <summary>
+    /// The player turned the AddOn's bar fit on and did /reload or logged out: WoW wrote its file, so the map follows
+    /// without a restart. Looks at the files' times every 10 s, only while some window waits for the AddOn.
+    /// </summary>
+    private void FollowAddonFiles()
+    {
+        if (Environment.TickCount64 < _nextAddonLook) return;
+        _nextAddonLook = Environment.TickCount64 + 10_000;
+        if (Current is null || Demo.On || SquadExe is not { } exe || !ActionBars.Knows(SquadGame) || GameInstall.FolderOf(exe) is not { } folder || SquadFit().NeedAddon.Count == 0) return;
+        var newest = WowAccounts.Select(a => File.GetLastWriteTimeUtc(Path.Combine(folder, "WTF", "Account", a.Name, "SavedVariables", "WoWBoxer.lua"))).DefaultIfEmpty().Max();
+        if (newest == _addonFilesAt) return;
+        var first = _addonFilesAt == default;
+        _addonFilesAt = newest;
+        if (first) return;
+        ReadBarSetup();
+        OnPropertyChanged(nameof(LayoutAdvice));
+        RaiseSlotProperties();
+        AutoFitUiScale("the WoWBoxer AddOn's file changed");   // also the note on the map
+    }
+
     private bool AddonFits(int index) => AddonFor(index)?.Addon == true;
 
     /// <summary>
@@ -165,24 +200,21 @@ public sealed partial class MainViewModel
     private bool AllFitAt(UiScaleSetting setting) =>
         Enumerable.Range(0, Current?.Slots.Count ?? 0).All(i => AddonFits(i) || SlotCheck(i, setting, live: false).Fits);
 
-    public const string InstallAddonText = "Install the WoWBoxer AddOn – it fits the bars in each window.";
-
     /// <summary>Plain words when one shared UI Scale can't fit every bar in some windows ("" otherwise): only the addon can.</summary>
     private string NeedAddonText(IReadOnlyList<int> windows)
     {
         if (windows.Count == 0) return "";
         var which = windows.Count == 1 ? $"window {windows[0]}" : $"windows {string.Join(", ", windows)}";
-        // the addon is there but its fit is off (or a bar addon owns the bars)
-        var off = windows.All(n => AddonFor(n - 1) is { Addon: false });
         return $"One shared UI Scale can't fit all your action bars in {which}. "
-            + (off ? "Turn on Setup › Fit action bars in the WoWBoxer AddOn – it fits the bars in each window." : InstallAddonText);
+            + string.Join(" ", windows.Select(n => AddonStateFor(n - 1)).Distinct().Select(AddonAdvice.Text));
     }
 
     /// <summary>The bars of every slot, for the canvas (null: a game Auto-fit does not know; the canvas keeps the 4:3 rule).</summary>
     public BarFitContext? BarFit => Current is null || !ActionBars.Knows(SquadGame)
         ? null
         : new BarFitContext(SquadGame, UiScaleNow, Enumerable.Range(0, Current.Slots.Count).ToDictionary(i => i, BarsForSlot),
-            Enumerable.Range(0, Current.Slots.Count).ToDictionary(i => i, AddonFor));
+            Enumerable.Range(0, Current.Slots.Count).ToDictionary(i => i, AddonFor),
+            Enumerable.Range(0, Current.Slots.Count).ToDictionary(i => i, AddonStateFor));
 
     private BarMark MarkFor(int index)
     {

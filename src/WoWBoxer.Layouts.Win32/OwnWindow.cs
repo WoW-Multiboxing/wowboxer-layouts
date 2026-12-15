@@ -20,6 +20,12 @@ public static class OwnWindow
         return (fit, dpi == 0 ? 1.0 : dpi / 96.0);
     }
 
+    /// <summary>
+    /// A second start of the app lets the running WoWBoxer come to the front (Windows allows that only to the program the
+    /// user just started, or one it names). About our own window only.
+    /// </summary>
+    public static void LetOthersComeToFront() => AllowSetForegroundWindow(ASFW_ANY);
+
     /// <summary>Moves and sizes the app's own window (no z-order change, no activation).</summary>
     public static void MoveTo(nint hwnd, PixelRect rect) =>
         SetWindowPos(hwnd, 0, rect.X, rect.Y, rect.Width, rect.Height, SWP_NOZORDER | SWP_NOACTIVATE);
