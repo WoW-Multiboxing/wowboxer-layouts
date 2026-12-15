@@ -71,6 +71,8 @@ public class AddonBarFitTests
         Assert.Equal(AddonState.On, AddonAdvice.Of(on, [on]));
         Assert.Equal(AddonState.Off, AddonAdvice.Of(off, [on, off]));
         Assert.Equal(AddonState.Paused, AddonAdvice.Of(paused, [paused]));
+        Assert.Equal(AddonState.BarAddon, AddonAdvice.Of(Acc("bt", Bridge("false", "addon")), [on]));
+        Assert.Equal(AddonState.Off, AddonAdvice.Of(Acc("130", Bridge("false").Replace("[\"barMode\"] = \"scale\",", "")), [on]));   // 1.3.0: no barMode
         Assert.Equal(AddonState.Old, AddonAdvice.Of(old, [old, none]));
         Assert.Equal(AddonState.Missing, AddonAdvice.Of(none, [none]));
         Assert.Equal(AddonState.Missing, AddonAdvice.Of(null, []));

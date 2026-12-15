@@ -26,7 +26,8 @@ Thanks to ali_wil42, NatroN, Tore Andre and Twiks for the reports.
 - **Swap in combat and UI add-ons** (checked, no code change): a swap changes a window's size, place and "on top", and
   nothing else – no UI Scale, no CVar, no Config.wtf; Auto-fit never runs on a swap.
 - **AddOn states** (`AddonAdvice`): `bridge.barFit` missing = AddOn older than 1.3.0 (stable 1.2.0 writes `bridge` without
-  it), `false` = off or a bar add-on owns the bars, `false` + `barMode "paused"` = paused. When no WoW account is picked
+  it), `false` + `barMode` `"paused"` / `"addon"` = paused / another bar add-on
+  owns the bars, any other `false` = off. When no WoW account is picked
   for a window, the first account that misses something decides.
 - **Second start** (`SingleInstance`): the second copy waits for an answer from the first (10 s) and lets it come to the
   front; the lock and events are open to the same Windows user, as administrator or not; a first copy that is just

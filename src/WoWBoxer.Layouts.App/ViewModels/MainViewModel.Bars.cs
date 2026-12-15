@@ -16,7 +16,7 @@ public sealed record BarFitContext(WowGame Game, UiScaleSetting Setting, IReadOn
 {
     public static readonly string AddonFitsShort = AddonAdvice.Short(AddonState.On);
 
-    /// <summary>"Needs the AddOn", or – when it is installed – what it is missing ("AddOn: bar fit is off").</summary>
+    /// <summary>"Needs the AddOn", or – when it is installed – what it is missing ("AddOn: fit is off").</summary>
     private string NeedsAddonShort(int index) => AddonAdvice.Short(AddonStates?.GetValueOrDefault(index) ?? AddonState.Missing);
 
     /// <summary>The addon's result for this window: true = it fits every bar, false = it found no way, null = no result (use the estimate).</summary>

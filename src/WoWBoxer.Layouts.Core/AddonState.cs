@@ -5,12 +5,14 @@ public enum AddonState
 {
     /// <summary>No trace of the AddOn: install it.</summary>
     Missing,
-    /// <summary>The AddOn runs but is older than 1.3.0, the first version that fits the bars.</summary>
+    /// <summary>The AddOn has run but says nothing about the bars: older than 1.3.0, the first version that fits them (or it has not checked yet).</summary>
     Old,
     /// <summary>It fits the bars on another WoW account of this install, but has not been seen on this one yet.</summary>
     NotSeen,
-    /// <summary>Setup › Fit action bars is off (or Bartender4, Dominos … owns the bars).</summary>
+    /// <summary>Setup › Fit action bars is off.</summary>
     Off,
+    /// <summary>Bartender4, Dominos or another bar add-on owns the bars: turning the setting on does nothing.</summary>
+    BarAddon,
     /// <summary>The player chose another Edit Mode layout, so the AddOn paused its own until the setting is ticked again.</summary>
     Paused,
     /// <summary>It fits the bars.</summary>
@@ -28,7 +30,7 @@ public static class AddonAdvice
     public static AddonState Of(AccountBars? account, IEnumerable<AccountBars> others)
     {
         if (account?.AddonFit is { } fit)
-            return fit.Addon ? AddonState.On : fit.Mode == "paused" ? AddonState.Paused : AddonState.Off;
+            return fit.Addon ? AddonState.On : fit.Mode switch { "paused" => AddonState.Paused, "addon" => AddonState.BarAddon, _ => AddonState.Off };
         // add-ons are installed once for every account: a newer one anywhere means this account was not played since
         if (others.Any(a => a.AddonFit is not null)) return AddonState.NotSeen;
         return account?.AddonSeen == true ? AddonState.Old : AddonState.Missing;
@@ -39,7 +41,7 @@ public static class AddonAdvice
     {
         if (accounts.Count == 0) return AddonState.Missing;
         var states = accounts.Select(a => Of(a, accounts)).ToHashSet();
-        foreach (var s in new[] { AddonState.Off, AddonState.Paused, AddonState.Old, AddonState.NotSeen, AddonState.Missing })
+        foreach (var s in new[] { AddonState.Off, AddonState.Paused, AddonState.BarAddon, AddonState.Old, AddonState.NotSeen, AddonState.Missing })
             if (states.Contains(s)) return s;
         return AddonState.On;
     }
@@ -48,9 +50,10 @@ public static class AddonAdvice
     public static string Short(AddonState state) => state switch
     {
         AddonState.Old => "Update the AddOn",
-        AddonState.NotSeen => "AddOn: not seen yet",
-        AddonState.Off => "AddOn: bar fit is off",
-        AddonState.Paused => "AddOn: bar fit paused",
+        AddonState.NotSeen => "AddOn: not seen",
+        AddonState.Off => "AddOn: fit is off",
+        AddonState.Paused => "AddOn: fit paused",
+        AddonState.BarAddon => "Other bar add-on",
         AddonState.On => "AddOn fits bars",
         _ => "Needs the AddOn",
     };
@@ -59,9 +62,10 @@ public static class AddonAdvice
     public static string Text(AddonState state) => state switch
     {
         AddonState.Missing => "Install the WoWBoxer AddOn – it fits the bars in each window.",
-        AddonState.Old => "Update the WoWBoxer AddOn to 1.3.0 or newer – from that version it fits the bars in each window.",
+        AddonState.Old => "Update the WoWBoxer AddOn to 1.3.0 or newer – from that version it fits the bars in each window. (Newer already? Log in with it once, then /reload.)",
         AddonState.NotSeen => "The WoWBoxer AddOn can fit them, but WoWBoxer has not seen it on this window's WoW account yet: pick the account in Your squad (▾), log in there once with the AddOn on, then /reload or log out.",
-        AddonState.Off => "The WoWBoxer AddOn is installed, but its bar fit is off: in game turn on Setup › Fit action bars, then /reload. (It stays off while Bartender4, Dominos or another bar add-on owns the bars.)",
+        AddonState.Off => "The WoWBoxer AddOn is installed, but its bar fit is off: in game turn on Setup › Fit action bars, then /reload.",
+        AddonState.BarAddon => "Bartender4, Dominos or another bar add-on owns your action bars, so the WoWBoxer AddOn leaves them alone: make them smaller in that add-on, or make this window wider.",
         AddonState.Paused => "The WoWBoxer AddOn paused its bar fit because another Edit Mode layout was picked: in game untick and tick Setup › Fit action bars, then /reload.",
         _ => "",
     };
