@@ -5,7 +5,7 @@ using WoWBoxer.Layouts.Win32;
 namespace WoWBoxer.Layouts.App.ViewModels;
 
 /// <summary>
-/// "Hide the Windows taskbar while WoWBoxer runs" (Settings › Windows; off by default, owner 2026-12-22): Windows' own
+/// "Hide the Windows taskbar while WoWBoxer runs" (Setup; off by default, owner 2026-12-22): Windows' own
 /// auto-hide, so layouts get the full screen height. Changed only on the user's click (and again at the next start while
 /// the switch is on); their own state is saved first and put back on Off, when the app quits and on uninstall.
 /// </summary>

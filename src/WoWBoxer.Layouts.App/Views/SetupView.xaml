@@ -872,7 +872,19 @@
                     </StackPanel>
                 </Border>
 
-                <!-- Remove title bars: same layout Borderless flag as Settings › Window rules. Applies at once. Declared after Hover so it docks above it. -->
+                <!-- Hide the Windows taskbar: Windows' own auto-hide, this is its only switch. A Windows setting, never input. Declared after Hover so it docks above it. -->
+                <Border DockPanel.Dock="Bottom" Margin="0,10,0,0" Padding="0,10,0,0" BorderBrush="{StaticResource LineSoftBrush}" BorderThickness="0,1,0,0" DataContext="{Binding TaskbarHide}">
+                    <StackPanel>
+                        <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding Enabled}" AutomationProperties.AutomationId="HideTaskbar" AutomationProperties.Name="Hide the Windows taskbar while WoWBoxer runs"
+                                  ToolTip="Windows' own &quot;Automatically hide the taskbar&quot;, on every monitor, so layouts use the full screen height. Move the mouse to the screen edge or press the Windows key to see the taskbar. Your own setting is saved first and comes back when you turn this off, close WoWBoxer or uninstall it. Off by default. A Windows setting – nothing is sent to the game.">
+                            <TextBlock Text="Hide the Windows taskbar while WoWBoxer runs" FontSize="13" TextWrapping="Wrap" />
+                        </CheckBox>
+                        <TextBlock Margin="0,6,0,0" FontSize="11.5" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}"
+                                   Text="A Windows setting. Your own comes back when you quit." />
+                    </StackPanel>
+                </Border>
+
+                <!-- Remove title bars: same layout Borderless flag as Settings › Window rules. Applies at once. Declared after the taskbar switch so it docks above it. -->
                 <Border DockPanel.Dock="Bottom" Margin="0,10,0,0" Padding="0,10,0,0"
                         BorderBrush="{StaticResource LineSoftBrush}" BorderThickness="0,1,0,0">
                     <StackPanel>

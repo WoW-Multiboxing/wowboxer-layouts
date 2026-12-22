@@ -141,7 +141,7 @@ internal static class LayoutHotkeyCheck
         Check("one undo step", NoteShown() && vm.Current!.Options == tuned.Options && vm.Current.Slots.SequenceEqual(tuned.Slots) && Rects(vm).SequenceEqual(tunedRects), vm.OptionsDifferText);
 
         // 7) "Hide the Windows taskbar": the preset is rebuilt for the full height on both monitors' areas and comes back
-        vm.SelectedTab = AppTab.Settings;
+        vm.SelectedTab = AppTab.Setup;
         await Settle();
         vm.UseDefaultRulesCommand.Execute(null);
         await Landed(vm);
@@ -156,6 +156,7 @@ internal static class LayoutHotkeyCheck
             var full = Rects(vm);
             var bottom = vm.Windows.Max(w => WindowFinder.VisibleRectOf(w.Window.Handle).Bottom);
             Check("taskbar hidden", vm.TaskbarHide.Enabled && Sandbox.TaskbarAutoHides && vm.Monitors.All(m => m.WorkArea == m.Bounds), $"{vm.Monitors.Count} monitors");
+            SaveSetup("setup-taskbar-on.png");
             Check("full height", bottom == vm.Monitors[0].Bounds.Bottom && !full.SequenceEqual(shown) && vm.Current?.Preset == PresetKind.Side, string.Join(";", full));
             Toggle();
             await Landed(vm);
@@ -173,6 +174,9 @@ internal static class LayoutHotkeyCheck
             await Settle();
             await Landed(vm);
             Check("shown in Windows", !vm.TaskbarHide.Enabled && hide.IsChecked == false && Rects(vm).SequenceEqual(shown), $"switch {vm.TaskbarHide.Enabled}; {string.Join(";", Rects(vm))}");
+            SaveSetup("setup-taskbar-off.png");
+            vm.SelectedTab = AppTab.Settings;
+            await Settle();
             if (Find(main, "WindowsPanel") is { } windows) Save(Render(windows), Path.Combine(folder, "settings-windows.png"));
             else Check("render", false, "WindowsPanel not found");
         }

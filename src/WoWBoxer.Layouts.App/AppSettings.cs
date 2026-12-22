@@ -59,7 +59,7 @@ public sealed class AppSettings : ISupportCardSettings
     /// <summary>The note under the hover switch in Setup; off after its "Do not show again" (Settings › Windows shows it again).</summary>
     public bool ShowHoverNote { get; set; } = true;
 
-    /// <summary>Hide the Windows taskbar while WoWBoxer runs (Settings › Windows; off by default).</summary>
+    /// <summary>Hide the Windows taskbar while WoWBoxer runs (Setup; off by default).</summary>
     public bool HideTaskbar { get; set; }
     /// <summary>The user's own taskbar auto-hide state while WoWBoxer has it changed; null = nothing to put back.</summary>
     public bool? TaskbarOriginal { get; set; }

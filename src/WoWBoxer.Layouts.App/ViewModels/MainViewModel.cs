@@ -378,7 +378,7 @@ public sealed partial class MainViewModel : ObservableObject
     public StatusLog Status { get; } = new();
     public GuideViewModel Guide { get; }
     public HoverViewModel Hover { get; }
-    /// <summary>Settings › Windows: hide the Windows taskbar while WoWBoxer runs.</summary>
+    /// <summary>Setup: hide the Windows taskbar while WoWBoxer runs.</summary>
     public TaskbarViewModel TaskbarHide { get; }
 
     /// <summary>"Sound follows the main window" (Settings › Sound, the speaker on Setup).</summary>
@@ -772,7 +772,7 @@ public sealed partial class MainViewModel : ObservableObject
     public string TaskbarHint => Taskbar.AutoHides()
         ? "Your taskbar hides itself, so covering its area gives the windows the full screen."
         : CoverTaskbar
-            ? "Your taskbar is always shown and stays on top: it will cover the bottom of the windows. Turn on \"Hide the Windows taskbar while WoWBoxer runs\" (Windows, below), or switch this off."
+            ? "Your taskbar is always shown and stays on top: it will cover the bottom of the windows. Turn on \"Hide the Windows taskbar while WoWBoxer runs\" (Setup, under Your squad), or switch this off."
             : "The strip at the bottom of each monitor is your taskbar. Windows stay above it.";
 
     public AspectChoice? SelectedAspect
