@@ -96,6 +96,7 @@ public partial class App : Application
         _main.ViewModel.Performance.OnAppStart();
         if (!startInTray) _main.Show();
         _started = StartupFailure.Started = true;
+        LinkProtocol.Register();   // wowboxer:// layout links open this install (before What's new, which waits for a click)
         // Before What's new: that window waits for a click, and until then Dev would not look for a newer build.
         if (AppFlavor.IsDev)
             DevUpdates.Start(_main, _main.ViewModel.Status, version => PromptWindow.Confirm(_main, "New dev build",
@@ -121,7 +122,6 @@ public partial class App : Application
                 : "WoWBoxer Dev is open too. Both place the same WoW windows – stop or quit one of them before you press Start.");
 
         if (startProfile is not null) StartProfile(startProfile);
-        LinkProtocol.Register();   // wowboxer:// layout links open this install
         OpenLink(e.Args);
     }
 
