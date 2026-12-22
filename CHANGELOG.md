@@ -23,6 +23,14 @@ Dev build only (WoWBoxer Dev); no beta or stable yet.
   squad slot, that account is picked for that window (only where none is picked yet); otherwise pick the account in
   Your squad (▾) and use Identify to see which window is which. Names in the log are masked. `wbx names` shows what the
   AddOn saved per account.
+- **Settings › Windows** has three new switches, all off by default:
+  - **Pick the layout for my monitor setup**: WoWBoxer remembers the layout you last used with each monitor setup
+    (laptop alone, laptop at the desk …) and picks it again when Windows switches to those monitors – the same as
+    picking it yourself. A note on the map says so, with **Undo**.
+  - **Start with Windows**: WoWBoxer opens in the tray when you sign in (Windows' own start-up list, your user only).
+    Uninstalling removes it.
+  - **Start placing when a WoW client appears**: a stopped WoWBoxer starts when a new client of your squad opens. Other
+    programs, games and WoW versions are still left alone.
 
 ## Details – Unreleased (Dev)
 - Health check rules are pure and unit-tested (`HealthCheck`, `HealthCheckTests`); facts come from Config.wtf, DXGI
@@ -39,6 +47,11 @@ Dev build only (WoWBoxer Dev); no beta or stable yet.
   `slot` matches an account to a slot only where no account is picked and the account is not picked elsewhere. A
   `FileSystemWatcher` on `WTF\Account\*\SavedVariables\WoWBoxer.lua` (1.5 s debounce). Report a problem hides the
   AddOn's character names too.
+- Monitor setup key (`MonitorSetup`, tests `MonitorSetupTests`): monitor count, sizes, scaling and the primary, left to
+  right – positions left out, so moving a monitor in Windows' settings is the same setup. Judged 3 s after the last
+  display change (monitors blink while Windows wakes); at most 20 setups remembered. The switch uses the layout hotkeys'
+  path (`SwitchTo`), so it does exactly what picking the layout does. Start with Windows: `HKCU\…\Run` value
+  "WoWBoxer" / "WoWBoxer Dev" = Velopack's launcher with `--tray`.
 
 ## v0.7.8 – A thank-you to everyone who bought a coffee (unreleased)
 - **Supporter thank-you:** a slim line at the bottom of the window with everyone who supported WoWBoxer on Ko-fi in the

@@ -765,6 +765,17 @@
                             Visibility="{Binding NotInUseText, Converter={x:Static app:BoolVisibility.Instance}}">
                         <TextBlock Text="{Binding NotInUseText}" Foreground="{StaticResource ParchmentBrush}" FontSize="12" TextWrapping="Wrap" AutomationProperties.AutomationId="NotInUseNote" />
                     </Border>
+                    <!-- the layout for this monitor setup was picked by itself (Settings › Windows); Undo goes back -->
+                    <Border Style="{StaticResource TipBox}" HorizontalAlignment="Center" Margin="0,4,0,0" MaxWidth="460"
+                            Visibility="{Binding SetupNotice, Converter={x:Static app:BoolVisibility.Instance}}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="✕" Command="{Binding DismissSetupNoticeCommand}" Margin="8,0,0,0" VerticalAlignment="Top"
+                                    FontSize="12" AutomationProperties.Name="Close the note" />
+                            <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="Undo" Command="{Binding UndoSetupSwitchCommand}" Margin="10,0,0,0" VerticalAlignment="Top"
+                                    FontSize="12" AutomationProperties.AutomationId="UndoSetupSwitch" ToolTip="Back to the layout you had, and use that one with these monitors from now on" />
+                            <TextBlock Text="{Binding SetupNotice}" Foreground="{StaticResource GoldHiBrush}" FontSize="12" TextWrapping="Wrap" AutomationProperties.AutomationId="SetupNotice" />
+                        </DockPanel>
+                    </Border>
                     <!-- Auto-fit notice; ✕ closes it until its text changes -->
                     <Border Style="{StaticResource TipBox}" HorizontalAlignment="Center" Margin="0,4,0,0" MaxWidth="460"
                             Visibility="{Binding UiScaleNoticeShown, Converter={x:Static app:BoolVisibility.Instance}}">

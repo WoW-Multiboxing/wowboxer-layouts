@@ -393,6 +393,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
         LeaveCustom(switchingLayout: false);
         ApplyKind(kind);
+        RememberPicked(LayoutTarget.OfPreset(kind));
     }
     public IReadOnlyList<int> ClientCounts { get; } = Enumerable.Range(Presets.MinClients, Presets.MaxClients - Presets.MinClients + 1).ToList();
     public IReadOnlyList<WowClass> Classes { get; } = [WowClasses.Automatic, .. WowClasses.All];
@@ -491,6 +492,7 @@ public sealed partial class MainViewModel : ObservableObject
             CheckScreens();   // its monitors may be numbered differently now, or not connected
             SelectedSlotIndex = 0;
             LastProfileName = value.Name;
+            RememberPicked(LayoutTarget.OfSaved(value.Name));
             ScheduleLive();
         }
     }
@@ -1127,6 +1129,7 @@ public sealed partial class MainViewModel : ObservableObject
             _monitorCheck.Stop();
             _monitorCheck.Start();
         }
+        MonitorSetupChanged();
     }
 
     // =====================================================================================
@@ -1853,6 +1856,7 @@ public sealed partial class MainViewModel : ObservableObject
             foreach (var (h, slot) in added)
                 if (wasNotInUse.Contains(h)) Status.Ok($"Client {slot + 1} is in use again → window {slot + 1} ({Party.ElementAtOrDefault(slot)?.Title ?? $"slot {slot + 1}"}).");
                 else Status.Ok($"New WoW window → window {slot + 1} ({Party.ElementAtOrDefault(slot)?.Title ?? $"slot {slot + 1}"}).");
+            StartOnNewClient(added.Count(a => !wasNotInUse.Contains(a.Window)));
             ShowNewWindowSlots(added.Where(a => !wasNotInUse.Contains(a.Window)).ToList());
         }
         if (_firstSync) AfterFirstSwapSync();

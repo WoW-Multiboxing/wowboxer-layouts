@@ -35,7 +35,8 @@ public static class Program
             {
                 ViewModels.HoverViewModel.RestoreOnUninstall();
                 ViewModels.SoundViewModel.RestoreOnUninstall();   // and every WoW client's own mixer volume
-                ViewModels.PerformanceViewModel.RestoreOnUninstall();   // and Windows' graphics preference / Efficiency mode for WoW
+                ViewModels.PerformanceViewModel.RestoreOnUninstall();
+                ViewModels.MainViewModel.RemoveStartupOnUninstall();   // the "Start with Windows" entry   // and Windows' graphics preference / Efficiency mode for WoW
             })
             .Run();
         app = new App();

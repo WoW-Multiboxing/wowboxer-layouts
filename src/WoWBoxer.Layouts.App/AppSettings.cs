@@ -99,6 +99,15 @@ public sealed class AppSettings : ISupportCardSettings
     /// <summary>What Layout N switches to ("preset:overlay", "saved:My squad"); missing = the default, "" = nothing.</summary>
     public Dictionary<int, string> LayoutSlots { get; set; } = [];
 
+    /// <summary>Pick the layout last used with a monitor setup when Windows switches to it (Settings › Windows; off by default).</summary>
+    public bool AutoLayoutPerMonitorSetup { get; set; }
+    /// <summary>Monitor setup key (MonitorSetup.Key) → layout id ("preset:side", "saved:Desk"), the last one picked with it.</summary>
+    public Dictionary<string, string> LayoutByMonitorSetup { get; set; } = [];
+    /// <summary>The setups in <see cref="LayoutByMonitorSetup"/>, oldest first (at most 20 are kept).</summary>
+    public List<string> MonitorSetupOrder { get; set; } = [];
+    /// <summary>A stopped WoWBoxer starts placing when a new WoW client of the squad opens (Settings › Windows; off by default).</summary>
+    public bool StartPlacingWhenClientAppears { get; set; }
+
     /// <summary>Settings › Performance: keep WoW's processes out of Windows' Efficiency mode (off by default).</summary>
     public bool KeepWowOutOfEfficiency { get; set; }
     /// <summary>Settings › Performance: the client in the main slot runs at Above normal priority (off by default).</summary>
