@@ -14,6 +14,6 @@
         <Slider Margin="0,2,0,0" Minimum="0" Maximum="100" Ticks="0" SmallChange="5" LargeChange="10" Value="{Binding FollowerPercent}"
                 app:SliderCommit.Command="{Binding CommitPercentCommand}"
                 AutomationProperties.AutomationId="{Binding Tag, RelativeSource={RelativeSource AncestorType=UserControl}}" AutomationProperties.Name="Follower volume in percent of each client's own level"
-                ToolTip="The other WoW clients' level in Windows' volume mixer, as a share of each client's own level: 0 % mutes them, 100 % is their own level. The main window always plays at its own level." />
+                ToolTip="The other WoW clients' level in Windows' volume mixer, as a share of each client's own level: 0 % mutes them, 100 % is their own level. The main window has its own slider." />
     </StackPanel>
 </UserControl>
