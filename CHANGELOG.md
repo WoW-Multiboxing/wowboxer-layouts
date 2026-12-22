@@ -22,6 +22,11 @@ Dev build only (WoWBoxer Dev); no beta or stable yet.
 - Health check rules are pure and unit-tested (`HealthCheck`, `HealthCheckTests`); facts come from Config.wtf, DXGI
   (graphics cards), `HKCU\Software\Microsoft\DirectX\UserGpuPreferences`, Smart App Control's policy value
   (`HKLM\…\CI\Policy\VerifiedAndReputablePolicyState`, read only) and `GetProcessInformation(ProcessPowerThrottling)`.
+- Performance: `SetProcessInformation(ProcessPowerThrottling)` with EXECUTION_SPEED controlled and off (Off = nothing
+  controlled, Windows' default); priority via the process's priority class; graphics preference `GpuPreference=2;`
+  keeping other keys of the value (`GpuPreference`, `MainPriority`, `BackgroundFps`; tests `PerformanceTests`, and
+  `PerformanceCallsTests` on a throwaway process). Background FPS suggestion: about 120 frames shared by the background
+  clients, 30–60 in steps of 5 (2–3 clients 60, 4 → 40, 5+ → 30).
 
 ## v0.7.8 – A thank-you to everyone who bought a coffee (unreleased)
 - **Supporter thank-you:** a slim line at the bottom of the window with everyone who supported WoWBoxer on Ko-fi in the
