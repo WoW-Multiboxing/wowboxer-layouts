@@ -10,14 +10,19 @@ public static class WindowTitles
     private static readonly Dictionary<nint, (string Original, string Set)> Titles = [];
     private static readonly object Gate = new();
 
+    // Seams for the tests (the sandbox, once started, fakes every window of the test process).
+    internal static Func<nint, string, bool> SetTitle = WindowPlacer.SetTitle;
+    internal static Func<nint, string> GetTitle = WindowFinder.TitleOf;
+    internal static Func<nint, bool> Exists = WindowFinder.Exists;
+
     /// <summary>Gives the window <paramref name="title"/> (keeping its own title the first time). False when nothing changed.</summary>
     public static bool Apply(nint h, string title)
     {
         lock (Gate)
         {
             if (Titles.TryGetValue(h, out var t) && t.Set == title) return false;
-            var original = Titles.TryGetValue(h, out var known) ? known.Original : WindowFinder.TitleOf(h);
-            if (!WindowPlacer.SetTitle(h, title)) return false;
+            var original = Titles.TryGetValue(h, out var known) ? known.Original : GetTitle(h);
+            if (!SetTitle(h, title)) return false;
             Titles[h] = (original, title);
             return true;
         }
@@ -34,7 +39,7 @@ public static class WindowTitles
         }
         var count = 0;
         foreach (var (h, t) in list)
-            if (WindowFinder.Exists(h) && t.Original.Length > 0 && WindowPlacer.SetTitle(h, t.Original)) count++;
+            if (Exists(h) && t.Original.Length > 0 && SetTitle(h, t.Original)) count++;
         return count;
     }
 
