@@ -26,6 +26,8 @@ public sealed class HoverViewModel : ObservableObject
         RestoreCommand = new RelayCommand(RestoreOriginal, () => HoverSettings.NeedsRestore(_settings.HoverOriginal, _now));
         OpenGuideCommand = new RelayCommand(openGuide);
         OpenRulesCommand = new RelayCommand(() => openUrl(RulesUrl));
+        CloseNoteCommand = new RelayCommand(CloseNote);
+        HideNoteCommand = new RelayCommand(HideNote);
         CommitDelayCommand = new RelayCommand(CommitDelay);
         ResetDelayCommand = new RelayCommand(ResetDelay, () => _now.DelayMs != DefaultDelay || _delayPreview != DefaultDelay);
     }
@@ -109,6 +111,45 @@ public sealed class HoverViewModel : ObservableObject
             _settings.Save();
             OnPropertyChanged();
         }
+    }
+
+    private bool _noteClosed;
+
+    /// <summary>The note under the switch in Setup: there unless it is hidden for good, or closed since the app started.</summary>
+    public bool NoteVisible => ShowNote && !_noteClosed;
+
+    /// <summary>Settings › Windows: show the note (saved). Turning it on also brings back a note that was closed with its ✕.</summary>
+    public bool ShowNote
+    {
+        get => _settings.ShowHoverNote;
+        set
+        {
+            if (value) _noteClosed = false;
+            if (_settings.ShowHoverNote != value)
+            {
+                _settings.ShowHoverNote = value;
+                _settings.Save();
+            }
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(NoteVisible));
+        }
+    }
+
+    /// <summary>The note's ✕: hidden until the app starts again. Not saved.</summary>
+    public ICommand CloseNoteCommand { get; }
+    /// <summary>The note's "Do not show again": hidden for good (saved).</summary>
+    public ICommand HideNoteCommand { get; }
+
+    private void CloseNote()
+    {
+        _noteClosed = true;
+        OnPropertyChanged(nameof(NoteVisible));
+    }
+
+    private void HideNote()
+    {
+        ShowNote = false;
+        _status.Info("The hover to activate note is hidden. Settings › Windows can show it again.");
     }
 
     public string OriginalText => _settings.HoverOriginal is { } o

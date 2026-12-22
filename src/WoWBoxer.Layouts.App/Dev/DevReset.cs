@@ -23,6 +23,7 @@ public static class DevReset
         "lastSeenVersion",          // What's new
         "lastTab",                  // a new install opens on Setup
         "dismissedUiScaleNotice",   // the closed UI Scale note
+        "showHoverNote",            // the hidden note under the hover switch
         "appOpenCount", "squadStarted", "supporterAckAt", "supporterAckAtOpen", "supporterHideDays", "supporterHideOpens",   // the Ko-fi card
     ];
 
