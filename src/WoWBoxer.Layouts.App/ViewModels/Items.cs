@@ -103,6 +103,9 @@ public sealed class PartyMember : ObservableObject
             value = value.Trim();
             if (!Set(ref _name, value)) return;
             OnPropertyChanged(nameof(Title));
+            OnPropertyChanged(nameof(EffectiveName));
+            OnPropertyChanged(nameof(Placeholder));
+            OnPropertyChanged(nameof(PlaceholderFromAddon));
             NameChanged?.Invoke(Index, value);
         }
     }
@@ -115,13 +118,49 @@ public sealed class PartyMember : ObservableObject
             value ??= WowClasses.Automatic;
             if (!Set(ref _class, value)) return;
             OnPropertyChanged(nameof(ClassBrush));
+            OnPropertyChanged(nameof(EffectiveClass));
             OnPropertyChanged(nameof(Title));
             ClassChanged?.Invoke(Index, value);
         }
     }
 
-    public Brush ClassBrush => _class.Brush;
-    public string Title => _name.Length > 0 ? _name : Role == "Main" ? "Main" : $"Follower {FollowerNumber}";
+    /// <summary>The class colour: the one picked by hand, else the AddOn's, else neutral.</summary>
+    public Brush ClassBrush => _class == WowClasses.Automatic && _addonClass is { } a ? a.Brush : _class.Brush;
+    public string Title => EffectiveName.Length > 0 ? EffectiveName : Role == "Main" ? "Main" : $"Follower {FollowerNumber}";
+
+    // ---------- from the WoWBoxer AddOn (read-only; a name or class typed by hand always wins) ----------
+
+    private BridgeCharacter? _addon;
+    private WowClass? _addonClass;
+
+    /// <summary>The character the WoWBoxer AddOn saw last on this slot's WoW account (null = none).</summary>
+    public BridgeCharacter? Addon => _addon;
+
+    /// <summary>The name typed by hand, else the AddOn's.</summary>
+    public string EffectiveName => _name.Length > 0 ? _name : _addon?.Name ?? "";
+
+    /// <summary>The class picked by hand, else the AddOn's (null = unknown).</summary>
+    public WowClass? EffectiveClass => _class != WowClasses.Automatic ? _class : _addonClass;
+
+    /// <summary>The empty name box shows this: the AddOn's character with its level, else "Main" / "Follower 1".</summary>
+    public string Placeholder => _name.Length == 0 && _addon is { } a ? (a.Level is { } l ? $"{a.Name}  ·  {l}" : a.Name) : Title;
+
+    /// <summary>The placeholder is a real name from the AddOn (drawn in the class colour, not faint).</summary>
+    public bool PlaceholderFromAddon => _name.Length == 0 && _addon is not null;
+
+    public string AddonText => _addon is { } a
+        ? $"From the WoWBoxer AddOn: {a.Name} – {a.Realm}{(a.Level is { } l ? $", level {l}" : "")}{(_addonClass is { } c ? $" {c.Name}" : "")}. Saved at the last logout or /reload. A name or class you set here wins."
+        : "";
+
+    /// <summary>Sets the AddOn's character for this row (null = none).</summary>
+    public void SetAddon(BridgeCharacter? character)
+    {
+        if (Equals(_addon, character)) return;
+        _addon = character;
+        _addonClass = WowClasses.FromToken(character?.Class);
+        foreach (var p in new[] { nameof(Addon), nameof(EffectiveName), nameof(EffectiveClass), nameof(Placeholder), nameof(PlaceholderFromAddon), nameof(AddonText), nameof(ClassBrush), nameof(Title) })
+            OnPropertyChanged(p);
+    }
 
     /// <summary>The WoW account folder this slot plays on (local setting, never in shared layouts).</summary>
     public string Account
@@ -249,7 +288,7 @@ public sealed class PartyMember : ObservableObject
         _name = name;
         _class = cls;
         _account = account;
-        foreach (var p in new[] { nameof(Name), nameof(Class), nameof(ClassBrush), nameof(Title), nameof(Account), nameof(Hint), nameof(HintText) }) OnPropertyChanged(p);
+        foreach (var p in new[] { nameof(Name), nameof(Class), nameof(ClassBrush), nameof(Title), nameof(Account), nameof(Hint), nameof(HintText), nameof(EffectiveName), nameof(EffectiveClass), nameof(Placeholder), nameof(PlaceholderFromAddon) }) OnPropertyChanged(p);
     }
 }
 

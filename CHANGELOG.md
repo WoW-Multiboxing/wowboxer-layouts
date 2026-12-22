@@ -17,6 +17,12 @@ Dev build only (WoWBoxer Dev); no beta or stable yet.
   - **Main client priority Above normal**: the client in the main slot; follows every swap; the others keep their own.
   - **Use the high-performance graphics card for WoW** (only shown with two or more graphics cards): Windows' own
     graphics preference for the WoW exes, the old value kept.
+- **Names, classes and levels from the WoWBoxer AddOn**: each row in Your squad shows the character the AddOn saw last
+  on that row's WoW account – name in its class colour, with its level – as soon as you log out or /reload (WoWBoxer
+  watches the AddOn's file). A name or class you set yourself always wins. When the AddOn tells WoWBoxer a character's
+  squad slot, that account is picked for that window (only where none is picked yet); otherwise pick the account in
+  Your squad (▾) and use Identify to see which window is which. Names in the log are masked. `wbx names` shows what the
+  AddOn saved per account.
 
 ## Details – Unreleased (Dev)
 - Health check rules are pure and unit-tested (`HealthCheck`, `HealthCheckTests`); facts come from Config.wtf, DXGI
@@ -27,6 +33,12 @@ Dev build only (WoWBoxer Dev); no beta or stable yet.
   keeping other keys of the value (`GpuPreference`, `MainPriority`, `BackgroundFps`; tests `PerformanceTests`, and
   `PerformanceCallsTests` on a throwaway process). Background FPS suggestion: about 120 frames shared by the background
   clients, 30–60 in steps of 5 (2–3 clients 60, 4 → 40, 5+ → 30).
+- AddOn bridge reader (`BridgeCharacters`, tests `BridgeCharactersTests` with made-up fixtures): reads the AddOn's
+  version 1 (`character`, `realm`, `class`, `level`, `savedAt`, optional `slot`) and the QoL contract (`v`, `updated`,
+  `chars["Name-Realm"]`, `last`), read-only and shared (never locks the file for WoW); a cut-off file reads as nothing.
+  `slot` matches an account to a slot only where no account is picked and the account is not picked elsewhere. A
+  `FileSystemWatcher` on `WTF\Account\*\SavedVariables\WoWBoxer.lua` (1.5 s debounce). Report a problem hides the
+  AddOn's character names too.
 
 ## v0.7.8 – A thank-you to everyone who bought a coffee (unreleased)
 - **Supporter thank-you:** a slim line at the bottom of the window with everyone who supported WoWBoxer on Ko-fi in the

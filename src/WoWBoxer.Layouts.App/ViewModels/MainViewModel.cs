@@ -2127,6 +2127,7 @@ public sealed partial class MainViewModel : ObservableObject
             Party[i].Load(slot.Name ?? "", WowClasses.Find(slot.Class) ?? WowClasses.Automatic, i < _settings.Accounts.Count ? _settings.Accounts[i] : "");
             Party[i].LoadCombatRole(slot.CombatRole?.ToString() ?? "");
         }
+        ApplyAddonToRows();
         UpdatePartyWindows();
     }
 
@@ -2144,8 +2145,10 @@ public sealed partial class MainViewModel : ObservableObject
             WowAccounts = [];
         }
         ReadBarSetup();
+        ReadBridge();   // names, classes and levels from the WoWBoxer AddOn
         Party.Clear();   // rebuild rows with the new lists
         RefreshParty();
+        ApplyBridge();
     }
 
     private void EditSlotAt(int index, Func<LayoutSlot, LayoutSlot> change)
@@ -2407,6 +2410,7 @@ public sealed partial class MainViewModel : ObservableObject
         while (_settings.Accounts.Count <= index) _settings.Accounts.Add("");
         _settings.Accounts[index] = account.Trim();
         _settings.Save();
+        ApplyAddonToRows();
         UpdatePartyWindows();
         OnPropertyChanged(nameof(BarFit));   // another account may have other bars on
         OnPropertyChanged(nameof(LayoutAdvice));
@@ -2622,7 +2626,8 @@ public sealed partial class MainViewModel : ObservableObject
         [Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)],
         [Environment.UserName],
         [.. WowAccounts.Select(a => a.Name), .. _settings.Accounts.Where(a => a.Length > 0)],
-        [.. WowAccounts.SelectMany(a => a.Characters.Select(c => c.Name)), .. Current?.Slots.Select(s => s.Name ?? "") ?? [], .. Party.Select(p => p.Name)]);
+        [.. WowAccounts.SelectMany(a => a.Characters.Select(c => c.Name)), .. Current?.Slots.Select(s => s.Name ?? "") ?? [], .. Party.Select(p => p.Name),
+         .. _bridge.Values.SelectMany(b => b.Characters.Select(c => c.Name))]);
 
     /// <summary>The short report: version, Windows, layout, monitors, windows, action bar, hover, the last 50 log lines – redacted.</summary>
     public string BuildReport()

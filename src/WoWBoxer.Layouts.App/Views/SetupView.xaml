@@ -270,6 +270,9 @@
                     <TextBlock FontSize="11" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis" Text="{Binding HintText}"
                                ToolTip="A hint from the WTF folder (the character folder WoW wrote last) – not a fact" />
                 </DockPanel>
+                <TextBlock Margin="2,3,0,0" FontSize="11" Foreground="{StaticResource OkBrush}" TextWrapping="Wrap" DataContext="{Binding SelectedMember}" Text="{Binding AddonText}"
+                           AutomationProperties.AutomationId="RowAddonText"
+                           Visibility="{Binding PlaceholderFromAddon, Converter={x:Static app:BoolVisibility.Instance}}" />
                 <DockPanel Margin="0,8,0,0">
                     <Button DockPanel.Dock="Right" Content="Identify" Command="{Binding SelectedMember.Identify}" Padding="10,3" FontSize="12"
                             ToolTip="Show this slot's number on its WoW window for a few seconds" />
@@ -944,11 +947,24 @@
                                 <!-- name (optional) -->
                                 <Grid Grid.Column="2" VerticalAlignment="Center">
                                     <TextBox x:Name="NameBox" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" FontFamily="{StaticResource DisplayFont}" Foreground="{Binding ClassBrush}" Padding="6,3"
-                                             AutomationProperties.Name="Character name" ToolTip="The character playing in this slot (optional). Press Enter to save." />
+                                             AutomationProperties.Name="Character name" ToolTip="The character playing in this slot (optional). Press Enter to save. Empty: the name from the WoWBoxer AddOn, when it has one." />
                                     <!-- placeholder ("Main", "Follower 1"): hidden as soon as the box has text, not only once the name is saved -->
-                                    <TextBlock Text="{Binding Title}" IsHitTestVisible="False" Margin="9,0,0,0" VerticalAlignment="Center" Foreground="#80A79F8A"
-                                               FontFamily="{StaticResource DisplayFont}"
-                                               Visibility="{Binding Text, ElementName=NameBox, Converter={x:Static app:BoolVisibility.Instance}, ConverterParameter=not}" />
+                                    <TextBlock Text="{Binding Placeholder}" IsHitTestVisible="False" Margin="9,0,0,0" VerticalAlignment="Center"
+                                               FontFamily="{StaticResource DisplayFont}" AutomationProperties.AutomationId="RowPlaceholder"
+                                               Visibility="{Binding Text, ElementName=NameBox, Converter={x:Static app:BoolVisibility.Instance}, ConverterParameter=not}">
+                                        <!-- a name from the WoWBoxer AddOn is drawn in its class colour; "Main" / "Follower 1" stay faint -->
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="#80A79F8A" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding PlaceholderFromAddon}" Value="True">
+                                                        <Setter Property="Foreground" Value="{Binding ClassBrush}" />
+                                                        <Setter Property="Opacity" Value="0.9" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
                                     <!-- window swap: this client sits in the main slot (or another slot) right now -->
                                     <Border HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,5,0" CornerRadius="3" Padding="5,0,5,1" IsHitTestVisible="False"
                                             Background="{StaticResource GoldHiBrush}" Visibility="{Binding InMainSlot, Converter={x:Static app:BoolVisibility.Instance}}"

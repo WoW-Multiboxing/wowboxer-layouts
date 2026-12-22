@@ -46,6 +46,7 @@ internal sealed class CliOptions
           wbx bars       which action bars each account has on and the UI Scale that fits them all (reads files only)
           wbx health     the Health check: display mode, admin rights, scaling, Smart App Control, background FPS,
                          Efficiency mode, graphics cards (reads only)
+          wbx names      what the WoWBoxer AddOn saved per WoW account: character, class, level, squad slot (names masked; reads only)
           wbx snap       save a picture of what each WoW window shows (read-only): wbx snap [--out FOLDER]
           wbx audio      the WoW clients in Windows' volume mixer (read-only); --rounds N tests "sound follows the main
                          window" N times through the clients and puts every level back

@@ -64,6 +64,7 @@ try
         "swaptest" => await SwapTest.RunAsync(options, log),
         "bars" => Commands.Bars(options, log),
         "health" => Commands.Health(log),
+        "names" => Commands.Names(options, log),
         "layout" => Commands.Layout(options, log),
         _ => throw new UsageException($"Unknown command \"{options.Command}\"."),
     };

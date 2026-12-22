@@ -14,6 +14,28 @@ internal static class Commands
 
     /// <summary>Show monitors, the planned slots and the open WoW windows. Moves nothing.</summary>
     /// <summary>The app's Health check without the app (read-only; no action-bar row, that needs a layout).</summary>
+    /// <summary>The WoWBoxer AddOn's bridge per account of the game's install, names masked (read-only).</summary>
+    public static int Names(CliOptions o, Log log)
+    {
+        if (GameInstall.FolderOf(GameInstall.FindExe(null, o.Game ?? WowGame.Forever)) is not { } folder)
+        {
+            log.Warn("WoW install not found.");
+            return 1;
+        }
+        foreach (var account in WtfInfo.Read(folder))
+        {
+            var path = BridgeCharacters.PathFor(folder, account.Name);
+            var info = File.Exists(path) ? BridgeCharacters.Read(File.ReadAllText(path)) : null;
+            if (info?.Last is not { } c)
+            {
+                log.Info($"{LogMask.Name(account.Name)}: no bridge (AddOn not installed here, or never logged out / reloaded with it)");
+                continue;
+            }
+            log.Info($"{LogMask.Name(account.Name)}: last {LogMask.Name(c.Name)} {c.Class ?? "?"} level {c.Level?.ToString() ?? "?"} slot {c.Slot?.ToString() ?? "-"} · {info.Characters.Count} character(s) · saved {DateTimeOffset.FromUnixTimeSeconds(Math.Max(info.SavedAt, c.SeenAt)).LocalDateTime:yyyy-MM-dd HH:mm}");
+        }
+        return 0;
+    }
+
     public static int Health(Log log)
     {
         var clients = SystemFacts.WowClients();
