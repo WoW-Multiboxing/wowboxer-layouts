@@ -402,7 +402,7 @@
                                         <StackPanel>
                                             <Grid>
                                                 <Border Height="48" CornerRadius="4" Background="#05070B" BorderBrush="#3A4560" BorderThickness="1" ClipToBounds="True">
-                                                    <c:LayoutCanvas Compact="True" Profile="{Binding Preview}" Monitors="{Binding Monitors}" Screens="{Binding Screens}" IsHitTestVisible="False" />
+                                                    <c:LayoutCanvas Compact="True" Profile="{Binding Preview}" Monitors="{Binding Monitors}" Screens="{Binding Screens}" SlotLabels="{Binding DataContext.SlotLabels, RelativeSource={RelativeSource AncestorType=ItemsControl}}" IsHitTestVisible="False" />
                                                 </Border>
                                                 <Grid Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-6,-6,0"
                                                       Visibility="{Binding IsSelected, Converter={x:Static app:BoolVisibility.Instance}}">
