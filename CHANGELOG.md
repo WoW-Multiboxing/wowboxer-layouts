@@ -84,6 +84,7 @@ Dev build only (WoWBoxer Dev); no beta or stable yet.
 - **About › Supporters** has the same names as a list.
 - The names come from wowboxer.com, at most once a day, together with the community links. Nothing is sent, and the same
   switch (Check for updates) turns it off.
+- **The coffee buttons name no amount any more:** they just say **Buy me a coffee**. You choose on Ko-fi.
 
 ## Details – v0.7.8
 - `links.json` has a new optional key `kofiSupporters` (https on wowboxer.com only, no compiled-in value). The file:
@@ -298,7 +299,7 @@ Everything from the 0.7.2 and 0.7.3 betas (below), for everyone:
     banner above Setup's footer when the app has been installed for 7 days **and** a squad has come up complete 5 times
     – only while nothing is being opened or placed, never as a pop-up, and it never takes focus.
     It stays on screen until you close it with the **✕** at its top right (or Esc): then it rests for 30 days, or 90
-    days after **Buy me a coffee (5 €)** / **Continue in browser**. There is no "don't show again".
+    days after **Buy me a coffee** / **Continue in browser**. There is no "don't show again".
   - `links.json` may carry `"kofi"` (https on ko-fi.com only); the compiled-in link is used without it.
   - For testing, WoWBoxer Dev always shows the card at start (and `--demo --support-card`); the website's screenshot
     set has the card (`support-card.png`).

@@ -106,7 +106,7 @@ internal static class Screenshots
         // 4c) The Ko-fi card in Setup (forced here; in normal use it shows every start after the first complete squad)
         vm.SelectedSlotIndex = -1;
         vm.Support.TryShow(idle: true, forced: true);
-        await Snap("support-card", "Support WoWBoxer on Ko-fi", "WoWBoxer Setup with the red-outlined support card above the footer: Keep WoWBoxer free and updated, a Buy me a coffee (5 €) button that opens Ko-fi inside WoWBoxer, Continue in browser, I've already supported WoWBoxer, Not now and a close cross. The red Support button in the title bar and the heart in the status bar open Ko-fi too.",
+        await Snap("support-card", "Support WoWBoxer on Ko-fi", "WoWBoxer Setup with the red-outlined support card above the footer: Keep WoWBoxer free and updated, a Buy me a coffee button that opens Ko-fi inside WoWBoxer, Continue in browser, I've already supported WoWBoxer, Not now and a close cross. The red Support button in the title bar and the heart in the status bar open Ko-fi too.",
             "Free and open source, no paid features – a calm card you can close in one click, and a Support button that opens Ko-fi right in the app.");
         vm.SupportCloseCommand.Execute(null);   // the next shots are without it
 
