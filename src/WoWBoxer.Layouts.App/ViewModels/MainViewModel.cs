@@ -2510,8 +2510,8 @@ public sealed partial class MainViewModel : ObservableObject
 
     private SquadPlan? Plan()
     {
+        RefreshMonitors();   // first: a changed work area may rebuild the layout
         if (Placed is not { } placed) return null;
-        RefreshMonitors();
         var plan = _lastPlan = new SquadPlan(placed, Monitors, RenameWindows && placed.Slots.Any(s => s.Name is { Length: > 0 })) { NoOnTop = _onTopReleased, TitleFor = TitleFor };
         if (!_paused) plan.SyncTopology(Status, Windows.Select(w => InstallOf(w.Window)));   // the Team Screen's monitor data (files only)
         return plan;
