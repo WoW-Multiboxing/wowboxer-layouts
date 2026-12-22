@@ -1,6 +1,7 @@
 # Changelog
 
-## v0.7.8 – A thank-you to everyone who bought a coffee (unreleased)
+<<<<<<< HEAD
+## v0.7.8 – A thank-you to everyone who bought a coffee (2026-12-22)
 - **Supporter thank-you:** a slim line at the bottom of the window with everyone who supported WoWBoxer on Ko-fi in the
   last 14 days – every name, all the same size, no amounts. It rolls by slowly and stops while the mouse is over it. With
   animations off (in Windows or in WoWBoxer) one name at a time fades in instead. Empty list, no line.
@@ -22,6 +23,9 @@
 - For looking at it without the website: `WoWBoxer.exe --demo --supporters FILE`.
 
 ## v0.7.7 – Maximise a window, clearer AddOn hints, WoWBoxer always opens (unreleased)
+=======
+## v0.7.7 – Maximise a window, clearer AddOn hints, WoWBoxer always opens (2026-12-22)
+>>>>>>> fix/help-2026-12-15
 Fixes for what you reported on Discord:
 
 - **Maximise a small window to see it full screen** – WoWBoxer leaves it alone, also when it floats on top. Restore it
