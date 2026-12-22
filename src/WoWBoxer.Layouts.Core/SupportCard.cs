@@ -84,7 +84,7 @@ public sealed class SupportCard(ISupportCardSettings settings, Func<DateTime> ut
         return true;
     }
 
-    /// <summary>"Buy me a coffee (5 €)" or "Continue in browser": opens Ko-fi (with <paramref name="open"/>, else the
+    /// <summary>"Buy me a coffee" or "Continue in browser": opens Ko-fi (with <paramref name="open"/>, else the
     /// constructor's opener) and closes the card for this start only – it is not taken as support.</summary>
     public void Coffee(string url, Action<string>? open = null)
     {

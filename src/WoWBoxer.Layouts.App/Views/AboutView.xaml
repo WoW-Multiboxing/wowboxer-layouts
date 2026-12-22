@@ -49,7 +49,7 @@
                         <TextBlock Style="{StaticResource Body}" Margin="0,8,0,0" TextAlignment="Center"
                                    Text="WoWBoxer is free and open source – no paid features. Every WoW patch means a new round of testing and fixes, and the domain and code signing cost real money. If WoWBoxer saved you an evening, a coffee keeps it going." />
                         <Button Margin="0,12,0,0" HorizontalAlignment="Center" Command="{Binding OpenKofiCommand}"
-                                AutomationProperties.AutomationId="AboutKofi" AutomationProperties.Name="Buy me a coffee, 5 euro – opens Ko-fi in WoWBoxer"
+                                AutomationProperties.AutomationId="AboutKofi" AutomationProperties.Name="Buy me a coffee – opens Ko-fi in WoWBoxer"
                                 ToolTip="Opens Ko-fi right here in WoWBoxer – pick your coffees and pay by card or PayPal.">
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                             <Viewbox Width="16" Height="16" Margin="0,0,9,0" VerticalAlignment="Center">
@@ -59,7 +59,7 @@
                                     <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M7.6,2.8 C6.6,4.2 8.6,5.2 7.6,6.8 M11.6,2.8 C10.6,4.2 12.6,5.2 11.6,6.8" />
                                 </Canvas>
                             </Viewbox>
-                            <TextBlock Text="Buy me a coffee (5 €)" VerticalAlignment="Center" />
+                            <TextBlock Text="Buy me a coffee" VerticalAlignment="Center" />
                         </StackPanel>
                         </Button>
                         <Button Style="{StaticResource LinkButton}" HorizontalAlignment="Center" Margin="0,8,0,0" FontSize="12" Content="Continue in browser ↗"
