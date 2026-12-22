@@ -155,6 +155,108 @@ public class SoundFollowTests
         Assert.False(mixer.Of(11).Muted);
     }
 
+    [Theory]
+    [InlineData(100, 0.8f, false)]   // its own level
+    [InlineData(50, 0.4f, false)]
+    [InlineData(5, 0.04f, false)]
+    [InlineData(0, 0.8f, true)]      // muted, the level stays for later
+    [InlineData(150, 0.8f, false)]   // clamped
+    [InlineData(-5, 0.8f, true)]
+    public void The_main_slider_sets_only_the_client_that_plays(int main, float volume, bool muted)
+    {
+        var (mixer, follower, originals) = Squad();
+
+        follower.Update(mixer, 11, Clients, 25, main);
+
+        Assert.Equal(volume, mixer.Of(11).Volume, 3);
+        Assert.Equal(muted, mixer.Of(11).Muted);
+        Assert.Equal(0.2f, mixer.Of(12).Volume, 3);
+        Assert.Equal(0.2f, mixer.Of(13).Volume, 3);
+        Assert.Equal(new AudioState(0.5f, false), mixer.Of(99));
+        Assert.Equal(new AudioState(0.8f, false), originals[SoundFollower.Key(Exe)]);
+    }
+
+    [Theory]
+    [InlineData(100, "Main window: 100 %")]
+    [InlineData(35, "Main window: 35 %")]
+    [InlineData(0, "Main window: 0 % – muted")]
+    public void The_main_slider_says_its_value(int percent, string text) => Assert.Equal(text, SoundFollower.MainLabel(percent));
+
+    [Fact]
+    public void Moving_only_the_main_slider_applies_at_once_and_an_unchanged_one_writes_nothing()
+    {
+        var (mixer, follower, _) = Squad();
+        follower.Update(mixer, 11, Clients, 0);
+        var writes = mixer.Writes;
+
+        follower.Update(mixer, 11, Clients, 0, 50);
+        Assert.Equal(writes + 1, mixer.Writes);
+        Assert.Equal(0.4f, mixer.Of(11).Volume, 3);
+
+        follower.Update(mixer, 11, Clients, 0, 50);
+        Assert.Equal(writes + 1, mixer.Writes);
+    }
+
+    [Fact]
+    public void The_main_level_moves_along_with_every_swap()
+    {
+        var (mixer, follower, _) = Squad();
+        foreach (var main in new uint[] { 12, 13, 11, 13 })
+        {
+            follower.Update(mixer, main, Clients, 25, 50);
+            Assert.All(Clients.Keys, p => Assert.Equal(p == main ? 0.4f : 0.2f, mixer.Of(p).Volume, 3));
+        }
+    }
+
+    [Fact]
+    public void Turned_down_and_up_again_the_own_level_does_not_drift_and_restore_puts_it_back()
+    {
+        var (mixer, follower, originals) = Squad();
+        foreach (var main in new[] { 100, 50, 5, 0, 35, 100, 0, 20 })
+        {
+            follower.Update(mixer, 11, Clients, 0, main);
+            follower.Update(mixer, 11, Clients, 0, main);   // the next tick
+            Assert.Equal(new AudioState(0.8f, false), originals[SoundFollower.Key(Exe)]);
+        }
+
+        follower.Restore(mixer, pid => Clients.GetValueOrDefault(pid, @"C:\Discord\Discord.exe"));
+
+        Assert.All(Clients.Keys, p => Assert.Equal(new AudioState(0.8f, false), mixer.Of(p)));
+        Assert.Equal(new AudioState(0.5f, false), mixer.Of(99));
+        Assert.Empty(originals);
+    }
+
+    [Fact]
+    public void A_level_set_by_hand_while_the_main_is_turned_down_does_not_become_its_own_level()
+    {
+        var (mixer, follower, originals) = Squad();
+        follower.Update(mixer, 11, Clients, 0, 50);
+        mixer.Put(11, new AudioState(0.6f, false));
+
+        follower.Update(mixer, 11, Clients, 0, 50);
+        Assert.Equal(0.6f, mixer.Of(11).Volume, 3);           // left alone until something changes
+        follower.Update(mixer, 11, Clients, 0, 100);          // the slider back up: still not the own level
+
+        Assert.Equal(0.8f, mixer.Of(11).Volume, 3);
+        Assert.Equal(0.8f, originals[SoundFollower.Key(Exe)].Volume, 3);
+    }
+
+    [Fact]
+    public void The_main_level_is_kept_in_the_settings_like_the_followers_and_starts_at_100()
+    {
+        // the app project is Windows-only UI; its source is read, as in DevResetTests
+        var app = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Here())!, "..", "..", "src", "WoWBoxer.Layouts.App"));
+        var settings = File.ReadAllText(Path.Combine(app, "AppSettings.cs"));
+        var vm = File.ReadAllText(Path.Combine(app, "ViewModels", "SoundViewModel.cs"));
+        Assert.Contains("public int SoundMainPercent { get; set; } = SoundFollower.DefaultMainPercent;", settings);
+        Assert.Equal(100, SoundFollower.DefaultMainPercent);
+        Assert.Contains("_mainPercent = Math.Clamp(settings.SoundMainPercent, 0, 100);", vm);
+        Assert.Contains("_settings.SoundMainPercent = _mainPercent;", vm);
+        Assert.Contains("squad.Clients, _percent, _mainPercent);", vm);
+    }
+
+    private static string Here([System.Runtime.CompilerServices.CallerFilePath] string here = "") => here;
+
     [Fact]
     public void After_slider_moves_and_swaps_restore_puts_every_original_level_and_mute_back()
     {

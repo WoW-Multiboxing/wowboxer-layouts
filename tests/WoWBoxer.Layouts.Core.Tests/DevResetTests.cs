@@ -20,7 +20,7 @@ public class DevResetTests
         // the user's own choices
         "renameWindows", "streamerTitles", "checkForUpdates", "updateChannel", "experimental", "startPlacingOnOpen", "animations",
         "useFewerResourcesInTray", "autoFitActionBar", "showSlotOnNewWindows", "showSupporterThanks", "minimizeNotInUse",
-        "restoreHoverOnExit", "turnHoverOffOnExit", "soundFollows", "soundMode", "soundFollowerPercent", "advancedEditing",
+        "restoreHoverOnExit", "turnHoverOffOnExit", "soundFollows", "soundMode", "soundFollowerPercent", "soundMainPercent", "advancedEditing",
         "swapOnDropAdvanced", "snapEnabled", "showGrid", "lockAspect", "fillGap", "fillArrangement", "fillRows", "fillColumns",
         "fillByNumber", "fillAreaPercent", "startPlacingWhenClientAppears", "previewClients", "previewLeft", "previewTop",
         "keepWowOutOfEfficiency", "mainClientAboveNormal", "highPerformanceGpu",

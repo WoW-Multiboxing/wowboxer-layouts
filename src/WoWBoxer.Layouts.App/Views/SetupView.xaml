@@ -896,7 +896,8 @@
                             </ToggleButton>
                             <TextBlock Text="Sound follows the main window" FontSize="13" VerticalAlignment="Center" />
                         </DockPanel>
-                        <!-- the follower volume slides open under the toggle while it is on (same control and value as in Settings) -->
+                        <!-- the two volumes slide open under the toggle while it is on (same controls and values as in Settings) -->
+                        <views:MainVolume Tag="SoundMainPercentSetup" Margin="36,6,4,0" />
                         <views:FollowerVolume Tag="SoundFollowerPercentSetup" Margin="36,6,4,0" />
                         <TextBlock Margin="36,4,0,0" FontSize="11.5" TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" Text="{Binding StatusText}"
                                    Visibility="{Binding Enabled, Converter={x:Static app:BoolVisibility.Instance}}" />

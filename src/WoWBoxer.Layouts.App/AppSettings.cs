@@ -62,6 +62,8 @@ public sealed class AppSettings : ISupportCardSettings
     public SoundFollowMode SoundMode { get; set; } = SoundFollowMode.MainSlot;
     /// <summary>The other clients' level in % of their normal level; 0 = muted.</summary>
     public int SoundFollowerPercent { get; set; } = SoundFollower.DefaultFollowerPercent;
+    /// <summary>The level of the client that plays, in % of its normal level; 100 = its own level, 0 = muted.</summary>
+    public int SoundMainPercent { get; set; } = SoundFollower.DefaultMainPercent;
     /// <summary>Each client exe's mixer level and mute from before WoWBoxer changed it (lower-case exe path); put back when sound following ends.</summary>
     public Dictionary<string, AudioState> SoundOriginals { get; set; } = [];
 

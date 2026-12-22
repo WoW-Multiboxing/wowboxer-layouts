@@ -34,7 +34,7 @@ public interface IAudioMixer
 
 /// <summary>
 /// "Sound follows the main window" (owner, 2026-11-10): the WoW client in the main slot (or the active one) plays at its
-/// normal level, the other WoW clients are muted or turned down to a percentage of their normal level. Only Windows'
+/// normal level (or the share of it the main window slider says; 0 % mutes it), the other WoW clients are muted or turned down to a percentage of their normal level. Only Windows'
 /// volume mixer changes – nothing is sent to the game – and only for the WoW client processes it is given; every other
 /// program's sound is left alone.
 /// <para>
@@ -48,6 +48,8 @@ public interface IAudioMixer
 public sealed class SoundFollower(Dictionary<string, AudioState> originals, Action? saveOriginals = null)
 {
     public const int DefaultFollowerPercent = 0;
+    /// <summary>The main window plays at its own level.</summary>
+    public const int DefaultMainPercent = 100;
 
     /// <summary>Normal level per client exe (lower case), from before WoWBoxer changed it. Shared with the settings.</summary>
     public Dictionary<string, AudioState> Originals => originals;
@@ -55,37 +57,46 @@ public sealed class SoundFollower(Dictionary<string, AudioState> originals, Acti
     private readonly Dictionary<string, AudioState> _written = [];
     private uint? _lastLoud;
     private int _lastPercent = -1;
+    private int _lastMainPercent = -1;
     private HashSet<uint> _lastClients = [];
 
-    /// <summary>What a client's session should be: the loud one at its normal level (unmuted), the others muted (0 %) or at a share of it.</summary>
-    public static AudioState Target(AudioState normal, bool loud, int followerPercent)
+    /// <summary>What a client's session should be: a share of its normal level – <paramref name="mainPercent"/> for the loud one, <paramref name="followerPercent"/> for the others; 0 % = muted.</summary>
+    public static AudioState Target(AudioState normal, bool loud, int followerPercent, int mainPercent = DefaultMainPercent)
     {
-        if (loud) return new AudioState(normal.Volume, false);
-        var percent = Math.Clamp(followerPercent, 0, 100);
+        var percent = Math.Clamp(loud ? mainPercent : followerPercent, 0, 100);
         return percent == 0 ? new AudioState(normal.Volume, true) : new AudioState(normal.Volume * percent / 100f, false);
     }
 
     /// <summary>The follower slider's caption: "Followers: 0 % – muted" or "Followers: 35 %".</summary>
-    public static string FollowerLabel(int followerPercent)
+    public static string FollowerLabel(int followerPercent) => Label("Followers", followerPercent);
+
+    /// <summary>The main window slider's caption: "Main window: 100 %" or "Main window: 0 % – muted".</summary>
+    public static string MainLabel(int mainPercent) => Label("Main window", mainPercent);
+
+    private static string Label(string who, int percent)
     {
-        var p = Math.Clamp(followerPercent, 0, 100);
-        return p == 0 ? "Followers: 0 % – muted" : $"Followers: {p} %";
+        var p = Math.Clamp(percent, 0, 100);
+        return p == 0 ? $"{who}: 0 % – muted" : $"{who}: {p} %";
     }
 
     public static string Key(string exePath) => exePath.Trim().ToLowerInvariant();
 
     /// <summary>
-    /// Brings the mixer in line: <paramref name="loudPid"/> plays, the other <paramref name="clients"/> (pid → exe) follow
-    /// <paramref name="followerPercent"/>. All sessions are written when the loud client, the percentage or the set of
+    /// Brings the mixer in line: <paramref name="loudPid"/> plays at <paramref name="mainPercent"/>, the other <paramref name="clients"/> (pid → exe) follow
+    /// <paramref name="followerPercent"/>. All sessions are written when the loud client, a percentage or the set of
     /// clients changed (a swap, a new or closed window); otherwise only sessions that appeared since (a client gets one
     /// when it first plays a sound) – so a follower the user unmuted by hand is not muted again every second.
-    /// A change the user made to the loud client in the mixer becomes its normal level. Returns the sessions written.
+    /// A change the user made to the loud client in the mixer becomes its normal level – only while it plays at 100 %: at a
+    /// lower share the level in the mixer is WoWBoxer's, and turning it up to a new "own level" could end far too loud.
+    /// Returns the sessions written.
     /// </summary>
-    public int Update(IAudioMixer mixer, uint? loudPid, IReadOnlyDictionary<uint, string> clients, int followerPercent)
+    public int Update(IAudioMixer mixer, uint? loudPid, IReadOnlyDictionary<uint, string> clients, int followerPercent, int mainPercent = DefaultMainPercent)
     {
-        var all = loudPid != _lastLoud || followerPercent != _lastPercent || !_lastClients.SetEquals(clients.Keys);
+        var ownLevel = _lastMainPercent >= 100;   // what is in the mixer now was written under the last percentage
+        var all = loudPid != _lastLoud || followerPercent != _lastPercent || mainPercent != _lastMainPercent || !_lastClients.SetEquals(clients.Keys);
         _lastLoud = loudPid;
         _lastPercent = followerPercent;
+        _lastMainPercent = mainPercent;
         _lastClients = [.. clients.Keys];
         var sessions = mixer.Sessions();
         var changed = 0;
@@ -113,14 +124,14 @@ public sealed class SoundFollower(Dictionary<string, AudioState> originals, Acti
             }
             var loud = s.Pid == loudPid;
             var known = _written.TryGetValue(s.Id, out var last);
-            if (loud && known && !s.State.Muted && !s.State.SameAs(last) && Math.Abs(s.State.Volume - normal.Volume) >= 0.005f)
+            if (ownLevel && loud && known && !s.State.Muted && !s.State.SameAs(last) && Math.Abs(s.State.Volume - normal.Volume) >= 0.005f)
             {
                 normal = normal with { Volume = s.State.Volume };   // the user set a new level for the client that plays
                 originals[key] = normal;
                 saved = true;
             }
             if (!all && known) continue;
-            var target = Target(normal, loud, followerPercent);
+            var target = Target(normal, loud, followerPercent, mainPercent);
             if (s.State.SameAs(target))
             {
                 _written[s.Id] = target;
@@ -148,6 +159,7 @@ public sealed class SoundFollower(Dictionary<string, AudioState> originals, Acti
         _written.Clear();
         _lastLoud = null;
         _lastPercent = -1;
+        _lastMainPercent = -1;
         _lastClients = [];
         return RestorePending(mixer, exeOf);
     }

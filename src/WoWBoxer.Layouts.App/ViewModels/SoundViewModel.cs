@@ -25,14 +25,15 @@ public sealed class SoundViewModel : ObservableObject
     private readonly Func<SoundSquad> _squad;
     private readonly SoundFollower _follower;
     private readonly DispatcherTimer _activeTimer = new() { Interval = TimeSpan.FromMilliseconds(200) };
-    /// <summary>Dragging the follower slider: the mixer is written at most every 100 ms (the first move at once, the last one always).</summary>
+    /// <summary>Dragging a volume slider: the mixer is written at most every 100 ms (the first move at once, the last one always).</summary>
     private readonly DispatcherTimer _dragThrottle = new() { Interval = TimeSpan.FromMilliseconds(100) };
     private bool _dragPending;
     private IAudioMixer? _mixer;
     private uint? _loud;
     private uint? _lastActive;
     private int _percent;
-    private int _describedPercent = -1;
+    private int _mainPercent;
+    private (int Followers, int Main) _described = (-1, -1);
     private string _statusText = "";
     private WowSoundSetting? _wow;
     private string? _wowExe;
@@ -45,6 +46,7 @@ public sealed class SoundViewModel : ObservableObject
         _status = status;
         _squad = squad;
         _percent = Math.Clamp(settings.SoundFollowerPercent, 0, 100);
+        _mainPercent = Math.Clamp(settings.SoundMainPercent, 0, 100);
         _follower = new SoundFollower(settings.SoundOriginals, settings.Save);
         _activeTimer.Tick += (_, _) => FollowActiveWindow();
         _dragThrottle.Tick += (_, _) =>
@@ -63,6 +65,12 @@ public sealed class SoundViewModel : ObservableObject
             FollowerPercent = SoundFollower.DefaultFollowerPercent;
             CommitPercent();
         }, () => _percent != SoundFollower.DefaultFollowerPercent);
+        CommitMainPercentCommand = new RelayCommand(CommitMainPercent);
+        ResetMainPercentCommand = new RelayCommand(() =>
+        {
+            MainPercent = SoundFollower.DefaultMainPercent;
+            CommitMainPercent();
+        }, () => _mainPercent != SoundFollower.DefaultMainPercent);
         FixBackgroundCommand = new RelayCommand(FixBackground, () => CanFixBackground);
         UpdateTimer();
     }
@@ -72,6 +80,10 @@ public sealed class SoundViewModel : ObservableObject
     public ICommand CommitPercentCommand { get; }
     /// <summary>"Reset": followers muted again (0 %).</summary>
     public ICommand ResetPercentCommand { get; }
+    /// <summary>The main window slider was let go: keep the new level in the settings.</summary>
+    public ICommand CommitMainPercentCommand { get; }
+    /// <summary>"Reset": the main window at its own level again (100 %).</summary>
+    public ICommand ResetMainPercentCommand { get; }
     /// <summary>Turns WoW's "Sound in Background" on in Config.wtf – only while every client of that install is closed.</summary>
     public ICommand FixBackgroundCommand { get; }
 
@@ -141,6 +153,28 @@ public sealed class SoundViewModel : ObservableObject
     /// <summary>"Followers: 0 % – muted" / "Followers: 35 %".</summary>
     public string FollowerText => SoundFollower.FollowerLabel(_percent);
 
+    /// <summary>
+    /// The level of the client that plays (the main window, or the active one) in % of its own (saved original) level:
+    /// 100 = its own level, 0 = muted. Works like <see cref="FollowerPercent"/> in every other way.
+    /// </summary>
+    public double MainPercent
+    {
+        get => _mainPercent;
+        set
+        {
+            var p = Math.Clamp((int)Math.Round(value / 5) * 5, 0, 100);
+            if (p == _mainPercent) return;
+            _mainPercent = p;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(MainText));
+            CommandManager.InvalidateRequerySuggested();
+            if (Enabled) ApplyThrottled();
+        }
+    }
+
+    /// <summary>"Main window: 100 %" / "Main window: 0 % – muted".</summary>
+    public string MainText => SoundFollower.MainLabel(_mainPercent);
+
     private void ApplyThrottled()
     {
         if (_dragThrottle.IsEnabled)
@@ -167,17 +201,29 @@ public sealed class SoundViewModel : ObservableObject
         ? "Sets Sound in Background in this install's Config.wtf (a backup is kept). Every client of the install is closed now."
         : "Possible only while every client of this install is closed (WoW rewrites Config.wtf when it closes). Or set it in game: Options › Audio.";
 
+    private void ApplyPendingDrag()
+    {
+        if (!_dragPending) return;
+        _dragPending = false;
+        Now();
+    }
+
     private void CommitPercent()
     {
-        if (_dragPending)
-        {
-            _dragPending = false;
-            Now();
-        }
+        ApplyPendingDrag();
         if (_settings.SoundFollowerPercent == _percent) return;
         _settings.SoundFollowerPercent = _percent;
         _settings.Save();
         if (Enabled) _status.Info(_percent == 0 ? "Sound: the other clients are muted." : $"Sound: the other clients play at {_percent} % of their level.");
+    }
+
+    private void CommitMainPercent()
+    {
+        ApplyPendingDrag();
+        if (_settings.SoundMainPercent == _mainPercent) return;
+        _settings.SoundMainPercent = _mainPercent;
+        _settings.Save();
+        if (Enabled) _status.Info(_mainPercent == 0 ? "Sound: the main window is muted." : $"Sound: the main window plays at {_mainPercent} % of its level.");
     }
 
     /// <summary>Every second (from the app's tick): new sessions, closed clients, the Sound in Background hint.</summary>
@@ -196,11 +242,11 @@ public sealed class SoundViewModel : ObservableObject
         if (!Enabled || Mixer() is not { } mixer) return;
         var squad = _squad();
         var loud = Loud(squad);
-        _follower.Update(mixer, loud, squad.Clients, _percent);
-        if (loud != _loud || _statusText.Length == 0 || _wowExe != squad.Exe || _percent != _describedPercent)
+        _follower.Update(mixer, loud, squad.Clients, _percent, _mainPercent);
+        if (loud != _loud || _statusText.Length == 0 || _wowExe != squad.Exe || _described != (_percent, _mainPercent))
         {
             _loud = loud;
-            _describedPercent = _percent;
+            _described = (_percent, _mainPercent);
             SetStatus(Describe(squad, loud, mixer));
             if (_wowExe != squad.Exe) ReadWow(squad.Exe);
         }
@@ -272,7 +318,7 @@ public sealed class SoundViewModel : ObservableObject
         string Name(uint pid) => squad.Numbers.TryGetValue(pid, out var n) ? n.ToString() : "?";
         var withSound = mixer.Sessions().Select(s => s.Pid).ToHashSet();
         var others = squad.Clients.Keys.Where(p => p != loud).OrderBy(p => squad.Numbers.GetValueOrDefault(p)).ToList();
-        var text = $"client {Name(loud.Value)} plays";
+        var text = $"client {Name(loud.Value)} {(_mainPercent switch { 0 => "is muted", 100 => "plays", _ => $"plays at {_mainPercent} %" })}";
         if (others.Count > 0) text += $" · client{(others.Count == 1 ? "" : "s")} {string.Join(", ", others.Select(Name))} {(_percent == 0 ? "muted" : $"at {_percent} %")}";
         if (!FollowActive && squad.MainPid is null) text += " · this layout has no main window, so sound follows the active window";
         var silent = squad.Clients.Keys.Where(p => !withSound.Contains(p)).ToList();

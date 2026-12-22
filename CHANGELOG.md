@@ -52,8 +52,14 @@ Dev build only (WoWBoxer Dev); no beta or stable yet.
   Settings › Window rules › Use the defaults, one Ctrl+Z step. Hidden when the rules are the defaults; nothing is reset by itself.
 - **WoWBoxer Dev has a teal crest** at the top left of the title bar, the same as its taskbar icon, so the two apps are
   told apart at a glance. The normal app keeps its gold crest.
+- **Main window volume** for "Sound follows the main window": a second slider next to Followers (Setup and Settings) sets
+  the client that plays, in % of its own level – 100 % (the default) is its own level, 0 % mutes it. Live while you drag,
+  follows every swap, remembered. Only the WoW clients in Windows' volume mixer; every client still gets its own level
+  back when you turn it off, close WoWBoxer or uninstall it.
 
 ## Details – Unreleased (Dev)
+- Main window volume: setting `soundMainPercent`. A level set by hand in Windows' mixer on the client that plays becomes its
+  own level only while the slider is at 100 %; below that the saved own level stays as it was (`SoundFollowTests`).
 - Health check rules are pure and unit-tested (`HealthCheck`, `HealthCheckTests`); facts come from Config.wtf, DXGI
   (graphics cards), `HKCU\Software\Microsoft\DirectX\UserGpuPreferences`, Smart App Control's policy value
   (`HKLM\…\CI\Policy\VerifiedAndReputablePolicyState`, read only) and `GetProcessInformation(ProcessPowerThrottling)`.

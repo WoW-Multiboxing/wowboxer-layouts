@@ -350,9 +350,10 @@
                         <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding Enabled}" AutomationProperties.AutomationId="SoundFollowsSettings" AutomationProperties.Name="Sound follows the main window">
                             <TextBlock Text="Sound follows the main window" />
                         </CheckBox>
-                        <!-- the follower volume slides open under the toggle while it is on (same control and value as on Setup) -->
+                        <!-- the two volumes slide open under the toggle while it is on (same controls and values as on Setup) -->
+                        <views:MainVolume Tag="SoundMainPercent" Margin="0,8,60,0" />
                         <views:FollowerVolume Tag="SoundFollowerPercent" Margin="0,8,60,0" />
-                        <TextBlock Style="{StaticResource Explain}" Text="The client in the main slot plays at its own level. The other WoW clients follow the Followers slider: 0 % mutes them (the default), 100 % is their own level in Windows' volume mixer. It follows every swap, Re-arrange and new window at once. Off by default." />
+                        <TextBlock Style="{StaticResource Explain}" Text="The client in the main slot follows the Main window slider, the other WoW clients the Followers slider. Both are a share of each client's own level in Windows' volume mixer: 100 % is its own level (the main window's default), 0 % mutes it (the followers' default). It follows every swap, Re-arrange and new window at once. Off by default." />
                         <TextBlock Text="{Binding StatusText}" Foreground="{StaticResource OkBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,8,60,0" AutomationProperties.AutomationId="SoundStatus"
                                    Visibility="{Binding Enabled, Converter={x:Static app:BoolVisibility.Instance}}" />
                         <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding FollowActive}" AutomationProperties.AutomationId="SoundFollowActive"><TextBlock Text="Follow the active window instead" /></CheckBox>

@@ -1,0 +1,19 @@
+<!-- "Sound follows the main window": the volume slider of the client that plays (Setup and Settings, one value). DataContext: SoundViewModel. -->
+<UserControl x:Class="WoWBoxer.Layouts.App.Views.MainVolume"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="clr-namespace:WoWBoxer.Layouts.App"
+             app:SlideOpen.IsOpen="{Binding Enabled}" Visibility="Collapsed">
+    <StackPanel>
+        <DockPanel>
+            <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="Reset" FontSize="11.5" Padding="6,0,0,0" VerticalAlignment="Center"
+                    Command="{Binding ResetMainPercentCommand}" AutomationProperties.AutomationId="{Binding Tag, RelativeSource={RelativeSource AncestorType=UserControl}, StringFormat={}{0}Reset}"
+                    AutomationProperties.Name="Reset the main window volume to 100 % (its own level)" ToolTip="Back to 100 %: the main window plays at its own level" />
+            <TextBlock Text="{Binding MainText}" FontSize="11.5" Foreground="{StaticResource ParchmentBrush}" VerticalAlignment="Center" />
+        </DockPanel>
+        <Slider Margin="0,2,0,0" Minimum="0" Maximum="100" Ticks="0" SmallChange="5" LargeChange="10" Value="{Binding MainPercent}"
+                app:SliderCommit.Command="{Binding CommitMainPercentCommand}"
+                AutomationProperties.AutomationId="{Binding Tag, RelativeSource={RelativeSource AncestorType=UserControl}}" AutomationProperties.Name="Main window volume in percent of its own level"
+                ToolTip="The level of the client that plays – the main window, or the active one – in Windows' volume mixer, as a share of its own level: 100 % is its own level, 0 % mutes it. It moves along with every swap." />
+    </StackPanel>
+</UserControl>
