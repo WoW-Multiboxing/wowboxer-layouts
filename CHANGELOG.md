@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased (Dev) – quality-of-life round
+Dev build only (WoWBoxer Dev); no beta or stable yet.
+
+- **Health check** (Help tab): the things that most often spoil a squad, each with OK / Note / Warning and what to do –
+  display mode per WoW install, administrator rights, Windows display scaling per monitor, Smart App Control (and what
+  its block 0x800711C7 means), action bars and UI Scale, Max Background FPS, Efficiency mode on the WoW clients and the
+  graphics card. Only read; a **Fix** button only where WoWBoxer may put it right itself, on your click: **Make
+  windowed** writes plain Windowed into that install's Config.wtf while all its clients are closed (backup kept). The
+  result is in Diagnose and Report a problem too. `wbx health` prints the same.
+
+## Details – Unreleased (Dev)
+- Health check rules are pure and unit-tested (`HealthCheck`, `HealthCheckTests`); facts come from Config.wtf, DXGI
+  (graphics cards), `HKCU\Software\Microsoft\DirectX\UserGpuPreferences`, Smart App Control's policy value
+  (`HKLM\…\CI\Policy\VerifiedAndReputablePolicyState`, read only) and `GetProcessInformation(ProcessPowerThrottling)`.
+
 ## v0.7.8 – A thank-you to everyone who bought a coffee (unreleased)
 - **Supporter thank-you:** a slim line at the bottom of the window with everyone who supported WoWBoxer on Ko-fi in the
   last 14 days – every name, all the same size, no amounts. It rolls by slowly and stops while the mouse is over it. With

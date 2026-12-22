@@ -13,6 +13,35 @@ internal static class Commands
         typeof(Commands).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+')[0] ?? "?";
 
     /// <summary>Show monitors, the planned slots and the open WoW windows. Moves nothing.</summary>
+    /// <summary>The app's Health check without the app (read-only; no action-bar row, that needs a layout).</summary>
+    public static int Health(Log log)
+    {
+        var clients = SystemFacts.WowClients();
+        var exes = clients.Select(c => c.Exe).Where(e => e.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        var installs = exes.Select(exe =>
+        {
+            var path = WowConfig.ConfigPathFor(exe);
+            var config = File.Exists(path) ? WowConfig.Parse(File.ReadAllText(path)) : new Dictionary<string, string>();
+            return new HealthInstall(GameDetection.DisplayName(GameDetection.GameOf(exe)), exe, config, UiScaleFix.RunningClients(Path.GetDirectoryName(exe)!));
+        }).ToList();
+        var facts = new HealthFacts
+        {
+            Installs = installs,
+            Clients = clients,
+            AppElevated = ProcessInfo.CurrentElevation() == Elevation.Elevated,
+            Monitors = MonitorReader.GetMonitors(),
+            SmartAppControl = SystemFacts.SmartAppControl(),
+            Gpus = SystemFacts.Gpus(),
+            GpuPreferences = SystemFacts.GpuPreferences(),
+        };
+        foreach (var r in HealthCheck.Rows(facts))
+        {
+            log.Info($"{r.LevelText,-8} {r.Title}: {r.Detail}");
+            if (r.HowTo.Length > 0) log.Info($"         {r.HowTo}");
+        }
+        return 0;
+    }
+
     public static int Info(CliOptions o, Log log)
     {
         var squad = Squad.Create(o, defaultClients: 3);

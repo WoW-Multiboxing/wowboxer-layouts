@@ -63,6 +63,7 @@ try
         "audio" => Commands.Audio(options, log),
         "swaptest" => await SwapTest.RunAsync(options, log),
         "bars" => Commands.Bars(options, log),
+        "health" => Commands.Health(log),
         "layout" => Commands.Layout(options, log),
         _ => throw new UsageException($"Unknown command \"{options.Command}\"."),
     };

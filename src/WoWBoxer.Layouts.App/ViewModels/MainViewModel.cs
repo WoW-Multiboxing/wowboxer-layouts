@@ -425,6 +425,7 @@ public sealed partial class MainViewModel : ObservableObject
             if (!Set(ref _tab, value)) return;
             _settings.LastTab = value.ToString();
             _settings.Save();
+            if (value == AppTab.Help) _ = RunHealthCheckAsync();   // read-only; the rows are fresh each time Help opens
         }
     }
 
@@ -2574,6 +2575,8 @@ public sealed partial class MainViewModel : ObservableObject
             Status.Title("Diagnose: writing a report and trying one placement per window …");
             var windows = Windows.Select(w => w.Window).ToList();
             await Task.Run(() => Diagnostics.RunAsync(plan, windows, report, $"WoWBoxer {Version}", "per-monitor aware"));
+            report.Report(StatusLevel.Title, "Health check (Help tab)");
+            report.Report(StatusLevel.Info, SafeHealthText());
             Directory.CreateDirectory(StatusLog.LogFolder);
             File.WriteAllText(path, report.Text.Replace(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "%USERPROFILE%", StringComparison.OrdinalIgnoreCase));
             Status.Ok($"Diagnose report saved: {path}");
@@ -2633,6 +2636,7 @@ public sealed partial class MainViewModel : ObservableObject
             ("Slots", string.Join(" · ", Party.Select((m, i) => $"{m.Number} {m.StateText.TrimEnd('…', '.')}{(LiveSlots.TryGetValue(i, out var l) ? $" {l.Width}×{l.Height}{(l.Topmost ? " top" : "")}" : "")}"))),
             ("Action bar", $"UI Scale {UiScaleNow.Display} · auto-fit {(_settings.AutoFitActionBar ? "on" : "off")} · {LayoutAdvice}"),
             ("Hover", hover.Describe()),
+            ("Health check", HealthSummaryLine()),
         };
         var report = ProblemReport.Lines(items) + "Last log lines:\n" + string.Join("\n", LastLogLines(50));
         return ProblemReport.Redact(report, ReportSecrets());
@@ -2669,7 +2673,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (Plan() is { } plan)
             Diagnostics.RunAsync(plan, Windows.Select(w => w.Window).ToList(), diagnose, $"WoWBoxer {Version}", "per-monitor aware", tryPlacement: false)
                 .GetAwaiter().GetResult();
-        var text = shortReport.TrimEnd() + "\n\n===== Diagnose (read-only) =====\n" + diagnose.Text + "\n===== Log (last 300 lines) =====\n" + string.Join("\n", LastLogLines(300));
+        var text = shortReport.TrimEnd() + "\n\n===== Health check =====\n" + SafeHealthText() + "\n===== Diagnose (read-only) =====\n" + diagnose.Text + "\n===== Log (last 300 lines) =====\n" + string.Join("\n", LastLogLines(300));
         var path = Path.Combine(StatusLog.LogFolder, $"wowboxer-report-{DateTime.Now:yyyyMMdd-HHmmss}.txt");
         Directory.CreateDirectory(StatusLog.LogFolder);
         File.WriteAllText(path, ProblemReport.Redact(text, ReportSecrets()));

@@ -44,6 +44,8 @@ internal sealed class CliOptions
           wbx restore    give the WoW windows their title bars and borders back (moves nothing)
           wbx capture    save where the WoW windows are now as a layout: wbx capture --save my.json
           wbx bars       which action bars each account has on and the UI Scale that fits them all (reads files only)
+          wbx health     the Health check: display mode, admin rights, scaling, Smart App Control, background FPS,
+                         Efficiency mode, graphics cards (reads only)
           wbx snap       save a picture of what each WoW window shows (read-only): wbx snap [--out FOLDER]
           wbx audio      the WoW clients in Windows' volume mixer (read-only); --rounds N tests "sound follows the main
                          window" N times through the clients and puts every level back

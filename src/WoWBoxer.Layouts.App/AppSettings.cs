@@ -99,6 +99,9 @@ public sealed class AppSettings : ISupportCardSettings
     /// <summary>What Layout N switches to ("preset:overlay", "saved:My squad"); missing = the default, "" = nothing.</summary>
     public Dictionary<int, string> LayoutSlots { get; set; } = [];
 
+    /// <summary>Settings › Performance: keep WoW's processes out of Windows' Efficiency mode (off by default).</summary>
+    public bool KeepWowOutOfEfficiency { get; set; }
+
     /// <summary>How often the app has opened (the Ko-fi card's re-ask after "I've already supported WoWBoxer"). Local only.</summary>
     public int AppOpenCount { get; set; }
     /// <summary>A squad came up complete at least once; the Ko-fi card never shows before that. Local only.</summary>
