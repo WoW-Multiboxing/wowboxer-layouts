@@ -1656,7 +1656,11 @@ public sealed partial class MainViewModel : ObservableObject
     public bool RenameWindows
     {
         get => _settings.RenameWindows;
-        set => SetSetting(() => _settings.RenameWindows = value);
+        set
+        {
+            SetSetting(() => _settings.RenameWindows = value);
+            TitlesChanged();
+        }
     }
 
     /// <summary>Settings › Windows: a new client's number, role and account show on its login screen for 10 s (on by default).</summary>
@@ -1967,6 +1971,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (scan && !Busy) RefreshWindows(updateView: windowVisible);
         if (!_paused)
         {
+            if (scan) KeepTitles();
             _guard?.Reassert();   // safety net next to the event hooks
             if (scan && !Busy && Plan() is { } plan) _ = StepAsync(plan);
         }
@@ -2448,7 +2453,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         if (Placed is not { } placed) return null;
         RefreshMonitors();
-        var plan = _lastPlan = new SquadPlan(placed, Monitors, RenameWindows && placed.Slots.Any(s => s.Name is { Length: > 0 })) { NoOnTop = _onTopReleased };
+        var plan = _lastPlan = new SquadPlan(placed, Monitors, RenameWindows && placed.Slots.Any(s => s.Name is { Length: > 0 })) { NoOnTop = _onTopReleased, TitleFor = TitleFor };
         if (!_paused) plan.SyncTopology(Status, Windows.Select(w => InstallOf(w.Window)));   // the Team Screen's monitor data (files only)
         return plan;
     }

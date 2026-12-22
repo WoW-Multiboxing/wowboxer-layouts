@@ -35,6 +35,10 @@ Dev build only (WoWBoxer Dev); no beta or stable yet.
   "Paste a layout code" dialog with the code filled in, its check line and a small preview of the layout. Nothing is
   applied by itself – OK adds it to your saved layouts, as a pasted code does. If WoWBoxer is already open, the link goes
   to it. The link type is for your Windows user only and is removed when you uninstall.
+- **Streamer titles** (Settings › Windows, off by default): WoW windows are titled "WoWBoxer 2 – Priest" – number and
+  class, no character names – handy for OBS window capture. "Title WoW windows with the character names" now also uses
+  the name from the WoWBoxer AddOn. Turning titles off, and closing WoWBoxer, give each window its own title back
+  (until now the "WoW - name" title stayed until the client closed).
 
 ## Details – Unreleased (Dev)
 - Health check rules are pure and unit-tested (`HealthCheck`, `HealthCheckTests`); facts come from Config.wtf, DXGI
@@ -60,6 +64,10 @@ Dev build only (WoWBoxer Dev); no beta or stable yet.
   registered by installed copies at start (not from bin, not in demo); quotes, case, extra slashes, a query and browser
   escaping are ignored; other link kinds and links over 16 KB are refused. A running copy gets the link through the
   single-instance hand-over (`pending-args.txt`).
+- Titles (`WindowTitleText`, `WindowTitles`; tests `WindowTitleTextTests`, `WindowTitlesTests` on a throwaway window):
+  checked first that WoW keeps a title it is given (Forever, 60 s in game, 2026-12-22). The window's own title is read
+  before the first change; a title is written again only when the wanted one changes (name or class edited, style
+  switched), checked once a second while placing.
 
 ## v0.7.8 – A thank-you to everyone who bought a coffee (unreleased)
 - **Supporter thank-you:** a slim line at the bottom of the window with everyone who supported WoWBoxer on Ko-fi in the

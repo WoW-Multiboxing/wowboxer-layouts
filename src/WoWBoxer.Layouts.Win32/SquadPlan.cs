@@ -91,9 +91,20 @@ public sealed class SquadPlan
         if (!IsPlaced(h, slot)) Place(h, slot);
     }
 
-    /// <summary>Retitles a placed window once ("WoW - Paladin") when renaming is on and the slot has a name.</summary>
+    /// <summary>
+    /// The app's title per slot (index → title, null = leave the game's own). Set: it wins over <see cref="Rename"/>, and a
+    /// window is titled again whenever its wanted title changes; the window's own title is kept (<see cref="WindowTitles"/>).
+    /// </summary>
+    public Func<int, string?>? TitleFor { get; init; }
+
+    /// <summary>Retitles a placed window ("WoW - Paladin", or the app's <see cref="TitleFor"/>).</summary>
     public void Retitle(nint h, int slot, HashSet<(nint, int)> done)
     {
+        if (TitleFor is { } titleFor)
+        {
+            if (titleFor(slot) is { Length: > 0 } title) WindowTitles.Apply(h, title);
+            return;
+        }
         if (!Rename || Slots[slot].Slot.Name is not { Length: > 0 } name || !done.Add((h, slot))) return;
         WindowPlacer.SetTitle(h, "WoW - " + name);
     }

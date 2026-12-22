@@ -16,6 +16,8 @@ public sealed class AppSettings : ISupportCardSettings
     /// <summary>The version that last ran; a newer one shows "What's new" once.</summary>
     public string? LastSeenVersion { get; set; }
     public bool RenameWindows { get; set; } = true;
+    /// <summary>Streamer titles "WoWBoxer 2 – Priest" instead of character names (Settings › Windows; off by default).</summary>
+    public bool StreamerTitles { get; set; }
     /// <summary>Look for a new version on GitHub at start (installed copies only).</summary>
     public bool CheckForUpdates { get; set; } = true;
     /// <summary>"Stable" or "Beta" (Settings › Updates); null = the channel this copy was installed from. Read at each update check.</summary>

@@ -1,0 +1,49 @@
+namespace WoWBoxer.Layouts.Win32;
+
+/// <summary>
+/// The titles WoWBoxer gave WoW windows, with each window's own title from before, so they can be put back when the
+/// switch goes off and when the app quits. A title is set again only when the wanted one changes (WoW keeps a title it
+/// was given: checked 2026-12-22 on Forever, 60 s in game).
+/// </summary>
+public static class WindowTitles
+{
+    private static readonly Dictionary<nint, (string Original, string Set)> Titles = [];
+    private static readonly object Gate = new();
+
+    /// <summary>Gives the window <paramref name="title"/> (keeping its own title the first time). False when nothing changed.</summary>
+    public static bool Apply(nint h, string title)
+    {
+        lock (Gate)
+        {
+            if (Titles.TryGetValue(h, out var t) && t.Set == title) return false;
+            var original = Titles.TryGetValue(h, out var known) ? known.Original : WindowFinder.TitleOf(h);
+            if (!WindowPlacer.SetTitle(h, title)) return false;
+            Titles[h] = (original, title);
+            return true;
+        }
+    }
+
+    /// <summary>Every window WoWBoxer titled gets its own title back (closed windows are forgotten). Returns how many.</summary>
+    public static int RestoreAll()
+    {
+        List<KeyValuePair<nint, (string Original, string Set)>> list;
+        lock (Gate)
+        {
+            list = Titles.ToList();
+            Titles.Clear();
+        }
+        var count = 0;
+        foreach (var (h, t) in list)
+            if (WindowFinder.Exists(h) && t.Original.Length > 0 && WindowPlacer.SetTitle(h, t.Original)) count++;
+        return count;
+    }
+
+    /// <summary>How many windows carry a WoWBoxer title now.</summary>
+    public static int Count
+    {
+        get
+        {
+            lock (Gate) return Titles.Count;
+        }
+    }
+}
