@@ -124,19 +124,34 @@ public sealed record LayoutOptions
     /// </summary>
     public static LayoutOptions Defaults { get; } = new() { MinAspect = 4.0 / 3 };
 
-    /// <summary>The window rules of <paramref name="options"/> that differ from <see cref="Defaults"/>, as short texts ("Narrowest shape 5:4 (default 4:3)").</summary>
+    /// <summary>The window rules of <paramref name="options"/> that differ from <see cref="Defaults"/>, in plain words that follow "This layout" ("uses 5:4 windows (standard is 4:3)").</summary>
     public static IReadOnlyList<string> DifferencesFromDefaults(LayoutOptions options)
     {
         var d = Defaults;
         var list = new List<string>();
-        if (Math.Abs(options.MinAspect - d.MinAspect) > 0.001) list.Add($"Narrowest shape {AspectName(options.MinAspect)} (default {AspectName(d.MinAspect)})");
-        if (options.UseTaskbarArea != d.UseTaskbarArea) list.Add(options.UseTaskbarArea ? "Cover the taskbar area: on" : "Cover the taskbar area: off");
-        if (options.Borderless != d.Borderless) list.Add(options.Borderless ? "Remove title bars: on" : "Remove title bars: off");
-        if (options.ResizeNudge != d.ResizeNudge) list.Add(options.ResizeNudge ? "Resize nudge after placing: on" : "Resize nudge after placing: off");
-        if (options.Fit != d.Fit) list.Add("Shorten windows that are too narrow: off");
+        if (Math.Abs(options.MinAspect - d.MinAspect) > 0.001) list.Add($"uses {AspectName(options.MinAspect)} windows (standard is {AspectName(d.MinAspect)})");
+        if (options.UseTaskbarArea != d.UseTaskbarArea) list.Add(options.UseTaskbarArea ? "covers the taskbar" : "stays above the taskbar");
+        if (options.Borderless != d.Borderless) list.Add(options.Borderless ? "has title bars removed" : "keeps title bars");
+        if (options.ResizeNudge != d.ResizeNudge) list.Add(options.ResizeNudge ? "nudges each window after placing it" : "does not nudge windows after placing them");
+        if (options.Fit != d.Fit) list.Add("does not shorten windows that are too narrow");
         return list;
     }
 
+    /// <summary>
+    /// The one sentence Setup (under the layout cards) and Settings › Window rules show when the rules are not the
+    /// defaults: "This layout uses 5:4 windows (standard is 4:3) and has title bars removed." – "" when they are.
+    /// </summary>
+    public static string RulesNote(LayoutOptions options)
+    {
+        var rules = DifferencesFromDefaults(options);
+        return rules.Count switch
+        {
+            0 => "",
+            1 => $"This layout {rules[0]}.",
+            _ => $"This layout {string.Join(", ", rules.SkipLast(1))} and {rules[^1]}.",
+        };
+    }
+
     private static string AspectName(double aspect) =>
-        aspect <= 0 ? "off" : Math.Abs(aspect - 4.0 / 3) < 0.001 ? "4:3" : Math.Abs(aspect - 1.25) < 0.001 ? "5:4" : $"{aspect:0.00}";
+        aspect <= 0 ? "any-shape" : Math.Abs(aspect - 4.0 / 3) < 0.001 ? "4:3" : Math.Abs(aspect - 1.25) < 0.001 ? "5:4" : string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{aspect:0.00}:1");
 }

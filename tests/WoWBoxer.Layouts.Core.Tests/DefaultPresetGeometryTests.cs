@@ -53,9 +53,31 @@ public class DefaultPresetGeometryTests
     {
         var dev = LayoutOptions.Defaults with { MinAspect = 1.25, Borderless = true, ResizeNudge = true };
         Assert.Equal(
-            ["Narrowest shape 5:4 (default 4:3)", "Remove title bars: on", "Resize nudge after placing: on"],
+            ["uses 5:4 windows (standard is 4:3)", "has title bars removed", "nudges each window after placing it"],
             LayoutOptions.DifferencesFromDefaults(dev));
     }
+
+    /// <summary>The line under the layout cards in Setup and in Settings › Window rules: which rules give which text.</summary>
+    [Theory]
+    [InlineData(4.0 / 3, false, false, false, "")]   // the defaults: no line
+    [InlineData(1.25, false, false, false, "This layout uses 5:4 windows (standard is 4:3).")]
+    [InlineData(0, false, false, false, "This layout uses any-shape windows (standard is 4:3).")]
+    [InlineData(1.6, false, false, false, "This layout uses 1.60:1 windows (standard is 4:3).")]
+    [InlineData(4.0 / 3, true, false, false, "This layout has title bars removed.")]
+    [InlineData(4.0 / 3, false, true, false, "This layout covers the taskbar.")]
+    [InlineData(4.0 / 3, false, false, true, "This layout nudges each window after placing it.")]
+    [InlineData(1.25, true, false, false, "This layout uses 5:4 windows (standard is 4:3) and has title bars removed.")]
+    [InlineData(1.25, true, true, true, "This layout uses 5:4 windows (standard is 4:3), covers the taskbar, has title bars removed and nudges each window after placing it.")]
+    public void The_rules_note_says_what_differs(double minAspect, bool borderless, bool taskbar, bool nudge, string expected)
+    {
+        var options = LayoutOptions.Defaults with { MinAspect = minAspect, Borderless = borderless, UseTaskbarArea = taskbar, ResizeNudge = nudge };
+        Assert.Equal(expected, LayoutOptions.RulesNote(options));
+    }
+
+    [Fact]
+    public void The_rules_note_names_a_layout_that_does_not_shorten_windows() =>
+        Assert.Equal("This layout does not shorten windows that are too narrow.",
+            LayoutOptions.RulesNote(LayoutOptions.Defaults with { Fit = Enum.GetValues<FitMode>().First(f => f != LayoutOptions.Defaults.Fit) }));
 
     [Theory]
     [InlineData(4.0 / 3, 1632, 928)]   // the owner's layout in the normal app (title bars removed)

@@ -721,8 +721,8 @@ public sealed partial class MainViewModel : ObservableObject
             EditOptions(_ => options);
     }
 
-    /// <summary>Settings › Window rules: "Settings differ from the defaults: …" ("" when they are the defaults).</summary>
-    public string OptionsDifferText => Current is null ? "" : string.Join(" · ", LayoutOptions.DifferencesFromDefaults(Current.Options));
+    /// <summary>The rules note in Setup (under the layout cards) and in Settings › Window rules ("" when the rules are the defaults).</summary>
+    public string OptionsDifferText => Current is null ? "" : LayoutOptions.RulesNote(Current.Options);
 
     public bool OptionsDiffer => OptionsDifferText.Length > 0;
 

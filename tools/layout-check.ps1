@@ -2,11 +2,12 @@
 .SYNOPSIS
   Layout hotkeys in the real app, demo mode: switches through the hotkey path and through the picker and checks they
   give the same placement, one status line per switch, the cycle order, the newest of quick presses, swap starting fresh.
+  Also the window rules note under the layout cards: when it shows, and that "Use defaults" is one undo step.
 
 .DESCRIPTION
   Runs the app with "--screenshots FOLDER --layout-check" (made-up monitors and squad; nothing real on the PC is read or
   changed, the window stays off-screen and never takes focus, no hotkey is registered). Writes layout-check.json and
-  settings-advanced.png (Settings › Advanced at full height) to -Out. Fails when a check fails.
+  settings-advanced.png (Settings › Advanced at full height), setup-rules-*.png and settings-rules.png to -Out. Fails when a check fails.
 
 .EXAMPLE
   ./tools/layout-check.ps1 -Exe src/WoWBoxer.Layouts.App/bin/Release/net10.0-windows/WoWBoxer.exe -Out out/layout-check

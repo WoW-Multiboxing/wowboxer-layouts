@@ -46,6 +46,10 @@ Dev build only (WoWBoxer Dev); no beta or stable yet.
   of your followers – or the windows you tick – each with its name and a border in its class colour (Windows' own
   window thumbnails). View only: a click on it does nothing, it never takes the focus, and nothing is sent to the game.
   Drag it where you like; it stays there.
+- **Setup says when a layout has its own window rules**: a layout card keeps the open layout's rules (Narrowest window
+  shape, Remove title bars, Cover the taskbar area), so its sizes can differ from the standard ones. A line under the cards
+  now says so in plain words – "This layout uses 5:4 windows (standard is 4:3)." – with **Use defaults**: the same as
+  Settings › Window rules › Use the defaults, one Ctrl+Z step. Hidden when the rules are the defaults; nothing is reset by itself.
 - **WoWBoxer Dev has a teal crest** at the top left of the title bar, the same as its taskbar icon, so the two apps are
   told apart at a glance. The normal app keeps its gold crest.
 

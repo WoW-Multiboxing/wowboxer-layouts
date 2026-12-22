@@ -39,7 +39,7 @@
                         <Border Style="{StaticResource TipBox}" Margin="0,14,60,0" Visibility="{Binding OptionsDiffer, Converter={x:Static app:BoolVisibility.Instance}}" AutomationProperties.AutomationId="RulesDiffer">
                             <StackPanel>
                                 <TextBlock TextWrapping="Wrap" FontSize="12" LineHeight="17" Foreground="#E4E4E4">
-                                    <Run Text="Settings differ from the defaults:" FontWeight="SemiBold" />
+                                    <Run Text="Settings differ from the defaults." FontWeight="SemiBold" />
                                     <Run Text="{Binding OptionsDifferText, Mode=OneWay}" />
                                     <LineBreak />
                                     <Run Text="Each layout keeps its own window rules, and the presets' window sizes follow them – so two layouts (or the Dev build and the normal app) can show the same preset at slightly different sizes." Foreground="{StaticResource MutedBrush}" />

@@ -15,7 +15,8 @@ namespace WoWBoxer.Layouts.App;
 /// "--screenshots FOLDER --layout-check" (demo mode, nothing real on the PC is read or changed, the window stays
 /// off-screen and never takes focus): turns layout hotkeys on, renders Settings › Advanced, then switches layouts through
 /// the hotkey path and through the picker and writes <c>layout-check.json</c> – the same placement both ways, one
-/// status line per switch, the newest of quick presses wins.
+/// status line per switch, the newest of quick presses wins. Also the window rules note under the layout cards: shown for
+/// tuned rules, its button (pressed in the real view) restores the defaults in one undo step (<c>setup-rules-*.png</c>).
 /// </summary>
 internal static class LayoutHotkeyCheck
 {
@@ -102,6 +103,50 @@ internal static class LayoutHotkeyCheck
         vm.RunLayoutAction(LayoutActions.Slot(1), fromHotkey: true);
         await Landed(vm);
         Check("swap fresh", swapped && !vm.IsSwapped, $"swapped before: {swapped}, after: {vm.IsSwapped}");
+
+        // 6) the window rules note under the layout cards, and its button
+        vm.SelectedTab = AppTab.Setup;
+        await Landed(vm);
+        var standard = Rects(vm);
+        bool NoteShown() => Find(main, "SetupRulesNote") is { IsVisible: true };
+        Check("no rules note", !NoteShown() && vm.OptionsDifferText == "", vm.OptionsDifferText);
+        SaveSetup("setup-rules-default.png");
+        vm.SelectedAspect = vm.AspectChoices.First(a => a.Value == 1.25);
+        await Landed(vm);
+        Check("5:4 note", NoteShown() && vm.OptionsDifferText == "This layout uses 5:4 windows (standard is 4:3).", vm.OptionsDifferText);
+        SaveSetup("setup-rules-one.png");
+        vm.Borderless = true;
+        vm.CoverTaskbar = true;
+        vm.SelectedLayout = vm.Layouts.First(c => c.Kind == PresetKind.Grid);
+        await Landed(vm);
+        vm.SelectedLayout = vm.Layouts.First(c => c.Kind == PresetKind.Side);
+        await Landed(vm);
+        var tuned = vm.Current!;
+        var tunedRects = Rects(vm);
+        Check("card keeps rules", NoteShown() && tuned.Options is { MinAspect: 1.25, Borderless: true, UseTaskbarArea: true } && !tunedRects.SequenceEqual(standard), vm.OptionsDifferText);
+        SaveSetup("setup-rules-three.png");
+        vm.SelectedTab = AppTab.Settings;
+        await Settle();
+        if (Find(main, "RulesDiffer") is { IsVisible: true } settingsNote) Save(Render(settingsNote), Path.Combine(folder, "settings-rules.png"));
+        else Check("settings note", false, "RulesDiffer not shown");
+        vm.SelectedTab = AppTab.Setup;
+        await Settle();
+        if (Find(main, "SetupUseDefaultRules") is System.Windows.Controls.Button button)
+            ((System.Windows.Automation.Provider.IInvokeProvider)new System.Windows.Automation.Peers.ButtonAutomationPeer(button)).Invoke();
+        await Landed(vm);
+        Check("use defaults", !NoteShown() && vm.Current!.Options == LayoutOptions.Defaults && Rects(vm).SequenceEqual(standard), string.Join(";", Rects(vm)));
+        vm.UndoCommand.Execute(null);
+        await Landed(vm);
+        Check("one undo step", NoteShown() && vm.Current!.Options == tuned.Options && vm.Current.Slots.SequenceEqual(tuned.Slots) && Rects(vm).SequenceEqual(tunedRects), vm.OptionsDifferText);
+
+        void SaveSetup(string file)
+        {
+            var root = (FrameworkElement)main.Content;
+            main.UpdateLayout();
+            var bitmap = new RenderTargetBitmap((int)Math.Ceiling(root.ActualWidth), (int)Math.Ceiling(root.ActualHeight), 96, 96, PixelFormats.Pbgra32);
+            bitmap.Render(root);
+            Save(bitmap, Path.Combine(folder, file));
+        }
 
         File.WriteAllText(Path.Combine(folder, "layout-check.json"),
             JsonSerializer.Serialize(new { ok, results }, new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));

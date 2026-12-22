@@ -417,6 +417,14 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+                        <!-- a card keeps the open layout's own window rules: say so when they are not the defaults (same text and command as Settings › Window rules) -->
+                        <DockPanel Margin="0,2,0,6" Visibility="{Binding OptionsDiffer, Converter={x:Static app:BoolVisibility.Instance}}">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="Use defaults" Command="{Binding UseDefaultRulesCommand}" FontSize="12"
+                                    Margin="10,0,0,0" VerticalAlignment="Center" AutomationProperties.AutomationId="SetupUseDefaultRules"
+                                    ToolTip="The layout cards keep this layout's own window rules. This puts them back to the standard: narrowest shape 4:3, windows above the taskbar, title bars kept. Ctrl+Z undoes it. (Settings › Window rules)" />
+                            <TextBlock Text="{Binding OptionsDifferText}" FontSize="11.5" TextWrapping="Wrap" Foreground="{StaticResource ParchmentBrush}" VerticalAlignment="Center"
+                                       AutomationProperties.AutomationId="SetupRulesNote" />
+                        </DockPanel>
                         <TextBlock Style="{StaticResource FieldLabel}" Margin="0,2,0,0" TextWrapping="Wrap" Text="{Binding SelectedLayout.Blurb}" />
                         <!-- 6–10 clients on one monitor: the parties share it; flip the split -->
                         <DockPanel Margin="0,6,0,0" Visibility="{Binding HasSplit, Converter={x:Static app:BoolVisibility.Instance}}">
