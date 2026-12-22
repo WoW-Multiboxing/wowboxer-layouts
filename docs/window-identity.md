@@ -73,5 +73,6 @@ names on the console only; its log file has them masked.
 ## In the app
 `MainViewModel.Addon.cs`: `WindowIdentityReader.Scan` every 5 s off the UI thread, `ClientWriteSampler` +
 `ClientAccounts.WriterOf` into `NoteWrite` when an account's file changes, then `Resolve`. `SquadRows.For` decides what a
-row shows: the user's own account pick, else the window's identity, else "not matched". The AddOn's squad slot is never
-used to pick a row. Titles, streamer titles, previews and each slot's action bars take the same answer.
+row shows: the window's mark, else the user's own account pick, else the client seen writing files, else "not matched". A
+mark also beats the name and class saved in the layout (they belong to slot N, not to the window). The AddOn's squad slot is
+never used to pick a row. Map labels, Identify, titles, streamer titles, previews and each slot's action bars take the same answer.

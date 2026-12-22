@@ -97,6 +97,14 @@ public static class WindowSwap
         return Area(members[0]) >= Area(members[1]) * ClearlyLargerBy ? members[0] : -1;
     }
 
+    /// <summary>The clients (0-based) that sit in a main slot now; empty when there is no main slot.</summary>
+    public static IReadOnlyList<int> MainClients(LayoutProfile layout, int[] positions)
+    {
+        var mains = MainSlots(layout);
+        var pos = positions.Length == layout.Slots.Count ? positions : Home(layout.Slots.Count);
+        return Enumerable.Range(0, pos.Length).Where(c => mains.Contains(pos[c])).ToList();
+    }
+
     /// <summary>True when a party has no main slot (neither chosen nor found) – the crown has to be clicked.</summary>
     public static bool NeedsChoice(LayoutProfile layout) => MainSlots(layout).Contains(-1);
 

@@ -48,7 +48,9 @@ public sealed partial class MainViewModel
             return;
         }
         var open = Windows.Where(w => w.Slot >= 1).ToDictionary(w => w.Slot, w => w.Window.Handle);
-        var mains = Current.Slots.Select((s, i) => (s, i)).Where(x => x.s.Role == SlotRole.Main).Select(x => x.i + 1).ToList();
+        // "every follower" = all but the clients in a main slot now (a swap may have put another one there)
+        var mains = WindowSwap.MainClients(Current, _swapPos).Select(c => c + 1).ToList();
+        if (mains.Count == 0) mains = Current.Slots.Select((s, i) => (s, i)).Where(x => x.s.Role == SlotRole.Main).Select(x => x.i + 1).ToList();
         var clients = PreviewLayout.Clients(_settings.PreviewClients, open.Keys, mains)
             .Select(n =>
             {

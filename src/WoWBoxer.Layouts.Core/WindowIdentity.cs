@@ -24,7 +24,11 @@ public enum IdentityProof
 /// <summary>Who runs in a window. Every part that is not certain is null.</summary>
 /// <param name="Live">The mark was there the last time the window was read (false: login or loading screen, mark off …).</param>
 /// <param name="Conflict">The mark says another account than the files this client was seen writing.</param>
-public sealed record WindowIdentity(string? Account, string? Character, string? Class, int? Level, int? Slot, bool Live, IdentityProof Proof, bool Conflict);
+public sealed record WindowIdentity(string? Account, string? Character, string? Class, int? Level, int? Slot, bool Live, IdentityProof Proof, bool Conflict)
+{
+    /// <summary>From the AddOn's mark in the window itself (seen now or remembered), not only from written files.</summary>
+    public bool Marked { get; init; }
+}
 
 /// <summary>
 /// Which character runs in which WoW client. Everything is kept per <b>process</b> (id + start time), never per slot,
@@ -114,7 +118,7 @@ public sealed class WindowIdentities
         var name = (account is null ? accounts : [account]).Select(a => NameOf(mark, a)).FirstOrDefault(n => n is not null)
             ?? accounts.Select(a => NameOf(mark, a)).FirstOrDefault(n => n is not null);
         return new WindowIdentity(account?.Name, name, mark.Class, mark.Level > 0 ? mark.Level : null, mark.Slot, e.Live,
-            account is null ? IdentityProof.None : proof, account is not null && wrote is not null && account != wrote);
+            account is null ? IdentityProof.None : proof, account is not null && wrote is not null && account != wrote) { Marked = true };
     }
 
     private static (List<IdentityAccount> Found, IdentityProof Proof) Candidates(WindowMark mark, IReadOnlyList<IdentityAccount> accounts)

@@ -25,11 +25,13 @@ Dev build only (WoWBoxer Dev); no beta or stable yet.
     graphics preference for the WoW exes, the old value kept.
 - **Names, classes and levels from the WoWBoxer AddOn**: each row in Your squad shows the character the AddOn saw last
   on that row's WoW account – name in its class colour, with its level – as soon as you log out or /reload (WoWBoxer
-  watches the AddOn's file). A name or class you set yourself always wins. Each name stands on the row of
+  watches the AddOn's file). Each name stands on the row of
   the window that really runs that character, also when the clients were started in another order or swapped: WoWBoxer
   reads the AddOn's mark in the window, or sees which client saved an account's files at /reload or logout. Until it
-  knows, the row says "not matched" and shows no name. An account you pick yourself (▾) always wins; the row tells you
-  when its window runs another one. Names in the log are masked. `wbx names` shows what the
+  knows, the row says "not matched" and shows no name. The mark in the window beats an account, name or
+  class set for the row: those are kept and used while the window's character is not known, and the row tells you when they
+  differ. Your squad, the map, Identify (now "Ann · Priest", never "Wow.exe"), window titles, swap messages and live
+  previews all use the same answer. Names in the log are masked. `wbx names` shows what the
   AddOn saved per account.
 - **Settings › Windows** has three new switches, all off by default:
   - **Pick the layout for my monitor setup**: WoWBoxer remembers the layout you last used with each monitor setup

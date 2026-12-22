@@ -757,7 +757,7 @@
                 </Border>
 
                 <Grid Grid.Row="2" Margin="0,8,0,0">
-                    <c:LayoutCanvas x:Name="Canvas" Profile="{Binding Placed}" MainSlotMarks="{Binding MainSlotMarks}" CrownPulse="{Binding CrownPulse}" Monitors="{Binding Monitors}" Screens="{Binding ChosenScreens}" LiveSlots="{Binding LiveSlots}" BarFit="{Binding BarFit}" UiScale="{Binding UiScaleEffective}"
+                    <c:LayoutCanvas x:Name="Canvas" Profile="{Binding Placed}" MainSlotMarks="{Binding MainSlotMarks}" SlotLabels="{Binding SlotLabels}" CrownPulse="{Binding CrownPulse}" Monitors="{Binding Monitors}" Screens="{Binding ChosenScreens}" LiveSlots="{Binding LiveSlots}" BarFit="{Binding BarFit}" UiScale="{Binding UiScaleEffective}"
                                     SlotStates="{Binding SlotStates}" SelectedIndex="{Binding SelectedSlotIndex}" Animate="{Binding Animations}"
                                     AdvancedEditing="{Binding AdvancedEditing}" SwapOnDrop="{Binding SwapOnDrop}" SnapEnabled="{Binding SnapEnabled}" ShowGrid="{Binding ShowGrid}"
                                     LockAspect="{Binding LockAspect}" SelectedIndices="{Binding SelectedIndices, Mode=TwoWay}"
@@ -957,7 +957,7 @@
                                     <TextBlock Text="⋮⋮" FontSize="15" Foreground="{StaticResource GoldLoBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                 </Border>
                                 <!-- number in the class colour -->
-                                <Grid Grid.Column="1" Width="28" Height="28" HorizontalAlignment="Left" VerticalAlignment="Center" ToolTip="{Binding Class.Name}">
+                                <Grid Grid.Column="1" Width="28" Height="28" HorizontalAlignment="Left" VerticalAlignment="Center" ToolTip="{Binding EffectiveClass.Name}">
                                     <Ellipse Stroke="{Binding ClassBrush}" StrokeThickness="2.2">
                                         <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#232B3E" Offset="0" /><GradientStop Color="#0B0E14" Offset="1" /></RadialGradientBrush></Ellipse.Fill>
                                     </Ellipse>
@@ -966,7 +966,7 @@
                                 </Grid>
                                 <!-- name (optional) -->
                                 <Grid Grid.Column="2" VerticalAlignment="Center">
-                                    <TextBox x:Name="NameBox" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" FontFamily="{StaticResource DisplayFont}" Foreground="{Binding ClassBrush}" Padding="6,3"
+                                    <TextBox x:Name="NameBox" Text="{Binding NameText, UpdateSourceTrigger=LostFocus}" FontFamily="{StaticResource DisplayFont}" Foreground="{Binding ClassBrush}" Padding="6,3"
                                              AutomationProperties.Name="Character name" ToolTip="The character playing in this slot (optional). Press Enter to save. Empty: the name from the WoWBoxer AddOn, when it has one." />
                                     <!-- placeholder ("Main", "Follower 1"): hidden as soon as the box has text, not only once the name is saved -->
                                     <TextBlock Text="{Binding Placeholder}" IsHitTestVisible="False" Margin="9,0,0,0" VerticalAlignment="Center"
