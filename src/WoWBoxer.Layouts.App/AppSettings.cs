@@ -110,6 +110,12 @@ public sealed class AppSettings : ISupportCardSettings
     /// <summary>A stopped WoWBoxer starts placing when a new WoW client of the squad opens (Settings › Windows; off by default).</summary>
     public bool StartPlacingWhenClientAppears { get; set; }
 
+    /// <summary>Live previews (Experimental): the client numbers to show; empty = every follower.</summary>
+    public List<int> PreviewClients { get; set; } = [];
+    /// <summary>Where the live previews window was dragged to (null = top right of the primary monitor).</summary>
+    public double? PreviewLeft { get; set; }
+    public double? PreviewTop { get; set; }
+
     /// <summary>Settings › Performance: keep WoW's processes out of Windows' Efficiency mode (off by default).</summary>
     public bool KeepWowOutOfEfficiency { get; set; }
     /// <summary>Settings › Performance: the client in the main slot runs at Above normal priority (off by default).</summary>

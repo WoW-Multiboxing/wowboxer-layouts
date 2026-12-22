@@ -102,7 +102,11 @@ public sealed partial class MainViewModel : ObservableObject
         RestoreFramesCommand = new RelayCommand(RestoreFrames);
         OpenLogsCommand = new RelayCommand(() => Open(StatusLog.LogFolder));
         OpenLayoutsFolderCommand = new RelayCommand(() => Open(AppSettings.ProfilesFolder));
-        ExperimentalSwitches = [.. ExperimentalFeatures.All.Select(f => new ExperimentalSwitch(f, settings, Status))];
+        ExperimentalSwitches = [.. ExperimentalFeatures.All.Select(f => new ExperimentalSwitch(f, settings, Status, (_, _) =>
+        {
+            OnPropertyChanged(nameof(LivePreviewsOn));
+            UpdatePreviews();
+        }))];
         DiagnoseCommand = new RelayCommand(() => _ = DiagnoseAsync(), () => !_busy);
         OpenUrlCommand = new RelayCommand(p => OpenUrl(p as string));
         BrowseBattleNetCommand = new RelayCommand(BrowseBattleNet);
@@ -1969,6 +1973,7 @@ public sealed partial class MainViewModel : ObservableObject
         var now = Environment.TickCount64;
         var scan = windowVisible || now >= _nextTrayScan || Opening || (!_paused && _keeper.Slots.Keys.Any(_keeper.IsSettling));
         if (scan && !Busy) RefreshWindows(updateView: windowVisible);
+        if (scan && LivePreviewsOn) UpdatePreviews();
         if (!_paused)
         {
             if (scan) KeepTitles();

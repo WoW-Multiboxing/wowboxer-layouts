@@ -397,7 +397,8 @@ public partial class App : Application
         if (!Updater.RestartingForUpdate) _main?.ViewModel.Hover.OnAppExit();   // hover off (or the user's own values) on quit
         _main?.ViewModel.Sound.OnAppExit();   // every WoW client's own mixer volume back (also before an update restart)
         _main?.ViewModel.Performance.OnAppExit();
-        _main?.ViewModel.RestoreTitlesOnExit();   // WoW windows get their own titles back   // Efficiency mode, priorities and graphics preference back
+        _main?.ViewModel.RestoreTitlesOnExit();
+        _main?.ViewModel.ClosePreviewsOnExit();   // WoW windows get their own titles back   // Efficiency mode, priorities and graphics preference back
         _main?.ViewModel.DisposeHotkeys();
         RemoveTray();
         _instance?.Dispose();

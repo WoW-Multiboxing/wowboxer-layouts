@@ -447,6 +447,17 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+                        <!-- Live previews: which clients (none ticked = every follower) -->
+                        <StackPanel Margin="0,8,0,0" Visibility="{Binding LivePreviewsOn, Converter={x:Static app:BoolVisibility.Instance}}" AutomationProperties.AutomationId="PreviewChoices">
+                            <TextBlock Text="Live previews of:" FontSize="12.5" Margin="0,0,0,4" />
+                            <ItemsControl ItemsSource="{Binding PreviewChoices}">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate><CheckBox Content="{Binding Label}" IsChecked="{Binding IsOn}" Margin="0,0,14,4" /></DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Style="{StaticResource Explain}" Text="None ticked: every follower." />
+                        </StackPanel>
                         <TextBlock Style="{StaticResource Explain}" Margin="0,12,60,0" Text="Nothing to try right now." Visibility="{Binding HasExperimental, Converter={x:Static app:BoolVisibility.Instance}, ConverterParameter=not}" />
                     </StackPanel>
                 </ContentControl>

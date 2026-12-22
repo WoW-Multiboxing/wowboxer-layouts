@@ -39,6 +39,10 @@ Dev build only (WoWBoxer Dev); no beta or stable yet.
   class, no character names – handy for OBS window capture. "Title WoW windows with the character names" now also uses
   the name from the WoWBoxer AddOn. Turning titles off, and closing WoWBoxer, give each window its own title back
   (until now the "WoW - name" title stayed until the client closed).
+- **Live previews** (Settings › Experimental, off by default): a small always-on-top WoWBoxer window with live pictures
+  of your followers – or the windows you tick – each with its name and a border in its class colour (Windows' own
+  window thumbnails). View only: a click on it does nothing, it never takes the focus, and nothing is sent to the game.
+  Drag it where you like; it stays there.
 
 ## Details – Unreleased (Dev)
 - Health check rules are pure and unit-tested (`HealthCheck`, `HealthCheckTests`); facts come from Config.wtf, DXGI
@@ -68,6 +72,9 @@ Dev build only (WoWBoxer Dev); no beta or stable yet.
   checked first that WoW keeps a title it is given (Forever, 60 s in game, 2026-12-22). The window's own title is read
   before the first change; a title is written again only when the wanted one changes (name or class edited, style
   switched), checked once a second while placing.
+- Live previews: `DwmRegisterThumbnail` into a `WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW` window (`PreviewWindow`,
+  `Thumbnails`); tiles 220 wide in each client's own shape (`PreviewLayout`, tests `PreviewLayoutTests`); updated once a
+  second, thumbnails made once per window; experimental id `live-previews`.
 
 ## v0.7.8 – A thank-you to everyone who bought a coffee (unreleased)
 - **Supporter thank-you:** a slim line at the bottom of the window with everyone who supported WoWBoxer on Ko-fi in the

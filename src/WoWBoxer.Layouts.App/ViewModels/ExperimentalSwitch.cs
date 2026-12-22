@@ -5,7 +5,7 @@ using WoWBoxer.Layouts.Win32;
 namespace WoWBoxer.Layouts.App.ViewModels;
 
 /// <summary>One row in Settings › Experimental: a risky feature's on/off switch (off until the user turns it on).</summary>
-public sealed class ExperimentalSwitch(ExperimentalFeature feature, AppSettings settings, StatusLog status) : ObservableObject
+public sealed class ExperimentalSwitch(ExperimentalFeature feature, AppSettings settings, StatusLog status, Action<string, bool>? changed = null) : ObservableObject
 {
     public string Id => feature.Id;
     public string Title => feature.Title;
@@ -21,6 +21,7 @@ public sealed class ExperimentalSwitch(ExperimentalFeature feature, AppSettings 
             settings.Save();
             status.Ok(value ? $"Experimental: {feature.Title} is on." : $"Experimental: {feature.Title} is off.");
             OnPropertyChanged();
+            changed?.Invoke(feature.Id, value);
         }
     }
 }
