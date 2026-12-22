@@ -168,10 +168,14 @@ public sealed partial class MainViewModel
     {
         var exe = Environment.ProcessPath ?? "";
         var folder = Path.GetDirectoryName(exe);
-        if (folder is not null && string.Equals(Path.GetFileName(folder), "current", StringComparison.OrdinalIgnoreCase)
-            && Path.GetDirectoryName(folder) is { } root && File.Exists(Path.Combine(root, Path.GetFileName(exe))))
-            return Path.Combine(root, Path.GetFileName(exe));
-        return exe;
+        if (folder is null || !string.Equals(Path.GetFileName(folder), "current", StringComparison.OrdinalIgnoreCase)
+            || Path.GetDirectoryName(folder) is not { } root || !File.Exists(Path.Combine(root, "Update.exe")))
+            return exe;
+        // Velopack's launcher next to "current": "WoWBoxer.exe", or "WoWBoxer Dev.exe" for the Dev flavour
+        var same = Path.Combine(root, Path.GetFileName(exe));
+        if (File.Exists(same)) return same;
+        return Directory.EnumerateFiles(root, "*.exe")
+            .FirstOrDefault(f => !string.Equals(Path.GetFileName(f), "Update.exe", StringComparison.OrdinalIgnoreCase)) ?? exe;
     }
 
     /// <summary>Velopack's uninstall hook: the start-up entry goes with the app (only if it is ours).</summary>
