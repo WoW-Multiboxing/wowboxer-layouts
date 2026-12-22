@@ -77,6 +77,10 @@ Dev build only (WoWBoxer Dev); no beta or stable yet.
   checked first that WoW keeps a title it is given (Forever, 60 s in game, 2026-12-22). The window's own title is read
   before the first change; a title is written again only when the wanted one changes (name or class edited, style
   switched), checked once a second while placing.
+- Window identity (prototype, not used by the screens yet; `docs/window-identity.md`): `WindowMarkCode` reads the AddOn's
+  window mark, `WindowIdentities` keeps who runs where per process, `WindowIdentityReader` reads the windows with
+  `PrintWindow` only, `ClientWriteSampler`/`ClientAccounts` see which client writes an account's files. `wbx identity`
+  prints window → character. Tests: `WindowMarkTests`, `WindowIdentityTests`, `WindowIdentityReaderTests`.
 - Live previews: `DwmRegisterThumbnail` into a `WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW` window (`PreviewWindow`,
   `Thumbnails`); tiles 220 wide in each client's own shape (`PreviewLayout`, tests `PreviewLayoutTests`); updated once a
   second, thumbnails made once per window; experimental id `live-previews`.

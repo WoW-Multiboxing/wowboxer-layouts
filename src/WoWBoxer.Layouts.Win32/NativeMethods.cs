@@ -242,6 +242,17 @@ internal static unsafe partial class NativeMethods
     [return: MarshalAs(UnmanagedType.Bool)]
     public static partial bool GetProcessTimes(nint process, out long creation, out long exit, out long kernel, out long user);
 
+    /// <summary>IO_COUNTERS: operations and bytes a process has read, written and otherwise moved in all.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    public struct IO_COUNTERS
+    {
+        public ulong ReadOperations, WriteOperations, OtherOperations, ReadBytes, WriteBytes, OtherBytes;
+    }
+
+    [LibraryImport("kernel32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static partial bool GetProcessIoCounters(nint process, out IO_COUNTERS counters);
+
     [LibraryImport("advapi32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static partial bool OpenProcessToken(nint process, uint access, out nint token);

@@ -12,7 +12,13 @@ public sealed record BridgeCharacter(string Name, string Realm, string? Class, i
 }
 
 /// <summary>What the AddOn says about one account: the character logged in last, and every character it lists.</summary>
-public sealed record BridgeAccount(BridgeCharacter? Last, IReadOnlyList<BridgeCharacter> Characters, long SavedAt);
+public sealed record BridgeAccount(BridgeCharacter? Last, IReadOnlyList<BridgeCharacter> Characters, long SavedAt)
+{
+    /// <summary>The account's number in the AddOn's window mark (<see cref="WindowMark"/>); null before the AddOn saved one.</summary>
+    public uint? WindowId { get; init; }
+    /// <summary>The window mark's character hash → full name ("Ann-Fox" on Forever).</summary>
+    public IReadOnlyDictionary<int, string> WindowNames { get; init; } = new Dictionary<int, string>();
+}
 
 /// <summary>
 /// Names, classes and levels from the WoWBoxer AddOn (wowboxer-addon <c>docs/bridge.md</c>): the account's
@@ -54,7 +60,20 @@ public static class BridgeCharacters
         }
         if (last is null && list.Count > 0) last = list.MaxBy(c => c.SeenAt);
         if (last is null) return null;
-        return new BridgeAccount(last, list.OrderByDescending(c => c.SeenAt).ToList(), saved);
+        return new BridgeAccount(last, list.OrderByDescending(c => c.SeenAt).ToList(), saved)
+        {
+            WindowId = uint.TryParse(LuaData.Text(bridge, "window", "id"), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var id) && id != 0 ? id : null,
+            WindowNames = WindowNames(LuaData.Get(bridge, "window", "chars")),
+        };
+    }
+
+    private static Dictionary<int, string> WindowNames(object? chars)
+    {
+        var names = new Dictionary<int, string>();
+        if (chars is Dictionary<string, object?> t)
+            foreach (var (key, value) in t)
+                if (int.TryParse(key, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var hash) && LuaData.Text(value, "name") is { Length: > 0 } name) names[hash] = Clean(name);
+        return names;
     }
 
     private static BridgeCharacter? Character(object? t, string? key, string seenField)

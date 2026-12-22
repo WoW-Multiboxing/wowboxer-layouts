@@ -36,6 +36,110 @@ internal static class Commands
         return 0;
     }
 
+    /// <summary>
+    /// Which character runs in which window (read-only). Names go to the console only; the log file has them masked.
+    /// </summary>
+    public static async Task<int> IdentityAsync(CliOptions o, Log log, CancellationToken cancel)
+    {
+        var reader = new WindowIdentityReader(Path.Combine(Path.GetDirectoryName(Log.Folder)!, "window-identity.json"));
+        using var sampler = new ClientWriteSampler();
+        var watchUntil = o.WatchGiven ? DateTime.UtcNow.AddMinutes(o.WatchMinutes) : DateTime.MinValue;
+        var saves = new Dictionary<string, DateTime>(StringComparer.OrdinalIgnoreCase);
+        var before = "";
+        var found = false;
+        do
+        {
+            var windows = WindowFinder.FindGameWindows(o.Game);
+            if (windows.Count == 0 && !o.WatchGiven)
+            {
+                log.Warn("No World of Warcraft windows found.");
+                return 1;
+            }
+            if (o.WatchGiven) sampler.Follow(windows.Select(WindowIdentityReader.KeyOf).OfType<ClientKey>().ToList());
+            reader.Scan(windows);
+            var installs = windows.Select(w => GameInstall.FolderOf(w.ExePath)).OfType<string>().Distinct(StringComparer.OrdinalIgnoreCase).ToDictionary(f => f, WindowIdentityReader.Accounts, StringComparer.OrdinalIgnoreCase);
+            if (o.WatchGiven) NoteWrites(reader, sampler, installs, saves, log);
+            var lines = new List<(string Shown, string Masked)>();
+            for (var i = 0; i < windows.Count; i++)
+            {
+                var w = windows[i];
+                var identity = WindowIdentityReader.KeyOf(w) is { } key && GameInstall.FolderOf(w.ExePath) is { } folder ? reader.Resolve(installs[folder]).GetValueOrDefault(key) : null;
+                found |= identity?.Character is not null;
+                lines.Add((Line(i + 1, w, identity, n => n ?? ""), Line(i + 1, w, identity, LogMask.Name)));
+            }
+            var now = string.Join("\n", lines.Select(l => l.Shown));
+            if (now != before)
+            {
+                if (o.WatchGiven) log.Detail($"{DateTime.Now:HH:mm:ss}");
+                foreach (var (shown, masked) in lines) log.Private(shown, masked);
+                before = now;
+            }
+            if (o.Rounds is { } rounds and > 0 && !o.WatchGiven) Measure(windows, reader, rounds, log);
+            if (!o.WatchGiven) break;
+            await Task.Delay(1000, cancel).ContinueWith(_ => { }, CancellationToken.None);
+        }
+        while (DateTime.UtcNow < watchUntil && !cancel.IsCancellationRequested);
+        return found ? 0 : 1;
+    }
+
+    private static string Line(int number, WindowInfo w, WindowIdentity? id, Func<string?, string> name)
+    {
+        var at = $"Window {number} (process {w.Pid}, {w.Rect.Width}x{w.Rect.Height} at {w.Rect.X},{w.Rect.Y}): ";
+        if (id is null || (id.Character is null && id.Account is null && id.Class is null)) return at + "not matched (no window mark: AddOn without it, mark off, or never seen in game)";
+        var proof = id.Proof switch
+        {
+            IdentityProof.AccountNumber => "account number",
+            IdentityProof.SavedCharacter => "saved character and class",
+            IdentityProof.CharacterFolder => "character folder",
+            IdentityProof.WroteFiles => "wrote the account's files",
+            _ => "account not certain",
+        };
+        return at + $"{(id.Character is null ? "name not known" : name(id.Character))} {id.Class ?? "?"} level {id.Level?.ToString() ?? "?"} · squad slot {id.Slot?.ToString() ?? "-"} · account {(id.Account is null ? "?" : name(id.Account))} · {proof} · {(id.Live ? "seen now" : "remembered")}{(id.Conflict ? " · CONFLICT with the files it wrote" : "")}";
+    }
+
+    /// <summary>Cross-check: which client wrote an account's files (logout, /reload) while this command runs.</summary>
+    private static void NoteWrites(WindowIdentityReader reader, ClientWriteSampler sampler, IReadOnlyDictionary<string, IReadOnlyList<IdentityAccount>> installs, Dictionary<string, DateTime> saves, Log log)
+    {
+        foreach (var (folder, accounts) in installs)
+            foreach (var account in accounts)
+            {
+                var file = new FileInfo(BridgeCharacters.PathFor(folder, account.Name));
+                if (!file.Exists) continue;
+                var first = !saves.TryGetValue(file.FullName, out var known);
+                var at = file.LastWriteTimeUtc;
+                if (first || at == known) { saves[file.FullName] = at; continue; }
+                if (DateTime.UtcNow - at < TimeSpan.FromSeconds(1.5)) continue;   // the samples after it are still coming
+                saves[file.FullName] = at;
+                var files = new DirectoryInfo(Path.Combine(folder, "WTF", "Account", account.Name)).EnumerateFiles("*", SearchOption.AllDirectories).Select(f => (f.LastWriteTimeUtc, f.Length)).ToList();
+                if (ClientAccounts.SaveAt(at, files) is not { } save) continue;
+                var writer = ClientAccounts.WriterOf(save, sampler.Samples());
+                log.Private($"{account.Name} saved {save.Bytes:N0} bytes: written by {writer?.Pid.ToString() ?? "not clear"}", $"{LogMask.Name(account.Name)} saved {save.Bytes:N0} bytes: written by {writer?.Pid.ToString() ?? "not clear"}");
+                if (writer is { } client) reader.NoteWrite(client, account.Name);
+            }
+    }
+
+    private static void Measure(IReadOnlyList<WindowInfo> windows, WindowIdentityReader reader, int rounds, Log log)
+    {
+        foreach (var w in windows)
+        {
+            int seen = 0, unseen = 0;
+            var marks = new HashSet<WindowMark>();
+            var times = new List<double>();
+            for (var i = 0; i < rounds; i++)
+            {
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+                var ok = reader.TryRead(w.Handle, out var mark);
+                times.Add(watch.Elapsed.TotalMilliseconds);
+                if (!ok) unseen++;
+                if (mark is null) continue;
+                seen++;
+                marks.Add(mark);
+            }
+            times.Sort();
+            log.Info($"   process {w.Pid}: mark read {seen}/{rounds}, no picture {unseen}, different marks {marks.Count}; {times[times.Count / 2]:0.0} ms median, {times[^1]:0.0} ms worst");
+        }
+    }
+
     public static int Health(Log log)
     {
         var clients = SystemFacts.WowClients();

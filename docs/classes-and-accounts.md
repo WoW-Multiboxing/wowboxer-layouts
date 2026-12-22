@@ -7,7 +7,7 @@
 | Which characters each account has played here | `WTF\Account\<ACCOUNT>\<Realm>\<Character>` | yes |
 | Which character an account played last | newest write time of those character folders | hint only (WoW writes on logout) |
 | Class of a character | – (not in WTF files) | no |
-| Which window belongs to which account | – (identical command lines, shared logs) | no |
+| Which window belongs to which account | the WoWBoxer AddOn's window mark: [window-identity.md](window-identity.md) (from outside: identical command lines, shared logs) | with the AddOn |
 
 So in the app (Squad tab): the user picks the **WoW account per slot once** (stored locally, never in shared layouts),
 sees "Last played here: Name – Realm" with a **Use** button, and sets the **class by hand**. Until then the slot shows

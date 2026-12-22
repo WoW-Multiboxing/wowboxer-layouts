@@ -32,6 +32,10 @@ public static unsafe class ProcessInfo
     public static DateTime? StartTime(uint pid) => WithProcess<DateTime?>(pid, null, h =>
         GetProcessTimes(h, out var created, out _, out _, out _) ? DateTime.FromFileTimeUtc(created) : null);
 
+    /// <summary>How many bytes the process has written in all (Windows' own counter, no game memory). Null if Windows does not tell us.</summary>
+    public static long? WrittenBytes(uint pid) => WithProcess<long?>(pid, null, h =>
+        GetProcessIoCounters(h, out var c) ? (long)c.WriteBytes : null);
+
     /// <summary>Unknown usually means the process runs at a higher integrity level than we do (administrator).</summary>
     public static Elevation ElevationOf(uint pid) => WithProcess(pid, Elevation.Unknown, TokenElevationOf);
 

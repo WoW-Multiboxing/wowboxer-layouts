@@ -65,6 +65,7 @@ try
         "bars" => Commands.Bars(options, log),
         "health" => Commands.Health(log),
         "names" => Commands.Names(options, log),
+        "identity" => await Commands.IdentityAsync(options, log, cancel.Token),
         "layout" => Commands.Layout(options, log),
         _ => throw new UsageException($"Unknown command \"{options.Command}\"."),
     };
