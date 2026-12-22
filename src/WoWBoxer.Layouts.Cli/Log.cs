@@ -52,6 +52,13 @@ internal sealed class Log : IDisposable, IStatusSink
         _file?.WriteLine(text.Length == 0 ? "" : "  " + text);
     }
 
+    /// <summary>A line with names in it: in full on the console, masked in the log file.</summary>
+    public void Private(string shown, string masked)
+    {
+        Console.WriteLine("  " + shown);
+        _file?.WriteLine("  " + masked);
+    }
+
     public void Info(string text) => Line(text);
     public void Ok(string text) => Line(text, ConsoleColor.Green);
     public void Warn(string text) => Line(text, ConsoleColor.Yellow);

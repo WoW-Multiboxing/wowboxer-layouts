@@ -37,6 +37,20 @@ public static unsafe partial class WindowCapture
         return screen is null ? null : new Snapshot(w, ht, screen, "screen copy");
     }
 
+    /// <summary>
+    /// The top left part of what the window itself draws (at most <paramref name="maxWidth"/> × <paramref name="maxHeight"/>),
+    /// also when it is covered or on another monitor. Never copies the screen: that could show another window's corner.
+    /// Null when Windows gives no picture.
+    /// </summary>
+    public static Snapshot? CaptureOwn(nint h, int maxWidth, int maxHeight)
+    {
+        if (!NativeMethods.GetClientRect(h, out var client)) return null;
+        int w = Math.Min(client.Right - client.Left, maxWidth), ht = Math.Min(client.Bottom - client.Top, maxHeight);
+        if (w <= 0 || ht <= 0) return null;
+        var printed = Grab(w, ht, dc => PrintWindow(h, dc, PW_CLIENTONLY | PW_RENDERFULLCONTENT));
+        return printed is null ? null : new Snapshot(w, ht, printed, "PrintWindow");
+    }
+
     public static void SavePng(Snapshot shot, string path)
     {
         using var file = File.Create(path);

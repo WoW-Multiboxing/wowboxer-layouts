@@ -22,9 +22,11 @@ Dev build only (WoWBoxer Dev); no beta or stable yet.
     graphics preference for the WoW exes, the old value kept.
 - **Names, classes and levels from the WoWBoxer AddOn**: each row in Your squad shows the character the AddOn saw last
   on that row's WoW account – name in its class colour, with its level – as soon as you log out or /reload (WoWBoxer
-  watches the AddOn's file). A name or class you set yourself always wins. When the AddOn tells WoWBoxer a character's
-  squad slot, that account is picked for that window (only where none is picked yet); otherwise pick the account in
-  Your squad (▾) and use Identify to see which window is which. Names in the log are masked. `wbx names` shows what the
+  watches the AddOn's file). A name or class you set yourself always wins. Each name stands on the row of
+  the window that really runs that character, also when the clients were started in another order or swapped: WoWBoxer
+  reads the AddOn's mark in the window, or sees which client saved an account's files at /reload or logout. Until it
+  knows, the row says "not matched" and shows no name. An account you pick yourself (▾) always wins; the row tells you
+  when its window runs another one. Names in the log are masked. `wbx names` shows what the
   AddOn saved per account.
 - **Settings › Windows** has three new switches, all off by default:
   - **Pick the layout for my monitor setup**: WoWBoxer remembers the layout you last used with each monitor setup
@@ -81,6 +83,10 @@ Dev build only (WoWBoxer Dev); no beta or stable yet.
   checked first that WoW keeps a title it is given (Forever, 60 s in game, 2026-12-22). The window's own title is read
   before the first change; a title is written again only when the wanted one changes (name or class edited, style
   switched), checked once a second while placing.
+- Window identity (prototype, not used by the screens yet; `docs/window-identity.md`): `WindowMarkCode` reads the AddOn's
+  window mark, `WindowIdentities` keeps who runs where per process, `WindowIdentityReader` reads the windows with
+  `PrintWindow` only, `ClientWriteSampler`/`ClientAccounts` see which client writes an account's files. `wbx identity`
+  prints window → character. Tests: `WindowMarkTests`, `WindowIdentityTests`, `WindowIdentityReaderTests`.
 - Live previews: `DwmRegisterThumbnail` into a `WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW` window (`PreviewWindow`,
   `Thumbnails`); tiles 220 wide in each client's own shape (`PreviewLayout`, tests `PreviewLayoutTests`); updated once a
   second, thumbnails made once per window; experimental id `live-previews`.

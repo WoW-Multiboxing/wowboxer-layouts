@@ -25,6 +25,8 @@ internal sealed class CliOptions
     public bool StartBattleNet { get; private set; } = true;
     public string? BattleNetExe { get; private set; }
     public double WatchMinutes { get; private set; } = 10;
+    /// <summary>--watch-minutes was given (wbx identity: keep looking).</summary>
+    public bool WatchGiven { get; private set; }
     public bool Json { get; private set; }
     /// <summary>wbx audio --rounds N: the sound-follows test against the real volume mixer (0 = only list).</summary>
     public int Rounds { get; private set; }
@@ -47,6 +49,8 @@ internal sealed class CliOptions
           wbx health     the Health check: display mode, admin rights, scaling, Smart App Control, background FPS,
                          Efficiency mode, graphics cards (reads only)
           wbx names      what the WoWBoxer AddOn saved per WoW account: character, class, level, squad slot (names masked; reads only)
+          wbx identity   which character runs in which WoW window, from the WoWBoxer AddOn's window mark (reads only);
+                         --watch-minutes N keeps looking and prints every change; --rounds N measures N readings
           wbx snap       save a picture of what each WoW window shows (read-only): wbx snap [--out FOLDER]
           wbx audio      the WoW clients in Windows' volume mixer (read-only); --rounds N tests "sound follows the main
                          window" N times through the clients and puts every level back
@@ -120,7 +124,7 @@ internal sealed class CliOptions
                     break;
                 case "--no-battlenet": o.StartBattleNet = false; break;
                 case "--battlenet-exe": o.BattleNetExe = Next(arg); break;
-                case "--watch-minutes": o.WatchMinutes = ParseDouble(arg, Next(arg)); break;
+                case "--watch-minutes": o.WatchMinutes = ParseDouble(arg, Next(arg)); o.WatchGiven = true; break;
                 case "--rounds": o.Rounds = ParseInt(arg, Next(arg)); break;
                 case "--json": o.Json = true; break;
                 case "--save": o.SavePath = Next(arg); break;

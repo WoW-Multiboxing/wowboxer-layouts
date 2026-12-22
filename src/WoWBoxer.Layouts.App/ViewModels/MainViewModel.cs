@@ -1894,6 +1894,7 @@ public sealed partial class MainViewModel : ObservableObject
             Windows.Clear();
             foreach (var (window, slot) in mapping) Windows.Add(new GameWindowItem(window) { Slot = slot });
             RememberSlots(mapping);
+            FollowClientAccounts();   // the names go with the windows
             CommandManager.InvalidateRequerySuggested();
             Sound.Now();   // a new or closed window: who plays may change
             Performance.Now();
@@ -1973,6 +1974,7 @@ public sealed partial class MainViewModel : ObservableObject
         var now = Environment.TickCount64;
         var scan = windowVisible || now >= _nextTrayScan || Opening || (!_paused && _keeper.Slots.Keys.Any(_keeper.IsSettling));
         if (scan && !Busy) RefreshWindows(updateView: windowVisible);
+        if (scan) _ = ScanIdentitiesAsync();
         if (scan && LivePreviewsOn) UpdatePreviews();
         if (!_paused)
         {

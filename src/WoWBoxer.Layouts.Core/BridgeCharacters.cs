@@ -4,7 +4,7 @@ namespace WoWBoxer.Layouts.Core;
 
 /// <summary>A character the WoWBoxer AddOn saw on one WoW account (from its SavedVariables; read-only).</summary>
 /// <param name="Class">The class file token, upper case ("PALADIN"); null when not written.</param>
-/// <param name="Slot">The character's place in the WoWBoxer squad (1 = main), when the AddOn knows it.</param>
+/// <param name="Slot">The character's place in the WoWBoxer squad (1 = leader), when the AddOn knows it: the order in the group, not a window number.</param>
 /// <param name="SeenAt">Unix seconds of the AddOn's last write about it (0 = unknown).</param>
 public sealed record BridgeCharacter(string Name, string Realm, string? Class, int? Level, string? Faction, int? Slot, long SeenAt)
 {
@@ -12,7 +12,13 @@ public sealed record BridgeCharacter(string Name, string Realm, string? Class, i
 }
 
 /// <summary>What the AddOn says about one account: the character logged in last, and every character it lists.</summary>
-public sealed record BridgeAccount(BridgeCharacter? Last, IReadOnlyList<BridgeCharacter> Characters, long SavedAt);
+public sealed record BridgeAccount(BridgeCharacter? Last, IReadOnlyList<BridgeCharacter> Characters, long SavedAt)
+{
+    /// <summary>The account's number in the AddOn's window mark (<see cref="WindowMark"/>); null before the AddOn saved one.</summary>
+    public uint? WindowId { get; init; }
+    /// <summary>The window mark's character hash → full name ("Ann-Fox" on Forever).</summary>
+    public IReadOnlyDictionary<int, string> WindowNames { get; init; } = new Dictionary<int, string>();
+}
 
 /// <summary>
 /// Names, classes and levels from the WoWBoxer AddOn (wowboxer-addon <c>docs/bridge.md</c>): the account's
@@ -54,7 +60,20 @@ public static class BridgeCharacters
         }
         if (last is null && list.Count > 0) last = list.MaxBy(c => c.SeenAt);
         if (last is null) return null;
-        return new BridgeAccount(last, list.OrderByDescending(c => c.SeenAt).ToList(), saved);
+        return new BridgeAccount(last, list.OrderByDescending(c => c.SeenAt).ToList(), saved)
+        {
+            WindowId = uint.TryParse(LuaData.Text(bridge, "window", "id"), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var id) && id != 0 ? id : null,
+            WindowNames = WindowNames(LuaData.Get(bridge, "window", "chars")),
+        };
+    }
+
+    private static Dictionary<int, string> WindowNames(object? chars)
+    {
+        var names = new Dictionary<int, string>();
+        if (chars is Dictionary<string, object?> t)
+            foreach (var (key, value) in t)
+                if (int.TryParse(key, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var hash) && LuaData.Text(value, "name") is { Length: > 0 } name) names[hash] = Clean(name);
+        return names;
     }
 
     private static BridgeCharacter? Character(object? t, string? key, string seenField)
@@ -81,27 +100,6 @@ public static class BridgeCharacters
     {
         var text = new string(s.Where(ch => !char.IsControl(ch) && char.GetUnicodeCategory(ch) != UnicodeCategory.Format).ToArray()).Trim();
         return text.Length > 32 ? text[..32] : text;
-    }
-
-    /// <summary>
-    /// Which account goes to which slot by the AddOn's <c>slot</c>: for each account whose last character has a slot that is
-    /// still free (no account picked) and that the account is not picked for elsewhere. Manual picks always win.
-    /// </summary>
-    /// <param name="picked">The account per slot now (index = slot − 1, "" = none).</param>
-    public static IReadOnlyList<(int Slot, string Account)> SlotMatches(IReadOnlyList<string> picked, int slots, IReadOnlyDictionary<string, BridgeAccount> accounts)
-    {
-        var taken = new HashSet<string>(picked.Where(a => a.Length > 0), StringComparer.OrdinalIgnoreCase);
-        var used = new HashSet<int>();
-        var result = new List<(int, string)>();
-        foreach (var (account, info) in accounts.OrderBy(a => a.Key, StringComparer.OrdinalIgnoreCase))
-        {
-            if (info.Last?.Slot is not { } slot || slot > slots || taken.Contains(account) || used.Contains(slot)) continue;
-            if (slot - 1 < picked.Count && picked[slot - 1].Length > 0) continue;
-            used.Add(slot);
-            taken.Add(account);
-            result.Add((slot, account));
-        }
-        return result;
     }
 }
 

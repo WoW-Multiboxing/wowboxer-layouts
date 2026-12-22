@@ -46,6 +46,7 @@ The installer may also download the .NET 10 Desktop Runtime from Microsoft, once
 |---|---|
 | Layouts | `%APPDATA%\WoWBoxer\Layouts\profiles\*.json` |
 | Settings: window titles, update check, Battle.net / WoW paths, the WoW account names you pick per slot (for the "last played" hint), your original hover-to-activate values | `%APPDATA%\WoWBoxer\Layouts\settings.json` |
+| Which running WoW client plays which character (process id, start time, numbers and hashes; the WoW account name when it was seen saving) | `%APPDATA%\WoWBoxer\Layouts\window-identity.json` |
 | Logs, Diagnose reports and problem reports (`wowboxer-report-*.txt`) | `%LOCALAPPDATA%\WoWBoxer\Layouts\logs` |
 | The community links and supporter names files and when they were last read | `%LOCALAPPDATA%\WoWBoxer\Layouts\links.json`, `supporters.json`, `links.checked`, `supporters.checked` |
 | The app itself (installed copy) | `%LOCALAPPDATA%\WoWBoxer.Layouts` |

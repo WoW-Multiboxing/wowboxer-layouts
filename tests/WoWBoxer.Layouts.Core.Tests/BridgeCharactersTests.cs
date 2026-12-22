@@ -98,27 +98,6 @@ public class BridgeCharactersTests
         Assert.Null(last.Level);
     }
 
-    [Fact]
-    public void Slots_from_the_addon_fill_only_empty_slots_and_manual_picks_win()
-    {
-        var accounts = new Dictionary<string, BridgeAccount>
-        {
-            ["ACC1"] = BridgeCharacters.Read(Contract)!,   // slot 2
-            ["ACC2"] = BridgeCharacters.Read(Contract.Replace("[\"slot\"] = 2", "[\"slot\"] = 1"))!,   // slot 1, but slot 1 is picked by hand
-            ["ACC3"] = BridgeCharacters.Read(Contract.Replace("[\"slot\"] = 2", "[\"slot\"] = 9"))!,   // no such slot
-        };
-        var matches = BridgeCharacters.SlotMatches(["MANUAL", "", ""], 3, accounts);
-        Assert.Equal([(2, "ACC1")], matches);
-        Assert.Empty(BridgeCharacters.SlotMatches(["", "ACC1", ""], 3, accounts.Where(a => a.Key == "ACC1").ToDictionary()));   // already picked
-    }
-
-    [Fact]
-    public void Two_accounts_claiming_one_slot_give_it_to_one()
-    {
-        var accounts = new Dictionary<string, BridgeAccount> { ["B"] = BridgeCharacters.Read(Contract)!, ["A"] = BridgeCharacters.Read(Contract)! };
-        Assert.Equal([(2, "A")], BridgeCharacters.SlotMatches([], 3, accounts));
-    }
-
     [Theory]
     [InlineData("Arthas", "A•••••")]
     [InlineData("X", "•")]

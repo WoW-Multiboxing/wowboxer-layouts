@@ -414,6 +414,7 @@ public partial class App : Application
         _main?.ViewModel.RestoreTitlesOnExit();
         _main?.ViewModel.ClosePreviewsOnExit();   // WoW windows get their own titles back   // Efficiency mode, priorities and graphics preference back
         _main?.ViewModel.DisposeHotkeys();
+        _main?.ViewModel.StopMeasuringWrites();
         RemoveTray();
         _instance?.Dispose();
         Demo.End();
