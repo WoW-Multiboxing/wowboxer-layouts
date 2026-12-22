@@ -42,6 +42,9 @@ public partial class MainWindow : Window, IUserDialogs
 
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
         Closed += (_, _) => SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
+        // A work area change (the taskbar hides, shows, moves) is a settings change, not a display change.
+        SystemEvents.UserPreferenceChanged += OnPreferenceChanged;
+        Closed += (_, _) => SystemEvents.UserPreferenceChanged -= OnPreferenceChanged;
         StateChanged += (_, _) => FitMaximised();
         // Never partly off the screen: on a small or highly scaled screen 1440×900 does not fit (#help 2026-12-08)
         Loaded += (_, _) => KeepOnScreen();
@@ -132,6 +135,8 @@ public partial class MainWindow : Window, IUserDialogs
         Dispatcher.BeginInvoke(ViewModel.RefreshMonitors);
         Dispatcher.BeginInvoke(DispatcherPriority.Background, KeepOnScreen);
     }
+
+    private void OnPreferenceChanged(object? sender, UserPreferenceChangedEventArgs e) => Dispatcher.BeginInvoke(ViewModel.RefreshMonitors);
 
     /// <summary>
     /// Keeps this window inside its monitor's work area: no larger than it, title bar and menu always on screen. Its

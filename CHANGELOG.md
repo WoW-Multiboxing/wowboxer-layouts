@@ -57,12 +57,23 @@ Dev build only (WoWBoxer Dev); no beta or stable yet.
   Settings › Window rules › Use the defaults, one Ctrl+Z step. Hidden when the rules are the defaults; nothing is reset by itself.
 - **WoWBoxer Dev has a teal crest** at the top left of the title bar, the same as its taskbar icon, so the two apps are
   told apart at a glance. The normal app keeps its gold crest.
+- **Hide the Windows taskbar while WoWBoxer runs** (Settings › Windows, off by default): Windows' own "Automatically hide
+  the taskbar" on every monitor, so layouts use the full screen height. A layout that is still its preset is rebuilt for
+  the new height and the open windows move at once (not while stopped). Your own taskbar setting is saved first and comes
+  back when you turn it off, close WoWBoxer or uninstall it. A Windows setting – nothing is sent to the game.
+- Layouts follow the taskbar: when it is hidden, shown or moved in Windows, WoWBoxer places the windows again for the new
+  usable area (until now they stayed where they were until Re-arrange).
 - **Main window volume** for "Sound follows the main window": a second slider next to Followers (Setup and Settings) sets
   the client that plays, in % of its own level – 100 % (the default) is its own level, 0 % mutes it. Live while you drag,
   follows every swap, remembered. Only the WoW clients in Windows' volume mixer; every client still gets its own level
   back when you turn it off, close WoWBoxer or uninstall it.
 
 ## Details – Unreleased (Dev)
+- Taskbar: `SHAppBarMessage` ABM_GETSTATE/ABM_SETSTATE, read back after each write (`Taskbar`, `TaskbarHiding`, tests
+  `TaskbarHidingTests`); settings `hideTaskbar`, `taskbarOriginal`. Kept hidden over an update restart. An Explorer that
+  restarted is hidden again; a taskbar shown in Windows' settings turns the switch off. Work area changes arrive as a
+  settings change (`UserPreferenceChanged`), not a display change (`WorkAreas`). `wbx taskbartest` checks the real taskbar;
+  `tools/layout-check.ps1` checks the app with a made-up one.
 - Main window volume: setting `soundMainPercent`. A level set by hand in Windows' mixer on the client that plays becomes its
   own level only while the slider is at 100 %; below that the saved own level stays as it was (`SoundFollowTests`).
 - Health check rules are pure and unit-tested (`HealthCheck`, `HealthCheckTests`); facts come from Config.wtf, DXGI

@@ -46,6 +46,12 @@ jobs:
         shell: pwsh
         run: ./tools/layout-check.ps1 -Exe src/WoWBoxer.Layouts.App/bin/Release/net10.0-windows/WoWBoxer.exe -Out out/layout-check
 
+      - name: Taskbar auto-hide on the real taskbar (put back afterwards)
+        shell: pwsh
+        run: |
+          if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { 'No Explorer on this runner: skipped.'; exit 0 }
+          dotnet run --project src/WoWBoxer.Layouts.Cli -c Release --no-build -- taskbartest
+
       # The "WoWBoxer Dev" flavour (tools/dev-build.ps1) must keep compiling and starting too.
       - name: Dev build flavour compiles and starts
         shell: pwsh

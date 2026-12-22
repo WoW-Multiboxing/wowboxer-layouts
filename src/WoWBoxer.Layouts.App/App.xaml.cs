@@ -101,6 +101,7 @@ public partial class App : Application
         _main.Closed += (_, _) => Shutdown();
         CreateTray();
         _main.ViewModel.Performance.OnAppStart();
+        _main.ViewModel.TaskbarHide.OnAppStart();
         if (!startInTray) _main.Show();
         _started = StartupFailure.Started = true;
         LinkProtocol.Register();   // wowboxer:// layout links open this install (before What's new, which waits for a click)
@@ -409,6 +410,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         if (!Updater.RestartingForUpdate) _main?.ViewModel.Hover.OnAppExit();   // hover off (or the user's own values) on quit
+        if (!Updater.RestartingForUpdate) _main?.ViewModel.TaskbarHide.OnAppExit();   // the user's own taskbar setting back (kept while it only restarts)
         _main?.ViewModel.Sound.OnAppExit();   // every WoW client's own mixer volume back (also before an update restart)
         _main?.ViewModel.Performance.OnAppExit();
         _main?.ViewModel.RestoreTitlesOnExit();

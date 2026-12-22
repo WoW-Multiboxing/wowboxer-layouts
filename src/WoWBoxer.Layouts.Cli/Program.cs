@@ -62,6 +62,7 @@ try
         "snap" => Commands.Snap(options, log),
         "audio" => Commands.Audio(options, log),
         "swaptest" => await SwapTest.RunAsync(options, log),
+        "taskbartest" => await TaskbarTest.RunAsync(log, cancel.Token),
         "bars" => Commands.Bars(options, log),
         "health" => Commands.Health(log),
         "names" => Commands.Names(options, log),

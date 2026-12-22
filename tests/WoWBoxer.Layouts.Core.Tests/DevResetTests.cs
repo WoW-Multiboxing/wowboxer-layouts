@@ -16,11 +16,11 @@ public class DevResetTests
         "swapHotkeys", "swapKeys", "swapScope", "swapOrder", "swapRemember", "swapPositions", "layoutHotkeys", "layoutKeys", "layoutSlots",
         "autoLayoutPerMonitorSetup", "layoutByMonitorSetup", "monitorSetupOrder",
         // original values WoWBoxer must be able to put back: losing them would leave Windows or WoW changed
-        "hoverOriginal", "soundOriginals", "gpuOriginals", "uiScaleRestored",
+        "hoverOriginal", "taskbarOriginal", "soundOriginals", "gpuOriginals", "uiScaleRestored",
         // the user's own choices
         "renameWindows", "streamerTitles", "checkForUpdates", "updateChannel", "experimental", "startPlacingOnOpen", "animations",
         "useFewerResourcesInTray", "autoFitActionBar", "showSlotOnNewWindows", "showSupporterThanks", "minimizeNotInUse",
-        "restoreHoverOnExit", "turnHoverOffOnExit", "soundFollows", "soundMode", "soundFollowerPercent", "soundMainPercent", "advancedEditing",
+        "restoreHoverOnExit", "turnHoverOffOnExit", "hideTaskbar", "soundFollows", "soundMode", "soundFollowerPercent", "soundMainPercent", "advancedEditing",
         "swapOnDropAdvanced", "snapEnabled", "showGrid", "lockAspect", "fillGap", "fillArrangement", "fillRows", "fillColumns",
         "fillByNumber", "fillAreaPercent", "startPlacingWhenClientAppears", "previewClients", "previewLeft", "previewTop",
         "keepWowOutOfEfficiency", "mainClientAboveNormal", "highPerformanceGpu",

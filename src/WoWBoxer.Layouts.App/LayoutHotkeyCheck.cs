@@ -139,6 +139,43 @@ internal static class LayoutHotkeyCheck
         await Landed(vm);
         Check("one undo step", NoteShown() && vm.Current!.Options == tuned.Options && vm.Current.Slots.SequenceEqual(tuned.Slots) && Rects(vm).SequenceEqual(tunedRects), vm.OptionsDifferText);
 
+        // 7) "Hide the Windows taskbar": the preset is rebuilt for the full height on both monitors' areas and comes back
+        vm.SelectedTab = AppTab.Settings;
+        await Settle();
+        vm.UseDefaultRulesCommand.Execute(null);
+        await Landed(vm);
+        var shown = Rects(vm);
+        var hide = Find(main, "HideTaskbar") as System.Windows.Controls.CheckBox;
+        void Toggle() => ((System.Windows.Automation.Provider.IToggleProvider)new System.Windows.Automation.Peers.CheckBoxAutomationPeer(hide!)).Toggle();
+        Check("taskbar off first", hide is { IsChecked: false } && !Sandbox.TaskbarAutoHides, $"{hide?.IsChecked}");
+        if (hide is not null)
+        {
+            Toggle();
+            await Landed(vm);
+            var full = Rects(vm);
+            var bottom = vm.Windows.Max(w => WindowFinder.VisibleRectOf(w.Window.Handle).Bottom);
+            Check("taskbar hidden", vm.TaskbarHide.Enabled && Sandbox.TaskbarAutoHides && vm.Monitors.All(m => m.WorkArea == m.Bounds), $"{vm.Monitors.Count} monitors");
+            Check("full height", bottom == vm.Monitors[0].Bounds.Bottom && !full.SequenceEqual(shown) && vm.Current?.Preset == PresetKind.Side, string.Join(";", full));
+            Toggle();
+            await Landed(vm);
+            Check("taskbar back", !vm.TaskbarHide.Enabled && !Sandbox.TaskbarAutoHides && Rects(vm).SequenceEqual(shown), string.Join(";", Rects(vm)));
+            vm.Paused = true;
+            Toggle();
+            await Landed(vm);
+            Check("stopped: not moved", Sandbox.TaskbarAutoHides && Rects(vm).SequenceEqual(shown), string.Join(";", Rects(vm)));
+            vm.Paused = false;
+            await Landed(vm);
+            await Settle();
+            Check("started: full height", Rects(vm).SequenceEqual(full), string.Join(";", Rects(vm)));
+            Sandbox.TaskbarAutoHides = false;   // the user shows it in Windows' settings
+            await Settle();
+            await Settle();
+            await Landed(vm);
+            Check("shown in Windows", !vm.TaskbarHide.Enabled && hide.IsChecked == false && Rects(vm).SequenceEqual(shown), $"switch {vm.TaskbarHide.Enabled}; {string.Join(";", Rects(vm))}");
+            if (Find(main, "WindowsPanel") is { } windows) Save(Render(windows), Path.Combine(folder, "settings-windows.png"));
+            else Check("render", false, "WindowsPanel not found");
+        }
+
         void SaveSetup(string file)
         {
             var root = (FrameworkElement)main.Content;
