@@ -45,7 +45,7 @@ The installer may also download the .NET 10 Desktop Runtime from Microsoft, once
 | What | Where |
 |---|---|
 | Layouts | `%APPDATA%\WoWBoxer\Layouts\profiles\*.json` |
-| Settings: window titles, update check, Battle.net / WoW paths, the WoW account names you pick per slot (for the "last played" hint), your original hover-to-activate values | `%APPDATA%\WoWBoxer\Layouts\settings.json` |
+| Settings: window titles, update check, Battle.net / WoW paths, the WoW account names you pick per slot (for the "last played" hint), your original hover-to-activate values and taskbar setting | `%APPDATA%\WoWBoxer\Layouts\settings.json` |
 | Which running WoW client plays which character (process id, start time, numbers and hashes; the WoW account name when it was seen saving) | `%APPDATA%\WoWBoxer\Layouts\window-identity.json` |
 | Logs, Diagnose reports and problem reports (`wowboxer-report-*.txt`) | `%LOCALAPPDATA%\WoWBoxer\Layouts\logs` |
 | The community links and supporter names files and when they were last read | `%LOCALAPPDATA%\WoWBoxer\Layouts\links.json`, `supporters.json`, `links.checked`, `supporters.checked` |
@@ -66,12 +66,14 @@ contain account names. Uninstalling removes the app. Delete the two `WoWBoxer` f
   window by hovering over it with the mouse", its delay and "bring to front" for your Windows user (stored by Windows
   under `HKCU\Control Panel\Desktop`). Your values from before the first change are kept in `settings.json`
   (`hoverOriginal`) and put back by Settings › Restore, on quit if you choose, and when you uninstall.
+  *Hide the Windows taskbar while WoWBoxer runs* sets Windows' own "Automatically hide the taskbar". Your own state is
+  kept in `settings.json` (`taskbarOriginal`) meanwhile and put back when you turn it off, quit or uninstall.
 - It never sends keystrokes or clicks to the game.
 
 ## Reporting a problem
 **Report a problem** (the Help tab, the tray menu) builds a report on your PC:
 app and Windows version, the layout, client count, monitors (resolution and scale), each slot's window status, the
-action-bar / UI Scale state, the hover-to-activate setting and the last 50 log lines. Your Windows user folder and user
+action-bar / UI Scale state, the hover-to-activate and taskbar settings and the last 50 log lines. Your Windows user folder and user
 name, your WoW account names and your character names are replaced with `%USERPROFILE%`, `<user>`, `<account>` and
 `<character>`. You see the whole report and can change anything before it leaves the window.
 

@@ -71,6 +71,11 @@ public sealed partial class MainViewModel : ObservableObject
         _dialogs = dialogs;
         _tab = Enum.TryParse<AppTab>(settings.LastTab, out var tab) ? tab : AppTab.Setup;
         Hover = new HoverViewModel(settings, Status, OpenSwitchingGuide, OpenUrl);
+        TaskbarHide = new TaskbarViewModel(settings, Status, () =>
+        {
+            RefreshMonitors();
+            OnPropertyChanged(nameof(TaskbarHint));
+        });
         Sound = new SoundViewModel(settings, Status, SoundSquadNow, OpenSoundGuide);
         Performance = new PerformanceViewModel(settings, Status, SoundSquadNow, () => (HealthInstallExes(), Current?.Slots.Count ?? 0));
         ReportProblemCommand = new RelayCommand(() => ReportRequested?.Invoke());
@@ -373,6 +378,8 @@ public sealed partial class MainViewModel : ObservableObject
     public StatusLog Status { get; } = new();
     public GuideViewModel Guide { get; }
     public HoverViewModel Hover { get; }
+    /// <summary>Settings › Windows: hide the Windows taskbar while WoWBoxer runs.</summary>
+    public TaskbarViewModel TaskbarHide { get; }
 
     /// <summary>"Sound follows the main window" (Settings › Sound, the speaker on Setup).</summary>
     public SoundViewModel Sound { get; }
@@ -710,15 +717,18 @@ public sealed partial class MainViewModel : ObservableObject
     private void ApplyOptions(LayoutOptions options)
     {
         if (Current is null) return;
-        if (Current.Preset is { } kind && IsUntouchedPreset(kind) && TryPreset(kind, Current.Clients, out var preset, quiet: false, options: options))
-        {
-            var slots = preset.Slots
-                .Select((s, i) => i < Current.Slots.Count ? s with { Name = Current.Slots[i].Name, Class = Current.Slots[i].Class, CombatRole = Current.Slots[i].CombatRole } : s)
-                .ToList();
-            Update(Current with { Options = options, Slots = slots, Screens = preset.Screens, Split = preset.Split, FollowersOnSecond = preset.FollowersOnSecond });
-        }
-        else
-            EditOptions(_ => options);
+        if (Current.Preset is { } kind && IsUntouchedPreset(kind) && RebuiltPreset(options) is { } rebuilt) Update(rebuilt);
+        else EditOptions(_ => options);
+    }
+
+    /// <summary>The current layout's preset made anew with these rules on the monitors as they are now; names and classes stay. Null: not possible.</summary>
+    private LayoutProfile? RebuiltPreset(LayoutOptions options)
+    {
+        if (Current?.Preset is not { } kind || !TryPreset(kind, Current.Clients, out var preset, quiet: false, options: options)) return null;
+        var slots = preset.Slots
+            .Select((s, i) => i < Current.Slots.Count ? s with { Name = Current.Slots[i].Name, Class = Current.Slots[i].Class, CombatRole = Current.Slots[i].CombatRole } : s)
+            .ToList();
+        return Current with { Options = options, Slots = slots, Screens = preset.Screens, Split = preset.Split, FollowersOnSecond = preset.FollowersOnSecond };
     }
 
     /// <summary>The rules note in Setup (under the layout cards) and in Settings › Window rules ("" when the rules are the defaults).</summary>
@@ -762,7 +772,7 @@ public sealed partial class MainViewModel : ObservableObject
     public string TaskbarHint => Taskbar.AutoHides()
         ? "Your taskbar hides itself, so covering its area gives the windows the full screen."
         : CoverTaskbar
-            ? "Your taskbar is always shown and stays on top: it will cover the bottom of the windows. Turn on \"Automatically hide the taskbar\" in Windows settings, or switch this off."
+            ? "Your taskbar is always shown and stays on top: it will cover the bottom of the windows. Turn on \"Hide the Windows taskbar while WoWBoxer runs\" (Windows, below), or switch this off."
             : "The strip at the bottom of each monitor is your taskbar. Windows stay above it.";
 
     public AspectChoice? SelectedAspect
@@ -1121,12 +1131,17 @@ public sealed partial class MainViewModel : ObservableObject
         var monitors = MonitorReader.GetMonitors();
         if (monitors.SequenceEqual(Monitors)) return;
         var first = Monitors.Count == 0;
+        var before = Monitors;
+        // The taskbar hides, shows or moves: only the usable areas differ. Judged on the old areas: is the layout still its preset?
+        var areasOnly = !first && WorkAreas.OnlyTheseChanged(before, monitors);
+        var rebuild = areasOnly && _beforeFallback is null && Current?.Preset is { } kind && IsUntouchedPreset(kind);
         Monitors = monitors;
         OnPropertyChanged(nameof(MonitorSummary));
         OnPropertyChanged(nameof(ShowMonitors));
         _monitorCounts = null;
         RefreshScreens();
         RefreshCards();
+        if (areasOnly) FitToWorkAreas(before, rebuild);
         RaiseSlotProperties();
         if (!first && Current is not null)
         {
@@ -1134,6 +1149,42 @@ public sealed partial class MainViewModel : ObservableObject
             _monitorCheck.Start();
         }
         MonitorSetupChanged();
+    }
+
+    /// <summary>
+    /// Only the monitors' work areas changed: a layout that is still its preset is rebuilt for them (its maths depends on
+    /// the height), any other keeps its shares of the screen. Open windows then go to their slots – not while stopped.
+    /// </summary>
+    private void FitToWorkAreas(IReadOnlyList<MonitorInfo> before, bool rebuild)
+    {
+        if (Current is not { } old || Placed is not { } placed) return;
+        var was = LayoutEngine.Resolve(placed, before).Select(p => p.Rect).ToList();
+        if (rebuild && RebuiltPreset(old.Options) is { } fresh) Update(fresh, pushUndo: false);
+        if (LayoutEngine.Resolve(Placed!, Monitors).Select(p => p.Rect).SequenceEqual(was)) return;   // e.g. the layout covers the taskbar anyway
+        ArrangeWhenFree();
+    }
+
+    private System.Windows.Threading.DispatcherTimer? _whenFree;
+
+    /// <summary>Moves the open windows to the layout as it is now; waits for a running Re-arrange, which has the old places.</summary>
+    private void ArrangeWhenFree()
+    {
+        if (!Busy)
+        {
+            ScheduleLive();
+            return;
+        }
+        if (_whenFree is null)
+        {
+            _whenFree = new() { Interval = TimeSpan.FromMilliseconds(500) };
+            _whenFree.Tick += (_, _) =>
+            {
+                if (Busy) return;
+                _whenFree.Stop();
+                ScheduleLive();
+            };
+        }
+        _whenFree.Start();
     }
 
     // =====================================================================================
@@ -1970,6 +2021,7 @@ public sealed partial class MainViewModel : ObservableObject
     public void Tick(bool windowVisible = true)
     {
         Hover.Refresh();   // the Windows setting may change outside the app
+        TaskbarHide.Refresh();
         Sound.Tick(refreshHint: windowVisible);
         var now = Environment.TickCount64;
         var scan = windowVisible || now >= _nextTrayScan || Opening || (!_paused && _keeper.Slots.Keys.Any(_keeper.IsSettling));
@@ -2669,6 +2721,7 @@ public sealed partial class MainViewModel : ObservableObject
             ("Slots", string.Join(" · ", Party.Select((m, i) => $"{m.Number} {m.StateText.TrimEnd('…', '.')}{(LiveSlots.TryGetValue(i, out var l) ? $" {l.Width}×{l.Height}{(l.Topmost ? " top" : "")}" : "")}"))),
             ("Action bar", $"UI Scale {UiScaleNow.Display} · auto-fit {(_settings.AutoFitActionBar ? "on" : "off")} · {LayoutAdvice}"),
             ("Hover", hover.Describe()),
+            ("Taskbar", $"{(Taskbar.AutoHides() ? "hides itself" : "always shown")} · hide while WoWBoxer runs: {(TaskbarHide.Enabled ? "on" : "off")}"),
             ("Health check", HealthSummaryLine()),
         };
         var report = ProblemReport.Lines(items) + "Last log lines:\n" + string.Join("\n", LastLogLines(50));

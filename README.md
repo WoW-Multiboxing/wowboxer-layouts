@@ -8,7 +8,8 @@ them there. Guides, the rules and the downloads are on **[wowboxer.com](https://
 
 ## What it does, and what it never does
 
-**It only moves, resizes and restyles windows** – and, only if you switch it on, Windows' own hover-to-activate setting.
+**It only moves, resizes and restyles windows** – and, only if you switch it on, Windows' own hover-to-activate
+and taskbar auto-hide settings.
 
 | It does | It never does |
 |---|---|
@@ -18,6 +19,7 @@ them there. Guides, the rules and the downloads are on **[wowboxer.com](https://
 | Open the login screens of the clients you are missing (you press Play) | Log in for you or store passwords |
 | Optionally set WoW's UI Scale in `Config.wtf` so the action bar fits (with a backup) | Send telemetry. The update check is its only network call |
 | Turn Windows' "activate a window by hovering over it" on or off for you, with a delay – the WoWBoxer way to switch windows. Off by default, your own values kept | Change any Windows setting without your click |
+| Hide the Windows taskbar while WoWBoxer runs (Windows' own auto-hide), so layouts use the full screen height. Off by default, your own setting put back | Leave that setting changed when you quit or uninstall |
 | Optional, off by default (from v0.7.0, beta first): **window swap hotkeys** that move a client's window into the main slot and the one there into its old place. The hotkey goes to WoWBoxer, not to the game; focus never changes | Send the hotkey, or any other key, to the game |
 
 Window swap: moves windows only – nothing is sent to the game. Blizzard has not ruled on window-swap tools; use at your

@@ -34,6 +34,7 @@ public static class Program
             .OnBeforeUninstallFastCallback(_ =>
             {
                 ViewModels.HoverViewModel.RestoreOnUninstall();
+                ViewModels.TaskbarViewModel.RestoreOnUninstall();   // and their own taskbar auto-hide
                 ViewModels.SoundViewModel.RestoreOnUninstall();   // and every WoW client's own mixer volume
                 ViewModels.PerformanceViewModel.RestoreOnUninstall();   // and Windows' graphics preference / Efficiency mode for WoW
                 ViewModels.MainViewModel.RemoveStartupOnUninstall();   // the "Start with Windows" entry

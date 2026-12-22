@@ -57,6 +57,11 @@ public sealed class AppSettings : ISupportCardSettings
     /// <summary>Turn hover to activate off when the app quits (on by default; the delay and bring-to-front stay).</summary>
     public bool TurnHoverOffOnExit { get; set; } = true;
 
+    /// <summary>Hide the Windows taskbar while WoWBoxer runs (Settings › Windows; off by default).</summary>
+    public bool HideTaskbar { get; set; }
+    /// <summary>The user's own taskbar auto-hide state while WoWBoxer has it changed; null = nothing to put back.</summary>
+    public bool? TaskbarOriginal { get; set; }
+
     /// <summary>"Sound follows the main window" (off by default): only the main (or active) client plays, through Windows' volume mixer.</summary>
     public bool SoundFollows { get; set; }
     public SoundFollowMode SoundMode { get; set; } = SoundFollowMode.MainSlot;

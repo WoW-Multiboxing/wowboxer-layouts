@@ -66,13 +66,15 @@
                     </StackPanel>
                 </ContentControl>
 
-                <ContentControl Style="{StaticResource OrnatePanel}" Padding="24,20" Margin="0,16,0,0">
+                <ContentControl Style="{StaticResource OrnatePanel}" Padding="24,20" Margin="0,16,0,0" AutomationProperties.AutomationId="WindowsPanel">
                     <StackPanel>
                         <TextBlock Style="{StaticResource H2}" Text="Windows" />
                         <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding RenameWindows}"><TextBlock Text="Title WoW windows with the character names" /></CheckBox>
                         <TextBlock Style="{StaticResource Explain}" Text="The game windows become &quot;WoW - name&quot; on the taskbar, for windows with a character name (typed in Your squad, or from the WoWBoxer AddOn). Off gives them their own title back." />
                         <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding StreamerTitles}" AutomationProperties.AutomationId="StreamerTitles"><TextBlock Text="Streamer titles: &quot;WoWBoxer 2 – Priest&quot;" /></CheckBox>
                         <TextBlock Style="{StaticResource Explain}" Text="Off (default). On: the windows are titled with their number and class instead of the character name – handy for OBS window capture, and no names on stream. The class comes from Your squad or the WoWBoxer AddOn. Off, and closing WoWBoxer, give each window its own title back. A title only – nothing is sent to the game." />
+                        <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding TaskbarHide.Enabled}" AutomationProperties.AutomationId="HideTaskbar"><TextBlock Text="Hide the Windows taskbar while WoWBoxer runs" /></CheckBox>
+                        <TextBlock Style="{StaticResource Explain}" Text="Off (default). On: Windows' own &quot;Automatically hide the taskbar&quot;, on every monitor, so layouts use the full screen height. Move the mouse to the screen edge or press the Windows key to see the taskbar. Your own setting is saved first and comes back when you turn this off, close WoWBoxer or uninstall it. A Windows setting – nothing is sent to the game." />
                         <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding ShowSlotOnNewWindows}" AutomationProperties.AutomationId="ShowSlotOnNewWindows"><TextBlock Text="Show the window number on each new login screen" /></CheckBox>
                         <TextBlock Style="{StaticResource Explain}" Text="For 10 seconds a new WoW window shows its number, role and the WoW account you picked for it (▾ in Your squad), so the right account goes into the right window. The first client you start gets window 1. A label only – nothing is sent to the game." />
                         <DockPanel Margin="0,8,0,0">

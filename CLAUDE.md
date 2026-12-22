@@ -57,6 +57,11 @@ screen, installer + auto-update. The CLI (`wbx`) is only the engine and test har
   A Windows mixer change, never input; nothing is sent to the game; other programs' audio is never touched. Each client
   exe's own level is saved first and restored when it is turned off, on app exit and on uninstall. "Sound in Background"
   in Config.wtf is only read, and written only on the user's click while every client of that install is closed (backup).
+- Fourth exception, by the owner's decision (2026-12-22): **"Hide the Windows taskbar while WoWBoxer runs"** (Settings ›
+  Windows, off by default), so layouts can use the full screen height. Windows' own taskbar auto-hide state through the
+  documented shell call (`SHAppBarMessage` ABM_GETSTATE/ABM_SETSTATE). A Windows setting, never input; only on the user's
+  click. The user's own state is saved first and restored when it is turned off, on app exit and on uninstall. When the
+  work area changes, the layout is fitted to it and – unless stopped – the open windows are placed again; focus never changes.
 - No telemetry. Logs stay local.
 
 ## Lessons from the prototype (keep them)

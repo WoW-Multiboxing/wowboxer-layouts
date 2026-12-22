@@ -46,7 +46,10 @@ public static class Sandbox
         }
     }
 
-    public static IReadOnlyList<MonitorInfo> Monitors => _monitors;
+    /// <summary>The demo taskbar; hidden, every demo monitor's work area is its whole screen (as Windows does).</summary>
+    public static bool TaskbarAutoHides { get; set; }
+
+    public static IReadOnlyList<MonitorInfo> Monitors => TaskbarAutoHides ? [.. _monitors.Select(m => m with { WorkArea = m.Bounds })] : _monitors;
 
     /// <summary>Exactly <paramref name="count"/> open demo WoW windows (stacked on the primary monitor until placed).</summary>
     public static void SetWindowCount(int count)
