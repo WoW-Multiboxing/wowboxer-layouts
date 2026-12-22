@@ -141,7 +141,8 @@ public partial class MainWindow : Window, IUserDialogs
 
     public int Choose(string title, string message, IReadOnlyList<string> buttons) => PromptWindow.Choose(this, title, message, buttons);
 
-    public string? AskShareCode(Func<string, (bool Ok, string Message)> check) => PromptWindow.AskShareCode(this, check);
+    public string? AskShareCode(Func<string, (bool Ok, string Message)> check, string? initial = null, Func<string, Core.LayoutProfile?>? preview = null) =>
+        PromptWindow.AskShareCode(this, check, initial, preview, ViewModel.Monitors);
 
     public string? OpenFile(string filter)
     {

@@ -121,6 +121,18 @@ public partial class App : Application
                 : "WoWBoxer Dev is open too. Both place the same WoW windows – stop or quit one of them before you press Start.");
 
         if (startProfile is not null) StartProfile(startProfile);
+        LinkProtocol.Register();   // wowboxer:// layout links open this install
+        OpenLink(e.Args);
+    }
+
+    /// <summary>A wowboxer:// layout link among the arguments: the import dialog with its code (never applied by itself).</summary>
+    private void OpenLink(string[] args)
+    {
+        if (_main is null || !args.Any(Core.DeepLink.IsLink)) return;
+        if (Core.DeepLink.FromArgs(args) is { } code)
+            Dispatcher.BeginInvoke(() => _main.ViewModel.ImportCode(code));
+        else
+            _main.ViewModel.Status.Warn("That wowboxer:// link has no layout code WoWBoxer can read. Copy the WBX1: code from the page and use Paste a layout code instead.");
     }
 
     /// <summary>"--demo" (made-up monitors and squad, nothing real touched) and "--screenshots FOLDER" (demo + render every screen, then quit).</summary>
@@ -243,6 +255,7 @@ public partial class App : Application
         }
         if (!tray) ShowMain();
         if (start is not null) StartProfile(start);
+        OpenLink(args);
     }
 
     private void StartProfile(string name)

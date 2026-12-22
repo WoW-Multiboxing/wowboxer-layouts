@@ -23,7 +23,7 @@ public interface IUserDialogs
     /// <summary>A question with several answers; returns the index of the button, or -1 when the dialog was closed (Esc).</summary>
     int Choose(string title, string message, IReadOnlyList<string> buttons);
     /// <summary>The import dialog: returns the code when it is valid and the user pressed OK (live check with <paramref name="check"/>).</summary>
-    string? AskShareCode(Func<string, (bool Ok, string Message)> check);
+    string? AskShareCode(Func<string, (bool Ok, string Message)> check, string? initial = null, Func<string, LayoutProfile?>? preview = null);
     string? OpenFile(string filter);
     string? SaveFile(string filter, string fileName);
     void CopyToClipboard(string text);
@@ -1584,13 +1584,19 @@ public sealed partial class MainViewModel : ObservableObject
         Status.Ok("Layout code copied (WBX1:…). Paste it to a friend or into the website.");
     }
 
-    private void ImportCode()
+    private void ImportCode() => ImportCode(null);
+
+    /// <summary>
+    /// The import dialog; <paramref name="initial"/> = a code from a wowboxer:// layout link. Nothing is applied until the
+    /// user presses OK, and then the layout is only added to the saved layouts and selected, as for a pasted code.
+    /// </summary>
+    public void ImportCode(string? initial)
     {
         var code = _dialogs.AskShareCode(text =>
         {
             var (ok, message, _) = ProfileJson.CheckShareCode(text);
             return (ok, message);
-        });
+        }, initial, text => ProfileJson.CheckShareCode(text).Profile);
         if (string.IsNullOrWhiteSpace(code)) return;
         try
         {

@@ -31,6 +31,10 @@ Dev build only (WoWBoxer Dev); no beta or stable yet.
     Uninstalling removes it.
   - **Start placing when a WoW client appears**: a stopped WoWBoxer starts when a new client of your squad opens. Other
     programs, games and WoW versions are still left alone.
+- **Layout links** `wowboxer://layout/WBX1:…` (for the website's layout gallery): a click opens WoWBoxer's normal
+  "Paste a layout code" dialog with the code filled in, its check line and a small preview of the layout. Nothing is
+  applied by itself – OK adds it to your saved layouts, as a pasted code does. If WoWBoxer is already open, the link goes
+  to it. The link type is for your Windows user only and is removed when you uninstall.
 
 ## Details – Unreleased (Dev)
 - Health check rules are pure and unit-tested (`HealthCheck`, `HealthCheckTests`); facts come from Config.wtf, DXGI
@@ -52,6 +56,10 @@ Dev build only (WoWBoxer Dev); no beta or stable yet.
   display change (monitors blink while Windows wakes); at most 20 setups remembered. The switch uses the layout hotkeys'
   path (`SwitchTo`), so it does exactly what picking the layout does. Start with Windows: `HKCU\…\Run` value
   "WoWBoxer" / "WoWBoxer Dev" = Velopack's launcher with `--tray`.
+- Deep link (`DeepLink`, tests `DeepLinkTests`): `HKCU\Software\Classes\wowboxer` → Velopack's launcher with `"%1"`,
+  registered by installed copies at start (not from bin, not in demo); quotes, case, extra slashes, a query and browser
+  escaping are ignored; other link kinds and links over 16 KB are refused. A running copy gets the link through the
+  single-instance hand-over (`pending-args.txt`).
 
 ## v0.7.8 – A thank-you to everyone who bought a coffee (unreleased)
 - **Supporter thank-you:** a slim line at the bottom of the window with everyone who supported WoWBoxer on Ko-fi in the

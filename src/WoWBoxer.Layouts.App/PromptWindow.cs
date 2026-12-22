@@ -60,7 +60,10 @@ internal static class PromptWindow
     /// "Paste a layout code": fixed width, the code wraps inside a box that scrolls instead of growing, OK and Cancel always
     /// in view, a Paste button, a live check under the box, Enter = OK when the code is valid.
     /// </summary>
-    public static string? AskShareCode(Window owner, Func<string, (bool Ok, string Message)> check)
+    /// <param name="initial">A code to start with (a wowboxer:// layout link); the user still presses OK.</param>
+    /// <param name="preview">The layout a valid code makes, for the small preview under the box (null = no preview).</param>
+    public static string? AskShareCode(Window owner, Func<string, (bool Ok, string Message)> check, string? initial = null,
+        Func<string, Core.LayoutProfile?>? preview = null, IReadOnlyList<Core.MonitorInfo>? monitors = null)
     {
         var box = new TextBox
         {
@@ -83,9 +86,26 @@ internal static class PromptWindow
         System.Windows.Automation.AutomationProperties.SetAutomationId(ok, "ShareCodeOk");
         System.Windows.Automation.AutomationProperties.SetAutomationId(paste, "ShareCodePaste");
         var valid = false;
+        var canvas = preview is null ? null : new Controls.LayoutCanvas
+        {
+            Compact = true,
+            Height = 120,
+            Margin = new Thickness(0, 0, 0, 12),
+            IsHitTestVisible = false,
+            Monitors = monitors ?? [],
+            Visibility = Visibility.Collapsed,
+        };
+        if (canvas is not null) System.Windows.Automation.AutomationProperties.SetAutomationId(canvas, "ShareCodePreview");
         void Check()
         {
             var (good, message) = check(box.Text);
+            if (canvas is not null)
+            {
+                var profile = good ? preview!(box.Text) : null;
+                canvas.Profile = profile;
+                canvas.Screens = profile is null || monitors is null ? [] : monitors.OrderByDescending(m => m.IsPrimary).Take(Math.Max(1, profile.Screens?.Count ?? 1)).ToList();
+                canvas.Visibility = profile is null ? Visibility.Collapsed : Visibility.Visible;
+            }
             var empty = box.Text.Trim().Length == 0;
             valid = good;
             ok.IsEnabled = good;
@@ -105,13 +125,14 @@ internal static class PromptWindow
             Children =
             {
                 new TextBlock { Text = "Paste a layout code", Style = (Style)owner.FindResource("H2"), Margin = new Thickness(0, 0, 0, 10) },
-                new TextBlock { Text = "Paste a WBX1: code from a friend or the website:", Style = (Style)owner.FindResource("Body"), TextWrapping = TextWrapping.Wrap },
+                new TextBlock { Text = initial is null ? "Paste a WBX1: code from a friend or the website:" : "A layout link from the website or a friend. Check it, then OK adds it to your saved layouts – nothing moves until you pick it:", Style = (Style)owner.FindResource("Body"), TextWrapping = TextWrapping.Wrap },
                 box,
                 status,
                 buttons,
             },
         };
-        var window = Frame(owner, "Paste a layout code", body);
+        if (canvas is not null) body.Children.Insert(4, canvas);   // under the check line, above the buttons
+        var window = Frame(owner, initial is null ? "Paste a layout code" : "Layout link", body);
         System.Windows.Automation.AutomationProperties.SetAutomationId(window, "ShareCodeDialog");
         string? result = null;
         void Accept()
@@ -148,6 +169,7 @@ internal static class PromptWindow
         };
         window.Loaded += (_, _) =>
         {
+            if (initial is not null) box.Text = initial;
             Check();
             box.Focus();
         };
