@@ -48,6 +48,8 @@ try {
     Click 'SupportAcknowledge'
     Wait-For { -not (Find 'SupportCard') } 'the card hidden after "I''ve already supported WoWBoxer"' | Out-Null
     $file = Get-ChildItem (Join-Path ([IO.Path]::GetTempPath()) "WoWBoxer-demo-$($app.Id)") -Recurse -Filter settings.json | Select-Object -First 1 -ExpandProperty FullName
+    # the demo squad comes up by itself a moment after the start; wait, or that lands between before and after
+    Wait-For { (Read-Settings).squadStarted } 'the demo squad started' | Out-Null
     $before = Read-Settings
     if (-not $before.supporterAckAt) { throw 'The acknowledgement was not saved.' }
 

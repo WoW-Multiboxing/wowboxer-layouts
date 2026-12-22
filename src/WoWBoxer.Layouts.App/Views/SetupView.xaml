@@ -853,14 +853,21 @@
                             </CheckBox>
                         </StackPanel>
                         <!-- the facts, WoW tooltip style -->
-                        <Border Style="{StaticResource TipBox}" Margin="0,8,0,0">
-                            <TextBlock TextWrapping="Wrap" FontSize="11.5" LineHeight="16" Foreground="#E4E4E4">
-                                <Run Text="Hover to activate is a Windows setting. It sends nothing to the game; WoWBoxer never sends keys or clicks." />
-                                <LineBreak />
-                                <Hyperlink Command="{Binding OpenGuideCommand}" Foreground="{StaticResource GoldHiBrush}" ToolTip="Guide › Switch between windows">Guide</Hyperlink>
-                                <Run Text=" · " Foreground="{StaticResource MutedBrush}" />
-                                <Hyperlink Command="{Binding OpenRulesCommand}" Foreground="{StaticResource GoldHiBrush}" ToolTip="The rules page: hover-to-activate (a Windows setting)">Rules on the website</Hyperlink>
-                            </TextBlock>
+                        <Border Style="{StaticResource TipBox}" Margin="0,8,0,0" AutomationProperties.AutomationId="HoverNote"
+                                Visibility="{Binding NoteVisible, Converter={x:Static app:BoolVisibility.Instance}}">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="✕" Command="{Binding CloseNoteCommand}" Padding="8,0,0,4" Margin="0,-2,-3,0" VerticalAlignment="Top"
+                                        FontSize="12" AutomationProperties.AutomationId="CloseHoverNote" AutomationProperties.Name="Close the hover to activate note" ToolTip="Close this note until WoWBoxer starts again" />
+                                <TextBlock TextWrapping="Wrap" FontSize="11.5" LineHeight="16" Foreground="#E4E4E4">
+                                    <Run Text="Hover to activate is a Windows setting. It sends nothing to the game; WoWBoxer never sends keys or clicks." />
+                                    <LineBreak />
+                                    <Hyperlink Command="{Binding OpenGuideCommand}" Foreground="{StaticResource GoldHiBrush}" ToolTip="Guide › Switch between windows">Guide</Hyperlink>
+                                    <Run Text=" · " Foreground="{StaticResource MutedBrush}" />
+                                    <Hyperlink Command="{Binding OpenRulesCommand}" Foreground="{StaticResource GoldHiBrush}" ToolTip="The rules page: hover-to-activate (a Windows setting)">Rules on the website</Hyperlink>
+                                    <Run Text=" · " Foreground="{StaticResource MutedBrush}" />
+                                    <Hyperlink Command="{Binding HideNoteCommand}" Foreground="{StaticResource GoldHiBrush}" AutomationProperties.AutomationId="HideHoverNote" ToolTip="Hides this note for good. Settings › Windows can show it again.">Do not show again</Hyperlink>
+                                </TextBlock>
+                            </DockPanel>
                         </Border>
                     </StackPanel>
                 </Border>

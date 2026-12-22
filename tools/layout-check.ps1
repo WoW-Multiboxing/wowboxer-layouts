@@ -3,6 +3,7 @@
   Layout hotkeys in the real app, demo mode: switches through the hotkey path and through the picker and checks they
   give the same placement, one status line per switch, the cycle order, the newest of quick presses, swap starting fresh.
   Also the window rules note under the layout cards: when it shows, and that "Use defaults" is one undo step.
+  And the note under the hover switch: closed until the next start, hidden for good, shown again from Settings.
   And "Hide the Windows taskbar" (a made-up taskbar): full height and back, not while stopped, off when shown in Windows.
 
 .DESCRIPTION

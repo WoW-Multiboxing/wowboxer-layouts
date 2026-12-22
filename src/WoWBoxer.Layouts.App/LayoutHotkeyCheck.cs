@@ -17,6 +17,7 @@ namespace WoWBoxer.Layouts.App;
 /// the hotkey path and through the picker and writes <c>layout-check.json</c> – the same placement both ways, one
 /// status line per switch, the newest of quick presses wins. Also the window rules note under the layout cards: shown for
 /// tuned rules, its button (pressed in the real view) restores the defaults in one undo step (<c>setup-rules-*.png</c>).
+/// And the note under the hover switch: its ✕, its "Do not show again" and the Settings switch (<c>setup-hover-note*.png</c>).
 /// </summary>
 internal static class LayoutHotkeyCheck
 {
@@ -174,6 +175,44 @@ internal static class LayoutHotkeyCheck
             Check("shown in Windows", !vm.TaskbarHide.Enabled && hide.IsChecked == false && Rects(vm).SequenceEqual(shown), $"switch {vm.TaskbarHide.Enabled}; {string.Join(";", Rects(vm))}");
             if (Find(main, "WindowsPanel") is { } windows) Save(Render(windows), Path.Combine(folder, "settings-windows.png"));
             else Check("render", false, "WindowsPanel not found");
+        }
+
+        // 8) the note under the hover switch: ✕ until the next start, "Do not show again" for good, Settings brings it back
+        vm.SelectedTab = AppTab.Setup;
+        await Settle();
+        FrameworkElement? HoverNote() => Find(main, "HoverNote") is { IsVisible: true } note ? note : null;
+        // what the next start would show: the saved settings file (the demo's own), read into a new switch
+        bool NextStart() => new HoverViewModel(AppSettings.Load(), vm.Status, () => { }, _ => { }).NoteVisible;
+        Check("hover note", HoverNote() is not null && NextStart(), $"visible {vm.Hover.NoteVisible}");
+        SaveSetup("setup-hover-note.png");
+        if (Find(main, "CloseHoverNote") is System.Windows.Controls.Button close)
+            ((System.Windows.Automation.Provider.IInvokeProvider)new System.Windows.Automation.Peers.ButtonAutomationPeer(close)).Invoke();
+        await Settle();
+        Check("note closed", HoverNote() is null && vm.Hover.ShowNote && NextStart(), $"next start {NextStart()}");
+        SaveSetup("setup-hover-note-closed.png");
+        vm.SelectedTab = AppTab.Settings;
+        await Settle();
+        var showNote = Find(main, "ShowHoverNote") as System.Windows.Controls.CheckBox;
+        void ToggleNote() => ((System.Windows.Automation.Provider.IToggleProvider)new System.Windows.Automation.Peers.CheckBoxAutomationPeer(showNote!)).Toggle();
+        Check("note setting", showNote is { IsChecked: true }, $"{showNote?.IsChecked}");
+        if (showNote is not null)
+        {
+            ToggleNote();
+            ToggleNote();
+            vm.SelectedTab = AppTab.Setup;
+            await Settle();
+            Check("closed note back", HoverNote() is not null, $"visible {vm.Hover.NoteVisible}");
+            var link = HoverNote() is Border { Child: DockPanel box }
+                ? box.Children.OfType<TextBlock>().SelectMany(t => t.Inlines).OfType<System.Windows.Documents.Hyperlink>()
+                    .FirstOrDefault(h => System.Windows.Automation.AutomationProperties.GetAutomationId(h) == "HideHoverNote")
+                : null;
+            if (link is not null)
+                ((System.Windows.Automation.Provider.IInvokeProvider)new System.Windows.Automation.Peers.HyperlinkAutomationPeer(link)).Invoke();
+            await Settle();
+            Check("do not show again", link is not null && HoverNote() is null && !NextStart() && showNote.IsChecked == false, $"next start {NextStart()}");
+            ToggleNote();
+            await Settle();
+            Check("shown again", HoverNote() is not null && NextStart(), $"next start {NextStart()}");
         }
 
         void SaveSetup(string file)

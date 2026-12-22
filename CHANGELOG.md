@@ -69,8 +69,13 @@ Dev build only (WoWBoxer Dev); no beta or stable yet.
   the client that plays, in % of its own level – 100 % (the default) is its own level, 0 % mutes it. Live while you drag,
   follows every swap, remembered. Only the WoW clients in Windows' volume mixer; every client still gets its own level
   back when you turn it off, close WoWBoxer or uninstall it.
+- **The note under "Hover to activate windows" can be closed** (Setup): a small ✕ hides it until WoWBoxer starts again,
+  **Do not show again** hides it for good. **Settings › Windows › Show the note about hover to activate in Setup** brings
+  it back. The text itself is unchanged.
 
 ## Details – Unreleased (Dev)
+- Hover note: setting `showHoverNote` (on by default; "Reset to first start" in WoWBoxer Dev shows the note again). The ✕ is
+  not saved. `tools/layout-check.ps1` presses all three in the real view and reads the saved settings back.
 - Taskbar: `SHAppBarMessage` ABM_GETSTATE/ABM_SETSTATE, read back after each write (`Taskbar`, `TaskbarHiding`, tests
   `TaskbarHidingTests`); settings `hideTaskbar`, `taskbarOriginal`. Kept hidden over an update restart. An Explorer that
   restarted is hidden again; a taskbar shown in Windows' settings turns the switch off. Work area changes arrive as a
