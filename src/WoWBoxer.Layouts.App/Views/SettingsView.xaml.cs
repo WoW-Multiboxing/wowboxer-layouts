@@ -9,7 +9,13 @@ namespace WoWBoxer.Layouts.App.Views;
 
 public partial class SettingsView : UserControl
 {
-    public SettingsView() => InitializeComponent();
+    public SettingsView()
+    {
+        InitializeComponent();
+#if WBX_DEV
+        SecondColumn.Children.Add(Dev.DevFirstStart.Section(this));
+#endif
+    }
 
     // ---------- window swap: hotkey boxes ("press the keys") ----------
 

@@ -56,6 +56,10 @@ jobs:
           if ($d -ne 'WoWBoxer Dev') { throw "Expected FileDescription 'WoWBoxer Dev', got '$d'" }
           ./tools/smoke-start.ps1 -Exe out/dev/WoWBoxer.exe -DataFolder Dev
 
+      - name: Reset to first start (Dev only; the normal app must not have it)
+        shell: pwsh
+        run: ./tools/reset-first-start-check.ps1 -Exe out/dev/WoWBoxer.exe -Normal src/WoWBoxer.Layouts.App/bin/Release/net10.0-windows/WoWBoxer.exe
+
       - name: Update channel checker compiles
         run: dotnet build tools/channel-check -c Release
 

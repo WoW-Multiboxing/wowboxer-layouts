@@ -17,6 +17,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Dev-only (WoWBoxer Dev): the normal app is built without it, so the file itself is tested here -->
+    <Compile Include="..\..\src\WoWBoxer.Layouts.App\Dev\DevReset.cs" Link="DevReset.cs" />
     <None Update="DefaultPresetGeometry.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

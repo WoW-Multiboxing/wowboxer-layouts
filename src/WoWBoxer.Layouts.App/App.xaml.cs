@@ -36,14 +36,18 @@ public partial class App : Application
             return;
         }
 
-        var showsWindow = ShowsWindow(e.Args);
+        var startArgs = e.Args;
+#if WBX_DEV
+        startArgs = Dev.DevFirstStart.WaitForOld(startArgs);
+#endif
+        var showsWindow = ShowsWindow(startArgs);
         _instance = new SingleInstance(InstanceName, () =>
         {
             // Already running: hand our arguments (e.g. a shortcut's "--start NAME") to it and bring it up.
             try
             {
                 System.IO.Directory.CreateDirectory(AppSettings.Folder);
-                System.IO.File.WriteAllLines(PendingArgsFile, e.Args);
+                System.IO.File.WriteAllLines(PendingArgsFile, startArgs);
             }
             catch (Exception error) when (error is System.IO.IOException or UnauthorizedAccessException)
             {
@@ -65,11 +69,14 @@ public partial class App : Application
             OnSecondInstance();
         }));
 
+#if WBX_DEV
+        startArgs = Dev.DevFirstStart.ResetIfWanted(startArgs);
+#endif
         var settings = AppSettings.Load();
-        var (startInTray, startProfile) = ParseArgs(e.Args);
+        var (startInTray, startProfile) = ParseArgs(startArgs);
         // Opens stopped: nothing is moved until Start (another game may be open). A layout shortcut, "--resume" or the
         // Settings switch start it right away.
-        var paused = PauseArg(e.Args) ?? !(settings.StartPlacingOnOpen || startProfile is not null);
+        var paused = PauseArg(startArgs) ?? !(settings.StartPlacingOnOpen || startProfile is not null);
 
         if (!settings.FirstRunDone)
         {
@@ -101,7 +108,7 @@ public partial class App : Application
         if (AppFlavor.IsDev)
             DevUpdates.Start(_main, _main.ViewModel.Status, version => PromptWindow.Confirm(_main, "New dev build",
                 $"WoWBoxer Dev {version} is ready (you have {ViewModels.MainViewModel.AppVersion}).\n\nUpdate now? WoWBoxer Dev closes and opens again in a few seconds. Later installs it when you quit.",
-                "Update now", "Later"), e.Args, installAtStart: startProfile is null);
+                "Update now", "Later"), startArgs, installAtStart: startProfile is null);
         var version = ViewModels.MainViewModel.AppVersion;
         if (!startInTray && WhatsNewWindow.ShouldShow(settings, version))   // a tray start shows it next time
         {
@@ -114,7 +121,7 @@ public partial class App : Application
         if (settings.CheckForUpdates && !AppFlavor.IsDev)
             _ = Updater.CheckAsync(_main.ViewModel.Status, settings.UpdateChannel, startInTray ? null : version => PromptWindow.Confirm(_main, "Update available",
                 $"WoWBoxer {version} is ready (you have {ViewModels.MainViewModel.AppVersion}).\n\nUpdate now? The app closes and opens again in a few seconds. Later installs it when you quit.",
-                "Update now", "Later"), e.Args);
+                "Update now", "Later"), startArgs);
 
         if (AppFlavor.OtherIsRunning())
             _main.ViewModel.Status.Warn(AppFlavor.IsDev
@@ -122,7 +129,7 @@ public partial class App : Application
                 : "WoWBoxer Dev is open too. Both place the same WoW windows – stop or quit one of them before you press Start.");
 
         if (startProfile is not null) StartProfile(startProfile);
-        OpenLink(e.Args);
+        OpenLink(startArgs);
     }
 
     /// <summary>A wowboxer:// layout link among the arguments: the import dialog with its code (never applied by itself).</summary>
@@ -237,6 +244,13 @@ public partial class App : Application
         catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException)
         {
         }
+#if WBX_DEV
+        if (Dev.DevReset.Wanted(args) && _main is not null)   // without a main window the first-run screen is open already
+        {
+            Dev.DevFirstStart.Restart(_main.ViewModel);
+            return;
+        }
+#endif
         var (tray, start) = ParseArgs(args);
         if (SwapArg(args) is { } swap && _main is not null)
         {

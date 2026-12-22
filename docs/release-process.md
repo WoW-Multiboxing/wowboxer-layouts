@@ -43,6 +43,11 @@ the normal flow: "New dev build – Update now / Later" → it closes, opens aga
 own window is active (a build found while you play waits until you switch to it); Later installs it on quit. Nothing is
 uploaded and the folder is never read from GitHub; the normal app and betas keep using GitHub.
 
+**Reset to first start (Dev only).** Settings › WoWBoxer Dev (last panel), or `"WoWBoxer.exe" --reset-first-start` (a running Dev
+restarts itself, without a question): the welcome screen, first-time notes, What's new and the Ko-fi card start over as in a
+new install; layouts, drafts, squad rows, hotkeys, paths and all other settings are kept. The code is in
+`src/WoWBoxer.Layouts.App/Dev` and is not compiled into the normal app. Check: `tools/reset-first-start-check.ps1`.
+
 Shared, because they belong to Windows or the game: **hover to activate** (one Windows setting – quitting either app
 turns it off if "Turn hover off when WoWBoxer quits" is on), the WoW windows and WoW's `Config.wtf`. Run one app at a
 time; each warns in the activity line when the other one is open.

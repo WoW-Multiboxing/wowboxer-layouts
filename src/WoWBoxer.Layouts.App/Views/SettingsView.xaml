@@ -288,7 +288,7 @@
                 </ContentControl>
             </StackPanel>
 
-            <StackPanel Grid.Column="2">
+            <StackPanel x:Name="SecondColumn" Grid.Column="2">
                 <ContentControl Style="{StaticResource OrnatePanel}" Padding="24,20">
                     <StackPanel>
                         <TextBlock Style="{StaticResource H2}" Text="Tools" />

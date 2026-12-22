@@ -3,6 +3,9 @@
 ## Unreleased (Dev) – quality-of-life round
 Dev build only (WoWBoxer Dev); no beta or stable yet.
 
+- **WoWBoxer Dev: Reset to first start** (last panel in Settings, or `--reset-first-start`): asks, then restarts like a new
+  install – welcome screen, first-time notes and Ko-fi card start over; layouts, drafts, squad rows, hotkeys and WoW paths
+  are kept. Not in the normal app.
 - **Health check** (Help tab): the things that most often spoil a squad, each with OK / Note / Warning and what to do –
   display mode per WoW install, administrator rights, Windows display scaling per monitor, Smart App Control (and what
   its block 0x800711C7 means), action bars and UI Scale, Max Background FPS, Efficiency mode on the WoW clients and the
