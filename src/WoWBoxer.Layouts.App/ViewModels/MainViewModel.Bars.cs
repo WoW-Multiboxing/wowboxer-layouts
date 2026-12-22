@@ -90,7 +90,7 @@ public sealed partial class MainViewModel
     /// </summary>
     private IReadOnlyList<IReadOnlyList<BarBox>> BarsForSlot(int index)
     {
-        var account = index < _settings.Accounts.Count ? _settings.Accounts[index] : "";
+        var account = AccountOf(index);
         if (account.Length > 0 && _accountBars.TryGetValue(account, out var mine)) return [mine.Bars];
         if (_accountBars.Count > 0) return _accountBars.Values.Select(a => a.Bars).ToList();
         return [ActionBars.Layout(SquadGame, ActionBars.Always)];
@@ -133,7 +133,7 @@ public sealed partial class MainViewModel
     /// </summary>
     private BridgeFit? AddonFor(int index)
     {
-        var account = index < _settings.Accounts.Count ? _settings.Accounts[index] : "";
+        var account = AccountOf(index);
         if (account.Length > 0) return _accountBars.TryGetValue(account, out var mine) ? mine.AddonFit : null;
         return _accountBars.Count > 0 && _accountBars.Values.All(a => a.AddonFits) ? new BridgeFit(true, null, null) : null;
     }
@@ -141,7 +141,7 @@ public sealed partial class MainViewModel
     /// <summary>What the WoWBoxer AddOn is missing in slot <paramref name="index"/> (its account's; none chosen: the first account that misses something).</summary>
     private AddonState AddonStateFor(int index)
     {
-        var account = index < _settings.Accounts.Count ? _settings.Accounts[index] : "";
+        var account = AccountOf(index);
         return account.Length > 0
             ? AddonAdvice.Of(_accountBars.GetValueOrDefault(account), _accountBars.Values)
             : AddonAdvice.OfAny(_accountBars.Values.ToList());
@@ -226,7 +226,7 @@ public sealed partial class MainViewModel
     private string SlotBarsVerdict()
     {
         var check = SlotCheck(SelectedSlotIndex, UiScaleNow);
-        var names = BarsForSlot(SelectedSlotIndex).Count == 1 && _settings.Accounts.ElementAtOrDefault(SelectedSlotIndex) is { Length: > 0 } acc && _accountBars.TryGetValue(acc, out var a)
+        var names = BarsForSlot(SelectedSlotIndex).Count == 1 && AccountOf(SelectedSlotIndex) is { Length: > 0 } acc && _accountBars.TryGetValue(acc, out var a)
             ? $" (bars {a.Names}; {a.Source})" : "";
         var (w, h) = AreaOf(SelectedSlotIndex);
         if (AddonFor(SelectedSlotIndex) is { Addon: true } addon)

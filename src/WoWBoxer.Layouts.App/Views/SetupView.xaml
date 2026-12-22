@@ -272,7 +272,7 @@
                 </DockPanel>
                 <TextBlock Margin="2,3,0,0" FontSize="11" Foreground="{StaticResource OkBrush}" TextWrapping="Wrap" DataContext="{Binding SelectedMember}" Text="{Binding AddonText}"
                            AutomationProperties.AutomationId="RowAddonText"
-                           Visibility="{Binding PlaceholderFromAddon, Converter={x:Static app:BoolVisibility.Instance}}" />
+                           Visibility="{Binding AddonText, Converter={x:Static app:BoolVisibility.Instance}}" />
                 <DockPanel Margin="0,8,0,0">
                     <Button DockPanel.Dock="Right" Content="Identify" Command="{Binding SelectedMember.Identify}" Padding="10,3" FontSize="12"
                             ToolTip="Show this slot's number on its WoW window for a few seconds" />

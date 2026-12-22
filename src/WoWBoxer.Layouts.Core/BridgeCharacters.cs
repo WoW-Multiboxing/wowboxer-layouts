@@ -4,7 +4,7 @@ namespace WoWBoxer.Layouts.Core;
 
 /// <summary>A character the WoWBoxer AddOn saw on one WoW account (from its SavedVariables; read-only).</summary>
 /// <param name="Class">The class file token, upper case ("PALADIN"); null when not written.</param>
-/// <param name="Slot">The character's place in the WoWBoxer squad (1 = main), when the AddOn knows it.</param>
+/// <param name="Slot">The character's place in the WoWBoxer squad (1 = leader), when the AddOn knows it: the order in the group, not a window number.</param>
 /// <param name="SeenAt">Unix seconds of the AddOn's last write about it (0 = unknown).</param>
 public sealed record BridgeCharacter(string Name, string Realm, string? Class, int? Level, string? Faction, int? Slot, long SeenAt)
 {
@@ -100,27 +100,6 @@ public static class BridgeCharacters
     {
         var text = new string(s.Where(ch => !char.IsControl(ch) && char.GetUnicodeCategory(ch) != UnicodeCategory.Format).ToArray()).Trim();
         return text.Length > 32 ? text[..32] : text;
-    }
-
-    /// <summary>
-    /// Which account goes to which slot by the AddOn's <c>slot</c>: for each account whose last character has a slot that is
-    /// still free (no account picked) and that the account is not picked for elsewhere. Manual picks always win.
-    /// </summary>
-    /// <param name="picked">The account per slot now (index = slot − 1, "" = none).</param>
-    public static IReadOnlyList<(int Slot, string Account)> SlotMatches(IReadOnlyList<string> picked, int slots, IReadOnlyDictionary<string, BridgeAccount> accounts)
-    {
-        var taken = new HashSet<string>(picked.Where(a => a.Length > 0), StringComparer.OrdinalIgnoreCase);
-        var used = new HashSet<int>();
-        var result = new List<(int, string)>();
-        foreach (var (account, info) in accounts.OrderBy(a => a.Key, StringComparer.OrdinalIgnoreCase))
-        {
-            if (info.Last?.Slot is not { } slot || slot > slots || taken.Contains(account) || used.Contains(slot)) continue;
-            if (slot - 1 < picked.Count && picked[slot - 1].Length > 0) continue;
-            used.Add(slot);
-            taken.Add(account);
-            result.Add((slot, account));
-        }
-        return result;
     }
 }
 

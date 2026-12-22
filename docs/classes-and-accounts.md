@@ -37,7 +37,7 @@ App side (planned):
 1. For each slot with a chosen account, read that account's `SavedVariables\WoWBoxer.lua` (tiny Lua-table parser, read-only).
 2. If `bridge.savedAt` is newer than the slot's last update: fill name and class, marked "from the WoWBoxer AddOn".
 3. Refresh when the file changes (FileSystemWatcher) – i.e. after the player logs out, switches character or types `/reload`.
-4. The account → window link stays the user's choice (row order); the addon cannot see the OS window either.
+4. Which window runs which account: `docs/window-identity.md` (since 2026-12-22). The user's own pick always wins.
 
 Optional later: the addon shows the slot number the app expects (read from a small file the app writes into the
 addon's folder before the client starts) – only if workstream E wants it; it must stay a file, never input.

@@ -1,6 +1,6 @@
 # Window identity: which character runs in which WoW window
 
-Status: prototype on `feature/window-identity` (2026-12-22), not merged, not yet used by the app's screens. AddOn side:
+Status: prototype on `feature/window-identity` (2026-12-22), used by the app for Your squad, window titles, previews and action bars. AddOn side:
 `wowboxer-addon/docs/window-mark.md`. The two docs and both test suites hold the same format.
 
 **Rule:** identity belongs to the client *process* (id + start time). It is never taken from a slot, a position, a window
@@ -71,12 +71,8 @@ when there is no mark), kept in memory only. The mark and `window-identity.json`
 are not secrets: somebody with a lossless screenshot and a guess at the name can check the guess. `wbx identity` shows
 names on the console only; its log file has them masked.
 
-## For the app (next step)
-```csharp
-var reader = new WindowIdentityReader(storePath);          // one per app
-if (reader.Scan(windows)) …                                 // off the UI thread, every few seconds
-var who = reader.Resolve(WindowIdentityReader.Accounts(installFolder));
-var row = who.GetValueOrDefault(WindowIdentityReader.KeyOf(window)!.Value);   // Your squad, titles, previews, bars
-```
-Feed `ClientWriteSampler` + `ClientAccounts.WriterOf` into `reader.NoteWrite`. Replace `BridgeCharacters.SlotMatches`. The
-user's own account pick stays authoritative.
+## In the app
+`MainViewModel.Addon.cs`: `WindowIdentityReader.Scan` every 5 s off the UI thread, `ClientWriteSampler` +
+`ClientAccounts.WriterOf` into `NoteWrite` when an account's file changes, then `Resolve`. `SquadRows.For` decides what a
+row shows: the user's own account pick, else the window's identity, else "not matched". The AddOn's squad slot is never
+used to pick a row. Titles, streamer titles, previews and each slot's action bars take the same answer.

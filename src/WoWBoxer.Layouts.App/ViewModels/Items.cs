@@ -106,6 +106,7 @@ public sealed class PartyMember : ObservableObject
             OnPropertyChanged(nameof(EffectiveName));
             OnPropertyChanged(nameof(Placeholder));
             OnPropertyChanged(nameof(PlaceholderFromAddon));
+            OnPropertyChanged(nameof(AddonText));
             NameChanged?.Invoke(Index, value);
         }
     }
@@ -143,20 +144,36 @@ public sealed class PartyMember : ObservableObject
     public WowClass? EffectiveClass => _class != WowClasses.Automatic ? _class : _addonClass;
 
     /// <summary>The empty name box shows this: the AddOn's character with its level, else "Main" / "Follower 1".</summary>
-    public string Placeholder => _name.Length == 0 && _addon is { } a ? (a.Level is { } l ? $"{a.Name}  ·  {l}" : a.Name) : Title;
+    public string Placeholder => _name.Length > 0 ? Title
+        : _addon is { } a ? (a.Level is { } l ? $"{a.Name}  ·  {l}" : a.Name)
+        : _notMatched ? $"{Title}  ·  not matched" : Title;
 
     /// <summary>The placeholder is a real name from the AddOn (drawn in the class colour, not faint).</summary>
     public bool PlaceholderFromAddon => _name.Length == 0 && _addon is not null;
 
-    public string AddonText => _addon is { } a
-        ? $"From the WoWBoxer AddOn: {a.Name} – {a.Realm}{(a.Level is { } l ? $", level {l}" : "")}{(_addonClass is { } c ? $" {c.Name}" : "")}. Saved at the last logout or /reload. A name or class you set here wins."
+    private bool _notMatched;
+    private string _otherAccount = "";
+
+    /// <summary>The line under the row's account: where its name comes from, why it has none, or that the pick looks wrong.</summary>
+    public string AddonText => _otherAccount.Length > 0
+        ? $"You picked {_account} here, but this window runs {_otherAccount}. Your pick is kept – change it above if it is wrong."
+        : _name.Length > 0 ? ""
+        : _notMatched ? "Not matched: WoWBoxer does not know yet which character this window plays. Type /reload in this window, or pick its WoW account above."
+        : FromAddonText;
+
+    private string FromAddonText => _addon is { } a
+        ? $"From the WoWBoxer AddOn: {a.Name}{(a.Realm.Length > 0 ? $" – {a.Realm}" : "")}{(a.Level is { } l ? $", level {l}" : "")}{(_addonClass is { } c ? $" {c.Name}" : "")}. A name or class you set here wins."
         : "";
 
     /// <summary>Sets the AddOn's character for this row (null = none).</summary>
-    public void SetAddon(BridgeCharacter? character)
+    /// <param name="notMatched">The row has a window, but nobody knows yet which account it plays on.</param>
+    /// <param name="otherAccount">The account the window was seen saving, when the user picked another one; else "".</param>
+    public void SetAddon(BridgeCharacter? character, bool notMatched = false, string otherAccount = "")
     {
-        if (Equals(_addon, character)) return;
+        if (Equals(_addon, character) && _notMatched == notMatched && _otherAccount == otherAccount) return;
         _addon = character;
+        _notMatched = notMatched;
+        _otherAccount = otherAccount;
         _addonClass = WowClasses.FromToken(character?.Class);
         foreach (var p in new[] { nameof(Addon), nameof(EffectiveName), nameof(EffectiveClass), nameof(Placeholder), nameof(PlaceholderFromAddon), nameof(AddonText), nameof(ClassBrush), nameof(Title) })
             OnPropertyChanged(p);
@@ -288,7 +305,7 @@ public sealed class PartyMember : ObservableObject
         _name = name;
         _class = cls;
         _account = account;
-        foreach (var p in new[] { nameof(Name), nameof(Class), nameof(ClassBrush), nameof(Title), nameof(Account), nameof(Hint), nameof(HintText), nameof(EffectiveName), nameof(EffectiveClass), nameof(Placeholder), nameof(PlaceholderFromAddon) }) OnPropertyChanged(p);
+        foreach (var p in new[] { nameof(Name), nameof(Class), nameof(ClassBrush), nameof(Title), nameof(Account), nameof(Hint), nameof(HintText), nameof(EffectiveName), nameof(EffectiveClass), nameof(Placeholder), nameof(PlaceholderFromAddon), nameof(AddonText) }) OnPropertyChanged(p);
     }
 }
 

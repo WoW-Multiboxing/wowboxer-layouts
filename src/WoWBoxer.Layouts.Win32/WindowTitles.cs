@@ -28,6 +28,16 @@ public static class WindowTitles
         }
     }
 
+    /// <summary>Gives one window its own title back (its name is not known any more). False when WoWBoxer had not titled it.</summary>
+    public static bool Restore(nint h)
+    {
+        lock (Gate)
+        {
+            if (!Titles.Remove(h, out var t)) return false;
+            return Exists(h) && t.Original.Length > 0 && SetTitle(h, t.Original);
+        }
+    }
+
     /// <summary>Every window WoWBoxer titled gets its own title back (closed windows are forgotten). Returns how many.</summary>
     public static int RestoreAll()
     {

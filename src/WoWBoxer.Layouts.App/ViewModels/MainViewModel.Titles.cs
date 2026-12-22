@@ -38,6 +38,7 @@ public sealed partial class MainViewModel
         if (TitleStyle == WindowTitleStyle.Off) return;
         foreach (var w in Windows)
             if (w.Slot >= 1 && TitleFor(w.Slot - 1) is { } title) WindowTitles.Apply(w.Window.Handle, title);
+            else WindowTitles.Restore(w.Window.Handle);   // no name (any more): never keep another character's
     }
 
     /// <summary>The style changed: windows get their own titles back, then the new style (if any) is applied.</summary>
