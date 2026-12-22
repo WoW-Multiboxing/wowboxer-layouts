@@ -16,9 +16,20 @@ public partial class MainWindow : Window, IUserDialogs
 {
     public MainViewModel ViewModel { get; }
 
+    /// <summary>WoWBoxer Dev: the title bar's crest in teal, the same as its taskbar icon (Assets\dev).</summary>
+    private void UseDevCrest()
+    {
+        var gradient = (System.Windows.Media.Brush)FindResource("DevCrestGradient");
+        var side = (System.Windows.Media.Brush)FindResource("DevCrestSideBrush");
+        CrestShield.Stroke = CrestMain.Fill = gradient;
+        CrestSide1.Fill = CrestSide2.Fill = side;
+        CrestLine.Stroke = (System.Windows.Media.Brush)FindResource("DevCrestLineBrush");
+    }
+
     public MainWindow(AppSettings settings, bool paused = false)
     {
         InitializeComponent();
+        if (AppFlavor.IsDev) UseDevCrest();
         ViewModel = new MainViewModel(settings, this, paused);
         ViewModel.FirstRunRequested += () => FirstRunWindow.Show(this);
         ViewModel.ReportRequested += () => ReportWindow.Show(this, ViewModel.BuildReport(), ViewModel.SaveFullReport, Community.Links.DiscordHelp, url => ViewModel.OpenUrlCommand.Execute(url));

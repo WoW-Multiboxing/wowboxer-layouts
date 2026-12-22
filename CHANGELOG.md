@@ -43,6 +43,8 @@ Dev build only (WoWBoxer Dev); no beta or stable yet.
   of your followers – or the windows you tick – each with its name and a border in its class colour (Windows' own
   window thumbnails). View only: a click on it does nothing, it never takes the focus, and nothing is sent to the game.
   Drag it where you like; it stays there.
+- **WoWBoxer Dev has a teal crest** at the top left of the title bar, the same as its taskbar icon, so the two apps are
+  told apart at a glance. The normal app keeps its gold crest.
 
 ## Details – Unreleased (Dev)
 - Health check rules are pure and unit-tested (`HealthCheck`, `HealthCheckTests`); facts come from Config.wtf, DXGI

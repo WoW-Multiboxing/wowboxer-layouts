@@ -54,15 +54,16 @@
                         <Rectangle Height="1" VerticalAlignment="Bottom" Fill="{StaticResource GoldGlint}" Opacity="0.6" />
                         <DockPanel LastChildFill="True">
                             <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="16,0,26,0" VerticalAlignment="Center">
+                                <!-- the crest: gold; WoWBoxer Dev turns it teal, like its taskbar icon (MainWindow.xaml.cs) -->
                                 <Viewbox Width="30" Height="34" Margin="0,0,10,0">
                                     <Canvas Width="34" Height="38">
-                                        <Path Data="M17 1.5l14.5 5v12.2c0 9.3-6.3 15.8-14.5 18.3C8.8 34.5 2.5 28 2.5 18.7V6.5z" Stroke="{StaticResource GoldGradient}" StrokeThickness="2">
+                                        <Path Data="M17 1.5l14.5 5v12.2c0 9.3-6.3 15.8-14.5 18.3C8.8 34.5 2.5 28 2.5 18.7V6.5z" x:Name="CrestShield" Stroke="{StaticResource GoldGradient}" StrokeThickness="2">
                                             <Path.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#232B3E" Offset="0" /><GradientStop Color="#0B0E14" Offset="1" /></LinearGradientBrush></Path.Fill>
                                         </Path>
-                                        <Rectangle Canvas.Left="8" Canvas.Top="10.5" Width="10" Height="15" RadiusX="1.2" RadiusY="1.2" Fill="{StaticResource GoldGradient}" />
-                                        <Rectangle Canvas.Left="19.5" Canvas.Top="10.5" Width="6.5" Height="7" RadiusX="1" RadiusY="1" Fill="#BFE8C66A" />
-                                        <Rectangle Canvas.Left="19.5" Canvas.Top="18.5" Width="6.5" Height="7" RadiusX="1" RadiusY="1" Fill="#BFE8C66A" />
-                                        <Path Data="M11 30.5h12" Stroke="{StaticResource GoldBrush}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                                        <Rectangle x:Name="CrestMain" Canvas.Left="8" Canvas.Top="10.5" Width="10" Height="15" RadiusX="1.2" RadiusY="1.2" Fill="{StaticResource GoldGradient}" />
+                                        <Rectangle x:Name="CrestSide1" Canvas.Left="19.5" Canvas.Top="10.5" Width="6.5" Height="7" RadiusX="1" RadiusY="1" Fill="#BFE8C66A" />
+                                        <Rectangle x:Name="CrestSide2" Canvas.Left="19.5" Canvas.Top="18.5" Width="6.5" Height="7" RadiusX="1" RadiusY="1" Fill="#BFE8C66A" />
+                                        <Path x:Name="CrestLine" Data="M11 30.5h12" Stroke="{StaticResource GoldBrush}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
                                     </Canvas>
                                 </Viewbox>
                                 <TextBlock VerticalAlignment="Center" FontFamily="{StaticResource DisplayFont}" FontSize="21" Foreground="{StaticResource ParchmentBrush}" Effect="{StaticResource HardTextShadow}">

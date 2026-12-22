@@ -49,6 +49,14 @@
         <GradientStop Color="#C9A24A" Offset="0.55" />
         <GradientStop Color="#8C6B26" Offset="1" />
     </LinearGradientBrush>
+    <!-- The crest of WoWBoxer Dev (title bar): the golds above in the teal of Assets\dev (same hue shift as tools/make-dev-icons.py) -->
+    <LinearGradientBrush x:Key="DevCrestGradient" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#A6F7F0" Offset="0" />
+        <GradientStop Color="#4AC9B7" Offset="0.55" />
+        <GradientStop Color="#268C7C" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="DevCrestSideBrush" Color="#BF6AE8DB" />
+    <SolidColorBrush x:Key="DevCrestLineBrush" Color="#4AC9B7" />
     <LinearGradientBrush x:Key="GoldGlint" StartPoint="0,0" EndPoint="1,0">
         <GradientStop Color="#00E8C66A" Offset="0" />
         <GradientStop Color="#B0E8C66A" Offset="0.5" />
