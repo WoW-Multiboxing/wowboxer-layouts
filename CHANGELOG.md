@@ -59,7 +59,7 @@ Dev build only (WoWBoxer Dev); no beta or stable yet.
   Settings › Window rules › Use the defaults, one Ctrl+Z step. Hidden when the rules are the defaults; nothing is reset by itself.
 - **WoWBoxer Dev has a teal crest** at the top left of the title bar, the same as its taskbar icon, so the two apps are
   told apart at a glance. The normal app keeps its gold crest.
-- **Hide the Windows taskbar while WoWBoxer runs** (Settings › Windows, off by default): Windows' own "Automatically hide
+- **Hide the Windows taskbar while WoWBoxer runs** (Setup, next to Hover to activate and Remove title bars; off by default): Windows' own "Automatically hide
   the taskbar" on every monitor, so layouts use the full screen height. A layout that is still its preset is rebuilt for
   the new height and the open windows move at once (not while stopped). Your own taskbar setting is saved first and comes
   back when you turn it off, close WoWBoxer or uninstall it. A Windows setting – nothing is sent to the game.
