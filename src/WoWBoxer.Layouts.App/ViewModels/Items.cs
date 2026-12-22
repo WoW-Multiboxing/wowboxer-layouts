@@ -102,6 +102,7 @@ public sealed class PartyMember : ObservableObject
         {
             value = value.Trim();
             if (!Set(ref _name, value)) return;
+            OnPropertyChanged(nameof(NameText));
             OnPropertyChanged(nameof(Title));
             OnPropertyChanged(nameof(EffectiveName));
             OnPropertyChanged(nameof(Placeholder));
@@ -125,57 +126,75 @@ public sealed class PartyMember : ObservableObject
         }
     }
 
-    /// <summary>The class colour: the one picked by hand, else the AddOn's, else neutral.</summary>
-    public Brush ClassBrush => _class == WowClasses.Automatic && _addonClass is { } a ? a.Brush : _class.Brush;
+    /// <summary>The colour of <see cref="EffectiveClass"/>, else neutral.</summary>
+    public Brush ClassBrush => (EffectiveClass ?? WowClasses.Automatic).Brush;
     public string Title => EffectiveName.Length > 0 ? EffectiveName : Role == "Main" ? "Main" : $"Follower {FollowerNumber}";
 
-    // ---------- from the WoWBoxer AddOn (read-only; a name or class typed by hand always wins) ----------
+    // ---------- from the WoWBoxer AddOn (read-only; a name or class typed by hand wins, until the window's mark says who plays) ----------
 
-    private BridgeCharacter? _addon;
-    private WowClass? _addonClass;
+    private SquadRow _row = new("", null, false, "");
+    private BridgeCharacter? _addon => _row.Character;
+    private bool _notMatched => _row.NotMatched;
+    private string _otherAccount => _row.OtherAccount;
 
     /// <summary>The character the WoWBoxer AddOn saw last on this slot's WoW account (null = none).</summary>
     public BridgeCharacter? Addon => _addon;
 
-    /// <summary>The name typed by hand, else the AddOn's.</summary>
-    public string EffectiveName => _name.Length > 0 ? _name : _addon?.Name ?? "";
+    /// <summary>The character the window really plays (its mark), else the name typed by hand, else the AddOn's.</summary>
+    public string EffectiveName => _row.NameOr(_name);
 
-    /// <summary>The class picked by hand, else the AddOn's (null = unknown).</summary>
-    public WowClass? EffectiveClass => _class != WowClasses.Automatic ? _class : _addonClass;
+    /// <summary>The window's mark names the character: the typed name is kept but not shown.</summary>
+    private bool NameIsMarked => _row is { Marked: true, Character.Name.Length: > 0 };
+
+    /// <summary>The name box: what was typed, empty while the window's mark names the character (the placeholder shows it).</summary>
+    public string NameText
+    {
+        get => NameIsMarked ? "" : _name;
+        set
+        {
+            if (!NameIsMarked || !string.IsNullOrWhiteSpace(value)) Name = value;
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>The class of the window's mark (null = no mark).</summary>
+    public WowClass? MarkedClass => _row.Marked ? WowClasses.FromToken(_addon?.Class) : null;
+
+    /// <summary>"Ann · Priest", else "Main" / "Follower 1" (Identify).</summary>
+    public string NameAndClass => EffectiveName.Length > 0 || EffectiveClass is not null ? SlotLabel.Text(EffectiveName, EffectiveClass?.Name) : Title;
+
+    /// <summary>The class of the window's mark, else the one picked by hand, else the AddOn's (null = unknown).</summary>
+    public WowClass? EffectiveClass => WowClasses.FromToken(_row.ClassOr(_class == WowClasses.Automatic ? null : _class.Id));
 
     /// <summary>The empty name box shows this: the AddOn's character with its level, else "Main" / "Follower 1".</summary>
-    public string Placeholder => _name.Length > 0 ? Title
-        : _addon is { } a ? (a.Level is { } l ? $"{a.Name}  ·  {l}" : a.Name)
+    public string Placeholder => _name.Length > 0 && !NameIsMarked ? Title
+        : _addon is { } a ? (a.Level is { } l ? $"{Title}  ·  {l}" : Title)
         : _notMatched ? $"{Title}  ·  not matched" : Title;
 
     /// <summary>The placeholder is a real name from the AddOn (drawn in the class colour, not faint).</summary>
-    public bool PlaceholderFromAddon => _name.Length == 0 && _addon is not null;
-
-    private bool _notMatched;
-    private string _otherAccount = "";
+    public bool PlaceholderFromAddon => (_name.Length == 0 || NameIsMarked) && _addon is not null;
 
     /// <summary>The line under the row's account: where its name comes from, why it has none, or that the pick looks wrong.</summary>
-    public string AddonText => _otherAccount.Length > 0
+    public string AddonText => _otherAccount.Length > 0 && _row.Marked
+        ? $"You picked {_account} here, but this window runs {_otherAccount}, so its name, class and level are shown. Your pick is kept for the next login – change it above if it is wrong."
+        : NameIsMarked && _name.Length > 0 && !string.Equals(_name, EffectiveName, StringComparison.OrdinalIgnoreCase)
+        ? $"This window plays {EffectiveName}. The name you set here ({_name}) is kept and shows when the window's character is not known."
+        : _otherAccount.Length > 0
         ? $"You picked {_account} here, but this window runs {_otherAccount}. Your pick is kept – change it above if it is wrong."
         : _name.Length > 0 ? ""
         : _notMatched ? "Not matched: WoWBoxer does not know yet which character this window plays. Type /reload in this window, or pick its WoW account above."
         : FromAddonText;
 
     private string FromAddonText => _addon is { } a
-        ? $"From the WoWBoxer AddOn: {a.Name}{(a.Realm.Length > 0 ? $" – {a.Realm}" : "")}{(a.Level is { } l ? $", level {l}" : "")}{(_addonClass is { } c ? $" {c.Name}" : "")}. A name or class you set here wins."
+        ? $"From the WoWBoxer AddOn: {a.Name}{(a.Realm.Length > 0 ? $" – {a.Realm}" : "")}{(a.Level is { } l ? $", level {l}" : "")}{(WowClasses.FromToken(a.Class) is { } c ? $" {c.Name}" : "")}.{(_row.Marked ? "" : " A name or class you set here wins.")}"
         : "";
 
-    /// <summary>Sets the AddOn's character for this row (null = none).</summary>
-    /// <param name="notMatched">The row has a window, but nobody knows yet which account it plays on.</param>
-    /// <param name="otherAccount">The account the window was seen saving, when the user picked another one; else "".</param>
-    public void SetAddon(BridgeCharacter? character, bool notMatched = false, string otherAccount = "")
+    /// <summary>Sets what is known about the character in this row's window.</summary>
+    public void SetAddon(SquadRow row)
     {
-        if (Equals(_addon, character) && _notMatched == notMatched && _otherAccount == otherAccount) return;
-        _addon = character;
-        _notMatched = notMatched;
-        _otherAccount = otherAccount;
-        _addonClass = WowClasses.FromToken(character?.Class);
-        foreach (var p in new[] { nameof(Addon), nameof(EffectiveName), nameof(EffectiveClass), nameof(Placeholder), nameof(PlaceholderFromAddon), nameof(AddonText), nameof(ClassBrush), nameof(Title) })
+        if (_row == row) return;
+        _row = row;
+        foreach (var p in new[] { nameof(Addon), nameof(NameText), nameof(EffectiveName), nameof(EffectiveClass), nameof(Placeholder), nameof(PlaceholderFromAddon), nameof(AddonText), nameof(ClassBrush), nameof(Title) })
             OnPropertyChanged(p);
     }
 
@@ -305,7 +324,7 @@ public sealed class PartyMember : ObservableObject
         _name = name;
         _class = cls;
         _account = account;
-        foreach (var p in new[] { nameof(Name), nameof(Class), nameof(ClassBrush), nameof(Title), nameof(Account), nameof(Hint), nameof(HintText), nameof(EffectiveName), nameof(EffectiveClass), nameof(Placeholder), nameof(PlaceholderFromAddon), nameof(AddonText) }) OnPropertyChanged(p);
+        foreach (var p in new[] { nameof(Name), nameof(NameText), nameof(Class), nameof(ClassBrush), nameof(Title), nameof(Account), nameof(Hint), nameof(HintText), nameof(EffectiveName), nameof(EffectiveClass), nameof(Placeholder), nameof(PlaceholderFromAddon), nameof(AddonText) }) OnPropertyChanged(p);
     }
 }
 

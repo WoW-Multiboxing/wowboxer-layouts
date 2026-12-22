@@ -331,8 +331,8 @@ public sealed partial class MainViewModel
 
     private string ChipLabel(int n)
     {
-        var slot = Current?.Slots.FirstOrDefault(s => s.N == n);
-        var name = slot?.Name ?? WowClasses.Find(slot?.Class)?.Name;
+        var row = Party.FirstOrDefault(p => p.Number == n);
+        var name = row?.EffectiveName is { Length: > 0 } known ? known : row?.EffectiveClass?.Name;
         return name is null ? $"{n}" : $"{n} · {name}";
     }
 
@@ -558,8 +558,10 @@ public sealed partial class MainViewModel
 
     private string ClientLabel(int client)
     {
-        var slot = Current?.Slots.ElementAtOrDefault(client);
-        return slot?.Name is { Length: > 0 } name ? $"{client + 1} ({name})" : $"client {client + 1}";
+        // typed names only as they are; a name from the AddOn is masked like everywhere in the log
+        var row = Party.ElementAtOrDefault(client);
+        var name = row is null ? "" : row.EffectiveName == row.Name ? row.Name : LogMask.Name(row.EffectiveName);
+        return name.Length > 0 ? $"{client + 1} ({name})" : $"client {client + 1}";
     }
 
     // ---------- main slot choice (the crowns on the map) ----------

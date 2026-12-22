@@ -9,7 +9,7 @@ namespace WoWBoxer.Layouts.App.ViewModels;
 /// Names, classes and levels from the WoWBoxer AddOn (backlog 3, QoL round): the account SavedVariables are read
 /// read-only (<see cref="BridgeCharacters"/>) for the squad's install and watched, so a logout or /reload shows up at
 /// once. Each row shows the character of the WoW account picked for it, else the one its window really runs
-/// (<see cref="WindowIdentities"/>); a name or class typed by hand always wins. The AddOn's squad <c>slot</c> is the order in
+/// (<see cref="WindowIdentities"/>). The mark in the window beats the pick and a name or class typed by hand (they belong to the row, not the window). The AddOn's squad <c>slot</c> is the order in
 /// the group and says nothing about windows, so it is never used for that. Names in the log are masked.
 /// </summary>
 public sealed partial class MainViewModel
@@ -71,8 +71,12 @@ public sealed partial class MainViewModel
     private void ApplyAddonToRows()
     {
         var rows = SquadRowsNow();
-        for (var i = 0; i < Party.Count; i++) Party[i].SetAddon(rows[i].Character, rows[i].NotMatched, rows[i].OtherAccount);
+        for (var i = 0; i < Party.Count; i++) Party[i].SetAddon(rows[i]);
+        foreach (var name in new[] { nameof(SlotLabels), nameof(SlotBrush), nameof(SlotClass), nameof(SwapOrderSource), nameof(SwapOrderChips) }) OnPropertyChanged(name);
     }
+
+    /// <summary>What the map writes on each window: the same name and class as its row.</summary>
+    public IReadOnlyList<SlotLabel> SlotLabels => Party.Select(p => new SlotLabel(p.EffectiveName, p.EffectiveClass?.Id)).ToList();
 
     private IReadOnlyList<SquadRow> SquadRowsNow()
     {
@@ -95,7 +99,7 @@ public sealed partial class MainViewModel
     private WindowIdentity? IdentityAt(int index) =>
         WindowAt(index) is { } w && WindowIdentityReader.KeyOf(w.Window) is { } key ? _identities.GetValueOrDefault(key) : null;
 
-    /// <summary>The account in slot <paramref name="index"/>: the user's pick, else the one its window runs ("" = not known).</summary>
+    /// <summary>The account in slot <paramref name="index"/>: the one its window's mark shows, else the user's pick, else the one seen writing ("" = not known).</summary>
     private string AccountOf(int index) => SquadRowsNow().ElementAtOrDefault(index)?.Account ?? "";
 
     /// <summary>The squad's windows changed: measure these clients, and the names go with their windows.</summary>

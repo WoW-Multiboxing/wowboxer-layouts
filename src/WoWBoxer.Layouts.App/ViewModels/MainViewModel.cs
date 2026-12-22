@@ -816,7 +816,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     private IReadOnlyList<string> _slotChoices = [];
     public string SlotHeader => Slot is { } s ? $"Window {s.N}{(s.Role == SlotRole.Main ? " · main" : "")}" : "Click a window";
-    public Brush SlotBrush => Slot is { } s ? new SolidColorBrush(WowClasses.ColorFor(s.Class)) : Brushes.Gray;
+    public Brush SlotBrush => Slot is { } s ? SelectedMember?.ClassBrush ?? new SolidColorBrush(WowClasses.ColorFor(s.Class)) : Brushes.Gray;
 
     public string SlotName
     {
@@ -826,7 +826,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     public WowClass SlotClass
     {
-        get => WowClasses.Find(Slot?.Class) ?? WowClasses.Automatic;
+        get => WowClasses.Find(SelectedMember?.MarkedClass?.Id) ?? WowClasses.Find(Slot?.Class) ?? WowClasses.Automatic;   // the window's mark first
         set => EditSlot(s => s with { Class = value is null || value == WowClasses.Automatic ? null : value.Id });
     }
 
@@ -2312,8 +2312,11 @@ public sealed partial class MainViewModel : ObservableObject
             Status.Warn($"Slot {index + 1} has no WoW window yet.");
             return;
         }
-        _dialogs.ShowIdentify([(WindowFinder.VisibleRectOf(w.Window.Handle), w.Slot.ToString(), Party.ElementAtOrDefault(index)?.Title ?? w.Process)]);
+        _dialogs.ShowIdentify([(WindowFinder.VisibleRectOf(w.Window.Handle), w.Slot.ToString(), IdentifyCaption(index))]);
     }
+
+    /// <summary>Identify's text under the number: who plays in the window ("Ann · Priest"), as on its row.</summary>
+    private string IdentifyCaption(int index) => Party.ElementAtOrDefault(index)?.NameAndClass ?? $"Window {index + 1}";
 
     public bool AutoFitActionBar
     {
@@ -2499,13 +2502,9 @@ public sealed partial class MainViewModel : ObservableObject
             Status.Warn("No World of Warcraft windows found.");
             return;
         }
-        var labels = Windows.Select(w =>
-        {
-            var name = Current is not null && w.Slot - 1 < Current.Slots.Count ? Current.Slots[w.Slot - 1].Name : null;
-            return (WindowFinder.VisibleRectOf(w.Window.Handle), w.Slot.ToString(), name ?? w.Process);
-        }).ToList();
+        var labels = Windows.Select(w => (WindowFinder.VisibleRectOf(w.Window.Handle), w.Slot.ToString(), IdentifyCaption(w.Slot - 1))).ToList();
         _dialogs.ShowIdentify(labels);
-        Status.Info("Showing the slot number on each WoW window. Drag the rows to change who goes where.");
+        Status.Info("Showing the number and character on each WoW window. Drag the rows to change who goes where.");
     }
 
     private SquadPlan? Plan()

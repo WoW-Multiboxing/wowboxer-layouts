@@ -48,6 +48,8 @@ public sealed class LayoutCanvas : FrameworkElement
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, (d, _) => ((LayoutCanvas)d).UpdatePulse()));
     public static readonly DependencyProperty MainSlotMarksProperty = DependencyProperty.Register(
         nameof(MainSlotMarks), typeof(IReadOnlyList<bool>), typeof(LayoutCanvas), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly DependencyProperty SlotLabelsProperty = DependencyProperty.Register(
+        nameof(SlotLabels), typeof(IReadOnlyList<SlotLabel>), typeof(LayoutCanvas), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
     public static readonly DependencyProperty AdvancedEditingProperty = DependencyProperty.Register(
         nameof(AdvancedEditing), typeof(bool), typeof(LayoutCanvas), new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender));
     public static readonly DependencyProperty SwapOnDropProperty = DependencyProperty.Register(
@@ -88,6 +90,9 @@ public sealed class LayoutCanvas : FrameworkElement
 
     /// <summary>Per slot: Awaiting (pulsing ring), Placing / Moved (amber), Connected (green). Null: no status drawn.</summary>
     public IReadOnlyList<ViewModels.PartyState>? SlotStates { get => (IReadOnlyList<ViewModels.PartyState>?)GetValue(SlotStatesProperty); set => SetValue(SlotStatesProperty, value); }
+
+    /// <summary>Per window: who plays in it (as in Your squad). Null: the name and class saved in the layout.</summary>
+    public IReadOnlyList<SlotLabel>? SlotLabels { get => (IReadOnlyList<SlotLabel>?)GetValue(SlotLabelsProperty); set => SetValue(SlotLabelsProperty, value); }
 
     /// <summary>
     /// Window swap: per window, does it sit in a main slot? Each window then shows a crown chip ("MAIN SLOT" when it is
@@ -342,7 +347,9 @@ public sealed class LayoutCanvas : FrameworkElement
         var shown = new Dictionary<int, Rect>();
         foreach (var item in items)
         {
-            var color = WowClasses.ColorFor(item.Slot.Class);
+            var who = SlotLabels?.ElementAtOrDefault(item.Index) ?? new SlotLabel(item.Slot.Name ?? "", item.Slot.Class);
+            var cls = WowClasses.FromToken(who.ClassId);
+            var color = (cls ?? WowClasses.Automatic).Color;
             var selected = !Compact && (AdvancedEditing ? _selection.Contains(item.Index) : item.Index == SelectedIndex);
             var reference = selected && AdvancedEditing && item.Index == _selection.Reference && _selection.Items.Count > 1;
             var hovered = item.Index == _hoverIndex && !Compact && _dragIndex < 0;
@@ -396,8 +403,12 @@ public sealed class LayoutCanvas : FrameworkElement
             var aspect = measured?.Effective ?? (gh == 0 ? 0 : (double)gw / gh / Math.Max(0.1, UiScale));
             var radiusM = Math.Clamp(Math.Min(r.Width, r.Height) * 0.16, 9, 26);
             var lines = new List<FormattedText>();
-            var label = item.Slot.Name ?? WowClasses.Find(item.Slot.Class)?.Name;
-            if (r.Height > 70 && label is not null) lines.Add(Text(label, 12.5, new SolidColorBrush(color), ppd, display: true));
+            if (r.Height > 70 && SlotLabel.Text(who.Name, cls?.Name) is { Length: > 0 } label)
+            {
+                var line = Text(label, 12.5, new SolidColorBrush(color), ppd, display: true);
+                if (line.Width > r.Width - 8 && who.Name.Length > 0) line = Text(who.Name, 12.5, new SolidColorBrush(color), ppd, display: true);   // no room for both
+                lines.Add(line);
+            }
             if (r.Height > 56 && r.Width > 80) lines.Add(Text($"{item.Fitted.Width} × {item.Fitted.Height}", 11, Brush(0xC8, Parchment), ppd));
             var showBar = r.Height > 84 && r.Width > 110;
             var mark = BarFit is { } fit
