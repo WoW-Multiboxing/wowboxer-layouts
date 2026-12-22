@@ -93,6 +93,7 @@ public partial class App : Application
         };
         _main.Closed += (_, _) => Shutdown();
         CreateTray();
+        _main.ViewModel.Performance.OnAppStart();
         if (!startInTray) _main.Show();
         _started = StartupFailure.Started = true;
         // Before What's new: that window waits for a click, and until then Dev would not look for a newer build.
@@ -382,6 +383,7 @@ public partial class App : Application
     {
         if (!Updater.RestartingForUpdate) _main?.ViewModel.Hover.OnAppExit();   // hover off (or the user's own values) on quit
         _main?.ViewModel.Sound.OnAppExit();   // every WoW client's own mixer volume back (also before an update restart)
+        _main?.ViewModel.Performance.OnAppExit();   // Efficiency mode, priorities and graphics preference back
         _main?.ViewModel.DisposeHotkeys();
         RemoveTray();
         _instance?.Dispose();

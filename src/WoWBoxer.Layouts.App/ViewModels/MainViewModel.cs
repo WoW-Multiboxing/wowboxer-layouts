@@ -72,6 +72,7 @@ public sealed partial class MainViewModel : ObservableObject
         _tab = Enum.TryParse<AppTab>(settings.LastTab, out var tab) ? tab : AppTab.Setup;
         Hover = new HoverViewModel(settings, Status, OpenSwitchingGuide, OpenUrl);
         Sound = new SoundViewModel(settings, Status, SoundSquadNow, OpenSoundGuide);
+        Performance = new PerformanceViewModel(settings, Status, SoundSquadNow, () => (HealthInstallExes(), Current?.Slots.Count ?? 0));
         ReportProblemCommand = new RelayCommand(() => ReportRequested?.Invoke());
         Guide = new GuideViewModel(Hover, new RelayCommand(() => SelectedTab = AppTab.Help), new RelayCommand(() => SelectedTab = AppTab.Settings));
 
@@ -371,6 +372,8 @@ public sealed partial class MainViewModel : ObservableObject
 
     /// <summary>"Sound follows the main window" (Settings › Sound, the speaker on Setup).</summary>
     public SoundViewModel Sound { get; }
+    /// <summary>Settings › Performance (QoL round): Efficiency mode, main priority, graphics card, background FPS.</summary>
+    public PerformanceViewModel Performance { get; }
     public ObservableCollection<ProfileItem> Profiles { get; } = [];
     public ObservableCollection<GameWindowItem> Windows { get; } = [];
     public ObservableCollection<PartyMember> Party { get; } = [];
@@ -425,7 +428,8 @@ public sealed partial class MainViewModel : ObservableObject
             if (!Set(ref _tab, value)) return;
             _settings.LastTab = value.ToString();
             _settings.Save();
-            if (value == AppTab.Help) _ = RunHealthCheckAsync();   // read-only; the rows are fresh each time Help opens
+            if (value == AppTab.Help) _ = RunHealthCheckAsync();
+            if (value == AppTab.Settings) Performance.RefreshInstalls();   // read-only; the rows are fresh each time Help opens
         }
     }
 
@@ -1874,6 +1878,7 @@ public sealed partial class MainViewModel : ObservableObject
             RememberSlots(mapping);
             CommandManager.InvalidateRequerySuggested();
             Sound.Now();   // a new or closed window: who plays may change
+            Performance.Now();
         }
         ParkNotInUse();
         if (added.Count > 0) ApplyOnTop();
@@ -2199,6 +2204,7 @@ public sealed partial class MainViewModel : ObservableObject
         SelectedSlotIndex = a;
         Status.Info($"Swapped the places of window {a + 1} and window {b + 1}. Ctrl+Z undoes it.");
         Sound.Now();   // the big window may belong to another client now
+        Performance.Now();
     }
 
     /// <summary>Row statuses from the open windows: Awaiting → Placing → Connected (or Moved when it left its slot).</summary>

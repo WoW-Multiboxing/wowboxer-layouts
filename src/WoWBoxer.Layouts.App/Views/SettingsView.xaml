@@ -367,6 +367,42 @@
                     </StackPanel>
                 </ContentControl>
 
+                <!-- Performance (QoL round, Dev): every switch off by default, put back on Off / exit / uninstall. Only WoW's processes and Windows settings for the WoW exes. -->
+                <ContentControl Style="{StaticResource OrnatePanel}" Padding="24,20" Margin="0,16,0,0" AutomationProperties.AutomationId="PerformancePanel">
+                    <StackPanel DataContext="{Binding Performance}">
+                        <TextBlock Style="{StaticResource H2}" Text="Performance" />
+                        <TextBlock Text="Max Background FPS" FontSize="12.5" Margin="0,12,0,4" Foreground="{StaticResource TextBrush}" />
+                        <ItemsControl ItemsSource="{Binding BackgroundInstalls}" AutomationProperties.AutomationId="BackgroundFpsList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Margin="0,0,0,8">
+                                        <TextBlock Text="{Binding Title}" FontSize="12.5" Foreground="{StaticResource GoldHiBrush}" />
+                                        <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" />
+                                        <WrapPanel Margin="0,4,0,0">
+                                            <Button Content="{Binding SetLabel}" Command="{Binding Set}" Margin="0,0,8,0" Padding="10,3"
+                                                    ToolTip="Writes Config.wtf – only while all clients of this install are closed (backup kept)" />
+                                            <Button Content="Put back" Command="{Binding Restore}" Padding="10,3" ToolTip="The values from before WoWBoxer changed Config.wtf" ToolTipService.ShowOnDisabled="True" />
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Style="{StaticResource Explain}" Text="How fast WoW draws windows that are in the background – your followers. Below 30 their casts, health bars and movement lag behind; too high makes the PC hot. WoWBoxer writes it only while all clients of that install are closed (WoW rewrites Config.wtf when a client closes) and keeps a backup. In game: Options › Graphics › Max Background FPS." />
+                        <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding KeepOutOfEfficiency}" AutomationProperties.AutomationId="KeepOutOfEfficiency"><TextBlock Text="Keep WoW out of Efficiency mode" /></CheckBox>
+                        <TextBlock Style="{StaticResource Explain}" Text="Windows slows down programs in the background (Efficiency mode, efficient CPU cores) – with WoW that makes followers lag. On: Windows' power throttling is off for the WoW clients only. Off: Windows decides again. No CPU affinity, nothing else." />
+                        <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding MainAboveNormal}" AutomationProperties.AutomationId="MainAboveNormal"><TextBlock Text="Main client priority Above normal" /></CheckBox>
+                        <TextBlock Style="{StaticResource Explain}" Text="The client in the main slot gets a little more CPU time than the followers; it follows every swap. Off, closing WoWBoxer and uninstalling give every client its own priority back." />
+                        <StackPanel Visibility="{Binding ShowGpu, Converter={x:Static app:BoolVisibility.Instance}}">
+                            <CheckBox Style="{StaticResource Setting}" IsChecked="{Binding HighPerformanceGpu}" AutomationProperties.AutomationId="HighPerformanceGpu"><TextBlock Text="Use the high-performance graphics card for WoW" /></CheckBox>
+                            <TextBlock Style="{StaticResource Explain}" Text="{Binding GpuText}" />
+                            <TextBlock Style="{StaticResource Explain}" Text="Windows' own graphics setting for the WoW programs (Settings › System › Display › Graphics). The old value is kept and put back when you turn it off, close WoWBoxer or uninstall it. Clients use it from their next start." />
+                        </StackPanel>
+                        <Border Style="{StaticResource TipBox}" Margin="0,12,60,0">
+                            <TextBlock Text="{x:Static vm:PerformanceViewModel.Note}" TextWrapping="Wrap" FontSize="12" LineHeight="17" Foreground="#E4E4E4" />
+                        </Border>
+                    </StackPanel>
+                </ContentControl>
+
                 <ContentControl Style="{StaticResource OrnatePanel}" Padding="24,20" Margin="0,16,0,0">
                     <StackPanel>
                         <TextBlock Style="{StaticResource H2}" Text="Shortcuts" />

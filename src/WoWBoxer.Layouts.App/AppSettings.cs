@@ -101,6 +101,12 @@ public sealed class AppSettings : ISupportCardSettings
 
     /// <summary>Settings › Performance: keep WoW's processes out of Windows' Efficiency mode (off by default).</summary>
     public bool KeepWowOutOfEfficiency { get; set; }
+    /// <summary>Settings › Performance: the client in the main slot runs at Above normal priority (off by default).</summary>
+    public bool MainClientAboveNormal { get; set; }
+    /// <summary>Settings › Performance: Windows' graphics preference "High performance" for the WoW exes (off by default; only with 2+ graphics cards).</summary>
+    public bool HighPerformanceGpu { get; set; }
+    /// <summary>Each WoW exe's graphics preference from before WoWBoxer set it (lower-case path → old value, null = none); put back when it is turned off, on exit and on uninstall.</summary>
+    public Dictionary<string, string?> GpuOriginals { get; set; } = [];
 
     /// <summary>How often the app has opened (the Ko-fi card's re-ask after "I've already supported WoWBoxer"). Local only.</summary>
     public int AppOpenCount { get; set; }

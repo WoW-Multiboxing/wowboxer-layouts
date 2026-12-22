@@ -9,6 +9,14 @@ Dev build only (WoWBoxer Dev); no beta or stable yet.
   graphics card. Only read; a **Fix** button only where WoWBoxer may put it right itself, on your click: **Make
   windowed** writes plain Windowed into that install's Config.wtf while all its clients are closed (backup kept). The
   result is in Diagnose and Report a problem too. `wbx health` prints the same.
+- **Settings › Performance** – every switch off by default, only on your click, put back when you turn it off, close
+  WoWBoxer or uninstall it. Only WoW's own processes and Windows' settings for the WoW programs; nothing is sent to the game.
+  - **Max Background FPS** per install, with a suggestion for your client count (never below 30): written into
+    Config.wtf only while all clients of that install are closed (backup kept); **Put back** restores it.
+  - **Keep WoW out of Efficiency mode**: Windows' power throttling off for the WoW clients only. No CPU affinity.
+  - **Main client priority Above normal**: the client in the main slot; follows every swap; the others keep their own.
+  - **Use the high-performance graphics card for WoW** (only shown with two or more graphics cards): Windows' own
+    graphics preference for the WoW exes, the old value kept.
 
 ## Details – Unreleased (Dev)
 - Health check rules are pure and unit-tested (`HealthCheck`, `HealthCheckTests`); facts come from Config.wtf, DXGI

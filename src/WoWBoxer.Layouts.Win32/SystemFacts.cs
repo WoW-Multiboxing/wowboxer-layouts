@@ -205,3 +205,68 @@ public static unsafe partial class ProcessPower
     [return: MarshalAs(UnmanagedType.Bool)]
     private static partial bool SetProcessInformation(nint process, int infoClass, void* info, uint size);
 }
+
+/// <summary>Windows' own graphics preference for one exe (HKCU, per user). Read and written only on the user's click.</summary>
+public static class GpuSettings
+{
+    /// <summary>The value for <paramref name="exe"/>, or null when Windows decides.</summary>
+    public static string? Read(string exe)
+    {
+        try
+        {
+            using var k = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(SystemFacts.GpuPreferencesKey);
+            return k?.GetValue(exe) as string;
+        }
+        catch (Exception e) when (e is System.Security.SecurityException or UnauthorizedAccessException or IOException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Sets the value (null = removes it: Windows decides again). False when the registry refused.</summary>
+    public static bool Write(string exe, string? value)
+    {
+        try
+        {
+            using var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(SystemFacts.GpuPreferencesKey);
+            if (value is null) k.DeleteValue(exe, throwOnMissingValue: false);
+            else k.SetValue(exe, value, Microsoft.Win32.RegistryValueKind.String);
+            return true;
+        }
+        catch (Exception e) when (e is System.Security.SecurityException or UnauthorizedAccessException or IOException)
+        {
+            return false;
+        }
+    }
+}
+
+/// <summary>A process's priority class (WoW clients only, for "Main client priority Above normal").</summary>
+public static class ProcessPriority
+{
+    public static int? Get(uint pid)
+    {
+        try
+        {
+            using var p = Process.GetProcessById((int)pid);
+            return (int)p.PriorityClass;
+        }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            return null;
+        }
+    }
+
+    public static bool Set(uint pid, int priority)
+    {
+        try
+        {
+            using var p = Process.GetProcessById((int)pid);
+            p.PriorityClass = (ProcessPriorityClass)priority;
+            return true;
+        }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            return false;
+        }
+    }
+}

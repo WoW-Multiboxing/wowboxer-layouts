@@ -157,7 +157,7 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>Health check's Efficiency fix; item 2 turns on the Performance switch.</summary>
-    partial void FixEfficiencyFromHealthCore();
+    private void FixEfficiencyFromHealthCore() => Performance.KeepOutOfEfficiency = true;
 
     private void FixEfficiencyFromHealth()
     {
