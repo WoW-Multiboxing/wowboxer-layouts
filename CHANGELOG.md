@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.7.7 – Maximise a window, clearer AddOn hints, WoWBoxer always opens (unreleased)
+## v0.7.7 – Maximise a window, clearer AddOn hints, WoWBoxer always opens (2026-12-22)
 Fixes for what you reported on Discord:
 
 - **Maximise a small window to see it full screen** – WoWBoxer leaves it alone, also when it floats on top. Restore it
