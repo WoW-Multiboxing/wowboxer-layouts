@@ -35,6 +35,9 @@ public partial class MainWindow : Window, IUserDialogs
         ViewModel.ReportRequested += () => ReportWindow.Show(this, ViewModel.BuildReport(), ViewModel.SaveFullReport, Community.Links.DiscordHelp, url => ViewModel.OpenUrlCommand.Execute(url));
         DataContext = ViewModel;
         ViewModel.ShowKofiWindow = ShowKofi;
+#if WBX_DEV
+        Dev.DevKofiReset.AddTo(TitleSupport, this, ViewModel);
+#endif
         SlideOpen.Animate = () => ViewModel.Animations;
 
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;

@@ -199,4 +199,44 @@ public class SupportCardTests
         Assert.True(pc.Card.Acknowledged);
         Assert.False(pc.Card.TryShow(idle: true));
     }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]    // no complete squad yet: it still shows now, and the flag is not set by it
+    public void Dev_reset_takes_the_acknowledgement_back_shows_the_card_now_and_changes_nothing_else(bool squadStarted)
+    {
+        var pc = new Pc(squadStarted);
+        pc.Settings.SupporterHideDays = 5;
+        pc.Settings.SupporterHideOpens = 3;
+        pc.Start();
+        pc.Card.Acknowledge();
+        var saves = pc.Saves;
+        var changes = pc.Changes;
+
+        pc.Card.ResetAndShow();
+        Assert.True(pc.Card.IsVisible);
+        Assert.False(pc.Card.Acknowledged);
+        Assert.Null(pc.Card.AcknowledgedUntil);
+        Assert.Equal(saves + 1, pc.Saves);
+        Assert.Equal(changes + 1, pc.Changes);
+        Assert.Null(pc.Settings.SupporterAckAt);
+        Assert.Equal(0, pc.Settings.SupporterAckAtOpen);
+        Assert.Equal((2, squadStarted, 5, 3),
+            (pc.Settings.AppOpenCount, pc.Settings.SquadStarted, pc.Settings.SupporterHideDays, pc.Settings.SupporterHideOpens));
+        Assert.Empty(pc.Opened);
+        Assert.Equal(squadStarted, pc.StartShows());   // the next start follows the normal rule
+    }
+
+    [Fact]
+    public void Dev_reset_shows_a_card_that_was_closed_at_this_start_and_it_closes_as_usual()
+    {
+        var pc = new Pc();
+        pc.Card.TryShow(idle: true);
+        pc.Card.Close();
+        pc.Card.ResetAndShow();
+        Assert.True(pc.Card.IsVisible);
+        pc.Card.Close();
+        Assert.False(pc.Card.IsVisible);
+        Assert.False(pc.Card.TryShow(idle: true));     // not a second time by itself
+    }
 }

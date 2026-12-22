@@ -100,6 +100,18 @@ public sealed class SupportCard(ISupportCardSettings settings, Func<DateTime> ut
         Changed?.Invoke();
     }
 
+    /// <summary>WoWBoxer Dev's reset arrow, for testing: takes "I've already supported WoWBoxer" back and shows the card now,
+    /// also when it was closed at this start. The start count, "a squad has started" and the hide limits stay as they are.</summary>
+    public void ResetAndShow()
+    {
+        settings.SupporterAckAt = null;
+        settings.SupporterAckAtOpen = 0;
+        save();
+        _shownThisSession = true;
+        IsVisible = true;
+        Changed?.Invoke();
+    }
+
     /// <summary>"I've already supported WoWBoxer" (the card's link or Settings): hidden for the days or starts, then asks again.</summary>
     public void Acknowledge()
     {

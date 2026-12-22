@@ -114,11 +114,12 @@ public class DevResetTests
     public void The_normal_app_is_built_without_it()
     {
         Assert.Matches(@"<ItemGroup Condition=""'\$\(WbxDev\)' != 'true'"">\s*(<!--.*?-->\s*)?<Compile Remove=""Dev\\\*\*"" />", AppFile("WoWBoxer.Layouts.App.csproj"));
-        foreach (var file in new[] { "App.xaml.cs", Path.Combine("Views", "SettingsView.xaml.cs") })
+        foreach (var file in new[] { "App.xaml.cs", "MainWindow.xaml.cs", "MainWindow.xaml", Path.Combine("Views", "SettingsView.xaml.cs") })
         {
             var normal = Regex.Replace(AppFile(file), @"#if WBX_DEV.*?#endif", "", RegexOptions.Singleline);
             Assert.DoesNotContain("DevReset", normal);
             Assert.DoesNotContain("DevFirstStart", normal);
+            Assert.DoesNotContain("DevKofiReset", normal);
         }
     }
 }

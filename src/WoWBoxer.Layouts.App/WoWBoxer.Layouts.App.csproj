@@ -41,7 +41,7 @@
   </PropertyGroup>
 
   <ItemGroup Condition="'$(WbxDev)' != 'true'">
-    <!-- Dev-only code ("Reset to first start"): not in the normal app at all. -->
+    <!-- Dev-only code ("Reset to first start", the Ko-fi card's reset arrow): not in the normal app at all. -->
     <Compile Remove="Dev\**" />
     <Resource Include="Assets\app.ico" />
     <Resource Include="Assets\app.png" />

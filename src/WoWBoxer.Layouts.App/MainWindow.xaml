@@ -93,7 +93,7 @@
 
                             <!-- Support WoWBoxer: always in the title bar, red outline – seen every time, never a pop-up. A click opens Ko-fi
                                  in the Ko-fi window (KofiWindow). -->
-                            <Button DockPanel.Dock="Right" Margin="0,0,22,0" VerticalAlignment="Center" Cursor="Hand" WindowChrome.IsHitTestVisibleInChrome="True"
+                            <Button x:Name="TitleSupport" DockPanel.Dock="Right" Margin="0,0,22,0" VerticalAlignment="Center" Cursor="Hand" WindowChrome.IsHitTestVisibleInChrome="True"
                                     Command="{Binding OpenKofiCommand}" AutomationProperties.AutomationId="TitleSupport" AutomationProperties.Name="Support WoWBoxer on Ko-fi"
                                     ToolTip="Support WoWBoxer on Ko-fi – it stays free" ToolTipService.InitialShowDelay="200" FocusVisualStyle="{StaticResource GoldFocus}">
                                 <Button.Template>
