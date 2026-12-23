@@ -12,6 +12,18 @@ internal static class WhatsNewWindow
     /// <summary>The newest changes first. Keep it to what a player notices; only the first <see cref="Shown"/> are listed.</summary>
     public static readonly (string Title, string Text)[] Changes =
     [
+        ("The right name on the right window",
+            "With the WoWBoxer AddOn 1.3.2 or newer, Your squad, the map and Identify show who really plays in each window – name, class and level – also after a swap or when you start the clients in another order. With an older AddOn, or none, you see the names and classes you typed, as before."),
+        ("Main window volume",
+            "\"Sound follows the main window\" has a second slider: how loud the client that plays is, next to the one for the followers. 100 % is its own level."),
+        ("Hide the Windows taskbar while WoWBoxer runs",
+            "Off by default, on Setup under Your squad. Your WoW windows get the full height of the screen. It is Windows' own auto-hide setting, and yours comes back when you turn it off, close WoWBoxer or uninstall it."),
+        ("Health check and Performance",
+            "Help now shows what often spoils a squad and what to do about it. Settings › Performance has background FPS, Efficiency mode, priority for the main client and the graphics card – all off until you turn them on, and put back when you turn them off."),
+        ("Your layout for each monitor setup",
+            "Settings › Windows, all off by default: WoWBoxer can pick the layout you last used with the monitors you have now, start with Windows, and start placing when a WoW client appears."),
+        ("Streamer titles and live previews",
+            "Settings › Windows can title the windows by number and class, without character names. Settings › Experimental has live previews: a small window with live pictures of your followers, only to look at."),
         ("Thank you, supporters",
             "A slim line at the bottom of the window thanks everyone who bought WoWBoxer a coffee in the last 14 days. It stops while your mouse is over it; Settings › Windows turns it off. About has the same names as a list."),
         ("Maximise a small window",

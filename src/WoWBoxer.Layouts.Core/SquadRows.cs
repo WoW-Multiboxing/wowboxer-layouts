@@ -27,6 +27,8 @@ public sealed record SlotLabel(string Name, string? ClassId)
 /// The names in Your squad (and with them window titles and previews): each row shows who plays in the window in that row
 /// (<see cref="WindowIdentities"/>). The AddOn's squad slot is the order in the group and never picks a row (bug
 /// 2026-12-22: the leader ran in window 3, his name stood on row 1).
+/// An account whose AddOn has never drawn a mark (older than 1.3.2) works as before the marks: only the account, name and
+/// class set by hand count in an open window. Its files say who played last, not who plays in this window now.
 /// </summary>
 public static class SquadRows
 {
@@ -38,6 +40,9 @@ public static class SquadRows
     /// <param name="bridge">What the AddOn saved per account.</param>
     public static IReadOnlyList<SquadRow> For(IReadOnlyList<string> picked, IReadOnlyList<bool> open, IReadOnlyList<WindowIdentity?> windows, IReadOnlyDictionary<string, BridgeAccount> bridge)
     {
+        bool HasMark(string? account) => account is not null && bridge.TryGetValue(account, out var b) && b.WindowId is not null;
+        windows = windows.Select(w => w is { Marked: false } && !HasMark(w.Account) ? null : w).ToList();
+        var anyMark = bridge.Values.Any(b => b.WindowId is not null);
         // a marked window has its own account, and no other row may stand for that account
         var marked = new HashSet<string>(windows.Where(w => w is { Marked: true, Account: not null }).Select(w => w!.Account!), StringComparer.OrdinalIgnoreCase);
         var wanted = windows.Select((w, i) => w is { Marked: true, Account: { } real } ? real : i < picked.Count && !marked.Contains(picked[i]) ? picked[i] : "").ToList();
@@ -50,8 +55,8 @@ public static class SquadRows
             var hasPick = wanted[i].Length > 0;
             // the window's own character, unless the row stands for another account or its account was picked for another row
             var character = who is not null && (hasPick ? Same(who.Account, account) : who.Account is null || account.Length > 0) ? CharacterOf(who, bridge) : null;
-            character ??= account.Length > 0 && bridge.TryGetValue(account, out var saved) ? saved.Last : null;
-            return new SquadRow(account, character, open[i] && character is null && account.Length == 0 && bridge.Count > 0, other);
+            character ??= account.Length > 0 && bridge.TryGetValue(account, out var saved) && (!open[i] || HasMark(account)) ? saved.Last : null;
+            return new SquadRow(account, character, open[i] && character is null && account.Length == 0 && anyMark, other);
         }).ToList();
     }
 

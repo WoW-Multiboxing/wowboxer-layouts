@@ -95,6 +95,9 @@ public sealed partial class MainViewModel
 
     private static bool Same(string? a, string? b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>The account's AddOn has drawn a window mark before (1.3.2 or newer).</summary>
+    private bool DrawsMark(string? account) => account is not null && _bridge.GetValueOrDefault(account)?.WindowId is not null;
+
     /// <summary>Who runs in the window of row <paramref name="index"/>; null = no window, or not known.</summary>
     private WindowIdentity? IdentityAt(int index) =>
         WindowAt(index) is { } w && WindowIdentityReader.KeyOf(w.Window) is { } key ? _identities.GetValueOrDefault(key) : null;
@@ -139,6 +142,7 @@ public sealed partial class MainViewModel
             if (WindowIdentityReader.KeyOf(w.Window) is not { } key || !_identities.TryGetValue(key, out var now) || (now.Account is null && now.Character is null)) continue;
             var old = before.GetValueOrDefault(key);
             if (Same(old?.Account, now.Account) && Same(old?.Character, now.Character)) continue;
+            if (now.Proof == IdentityProof.WroteFiles && !now.Marked && !DrawsMark(now.Account)) continue;   // not shown either (SquadRows)
             var how = now.Proof == IdentityProof.WroteFiles ? "it saved that account's files" : "the AddOn's mark in the window";
             Status.Ok($"Window {w.Slot} plays {LogMask.Name(now.Character)}{(now.Account is { } a ? $", WoW account {LogMask.Name(a)}" : "")} ({how}).");
         }
@@ -168,7 +172,7 @@ public sealed partial class MainViewModel
                 var files = new DirectoryInfo(Path.Combine(folder, "WTF", "Account", account)).EnumerateFiles("*", SearchOption.AllDirectories).Select(f => (f.LastWriteTimeUtc, f.Length));
                 if (ClientAccounts.SaveAt(at, files) is not { } save) continue;
                 if (ClientAccounts.WriterOf(save, samples) is { } client) _reader.NoteWrite(client, account);
-                else if (samples.Keys.All(open.Contains) && !_identities.Values.Any(i => Same(i.Account, account)))   // a client that closed saved on its way out: nothing to match
+                else if (DrawsMark(account) && samples.Keys.All(open.Contains) && !_identities.Values.Any(i => Same(i.Account, account)))   // a client that closed saved on its way out: nothing to match
                     Status.Info($"WoW account {LogMask.Name(account)} saved, but it is not clear from which window, so no name was changed. Type /reload in one window at a time.");
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)

@@ -1,79 +1,48 @@
 # Changelog
 
-## Unreleased (Dev) – quality-of-life round
-Dev build only (WoWBoxer Dev); no beta or stable yet.
+## v0.8.0 – Real names on your windows, a health check, and your layout for each desk (2026-12-23)
+A big round of comfort. Every new switch is off until you turn it on, and nothing here sends anything to the game.
 
+- **The right name on the right window.** With the WoWBoxer AddOn 1.3.2 or newer, Your squad, the map and Identify show who
+  really plays in each window – name, class and level – also after a swap, or when you start the clients in another order.
+  With an older AddOn, or none, everything works as before: you see the names and classes you typed yourself.
+- **Main window volume.** "Sound follows the main window" has a second slider: how loud the client that plays is, next to
+  the one for the followers.
+- **Hide the Windows taskbar while WoWBoxer runs** (Setup). Your WoW windows get the full height of the screen. It uses
+  Windows' own "Automatically hide the taskbar"; your own setting comes back when you turn it off, close WoWBoxer or
+  uninstall it.
+- **Health check** (Help). Shows what often spoils a squad – fullscreen mode, administrator rights, display scaling, action
+  bars, background FPS and more – and what to do about each.
+- **Settings › Performance.** Set WoW's background FPS, keep WoW out of Windows' Efficiency mode, give the main client a
+  higher priority, and choose the fast graphics card if you have two. It is all put back when you turn it off.
+- **Pick the layout for my monitor setup** (Settings › Windows). WoWBoxer remembers the layout you use at the desk and the one on
+  the laptop, and picks the right one when the monitors change. One click undoes it.
+- **Start with Windows**, and **start placing when a WoW client appears** (Settings › Windows).
+- **Streamer titles** (Settings › Windows). Windows are titled "WoWBoxer 2 – Priest", without character names – handy for OBS.
+  Closing WoWBoxer now gives every window its own title back.
+- **Live previews** (Settings › Experimental). A small window on top with live pictures of your followers. Only to look at: a
+  click on it does nothing.
+- **Layout links.** A `wowboxer://` link opens WoWBoxer with the layout filled in and a preview. You decide whether to add it.
+- **Smaller things:** the note under "Hover to activate windows" can be closed; Setup says when a layout has its own window
+  rules, with Use defaults; and your windows follow along when the taskbar is hidden, shown or moved.
+
+## Details – v0.8.0
+- **AddOn without a window mark** (1.3.1 or older: no `bridge.window.id` in its file): its saved characters are not put on an
+  open window, neither through the picked account nor through the client seen writing the file – they say who played last,
+  not who plays now. No "not matched" and no hints about it either. Rows, titles, Identify and bars use what was set by
+  hand, as in v0.7.8 (`SquadRows`, tests `SquadRowsTests.Old_addon_*`).
+- With the mark, it beats an account, name or class set for the row: those are kept and used while the window's character is
+  not known, and the row tells when they differ. Names in the log are masked. `wbx names` shows what the AddOn saved per account.
+- Health check: a **Fix** button only for **Make windowed** (plain Windowed in that install's Config.wtf while its clients are
+  closed, backup kept). The result is in Diagnose and Report a problem too. `wbx health` prints the same.
 - **WoWBoxer Dev: Reset to first start** (last panel in Settings, or `--reset-first-start`): asks, then restarts like a new
   install – welcome screen, first-time notes and Ko-fi card start over; layouts, drafts, squad rows, hotkeys and WoW paths
   are kept. Not in the normal app.
 - **WoWBoxer Dev: reset arrow for the Ko-fi card**: hover the gap just right of **Support** in the title bar (or Support
   itself) and a small teal arrow appears. A click asks, then takes "I've already supported WoWBoxer" back and shows the
   card in Setup. The start count, "a squad has started" and every other setting are kept. Not in the normal app.
-- **Health check** (Help tab): the things that most often spoil a squad, each with OK / Note / Warning and what to do –
-  display mode per WoW install, administrator rights, Windows display scaling per monitor, Smart App Control (and what
-  its block 0x800711C7 means), action bars and UI Scale, Max Background FPS, Efficiency mode on the WoW clients and the
-  graphics card. Only read; a **Fix** button only where WoWBoxer may put it right itself, on your click: **Make
-  windowed** writes plain Windowed into that install's Config.wtf while all its clients are closed (backup kept). The
-  result is in Diagnose and Report a problem too. `wbx health` prints the same.
-- **Settings › Performance** – every switch off by default, only on your click, put back when you turn it off, close
-  WoWBoxer or uninstall it. Only WoW's own processes and Windows' settings for the WoW programs; nothing is sent to the game.
-  - **Max Background FPS** per install, with a suggestion for your client count (never below 30): written into
-    Config.wtf only while all clients of that install are closed (backup kept); **Put back** restores it.
-  - **Keep WoW out of Efficiency mode**: Windows' power throttling off for the WoW clients only. No CPU affinity.
-  - **Main client priority Above normal**: the client in the main slot; follows every swap; the others keep their own.
-  - **Use the high-performance graphics card for WoW** (only shown with two or more graphics cards): Windows' own
-    graphics preference for the WoW exes, the old value kept.
-- **Names, classes and levels from the WoWBoxer AddOn**: each row in Your squad shows the character the AddOn saw last
-  on that row's WoW account – name in its class colour, with its level – as soon as you log out or /reload (WoWBoxer
-  watches the AddOn's file). Each name stands on the row of
-  the window that really runs that character, also when the clients were started in another order or swapped: WoWBoxer
-  reads the AddOn's mark in the window, or sees which client saved an account's files at /reload or logout. Until it
-  knows, the row says "not matched" and shows no name. The mark in the window beats an account, name or
-  class set for the row: those are kept and used while the window's character is not known, and the row tells you when they
-  differ. Your squad, the map, Identify (now "Ann · Priest", never "Wow.exe"), window titles, swap messages and live
-  previews all use the same answer. Names in the log are masked. `wbx names` shows what the
-  AddOn saved per account.
-- **Settings › Windows** has three new switches, all off by default:
-  - **Pick the layout for my monitor setup**: WoWBoxer remembers the layout you last used with each monitor setup
-    (laptop alone, laptop at the desk …) and picks it again when Windows switches to those monitors – the same as
-    picking it yourself. A note on the map says so, with **Undo**.
-  - **Start with Windows**: WoWBoxer opens in the tray when you sign in (Windows' own start-up list, your user only).
-    Uninstalling removes it.
-  - **Start placing when a WoW client appears**: a stopped WoWBoxer starts when a new client of your squad opens. Other
-    programs, games and WoW versions are still left alone.
-- **Layout links** `wowboxer://layout/WBX1:…` (for the website's layout gallery): a click opens WoWBoxer's normal
-  "Paste a layout code" dialog with the code filled in, its check line and a small preview of the layout. Nothing is
-  applied by itself – OK adds it to your saved layouts, as a pasted code does. If WoWBoxer is already open, the link goes
-  to it. The link type is for your Windows user only and is removed when you uninstall.
-- **Streamer titles** (Settings › Windows, off by default): WoW windows are titled "WoWBoxer 2 – Priest" – number and
-  class, no character names – handy for OBS window capture. "Title WoW windows with the character names" now also uses
-  the name from the WoWBoxer AddOn. Turning titles off, and closing WoWBoxer, give each window its own title back
-  (until now the "WoW - name" title stayed until the client closed).
-- **Live previews** (Settings › Experimental, off by default): a small always-on-top WoWBoxer window with live pictures
-  of your followers – or the windows you tick – each with its name and a border in its class colour (Windows' own
-  window thumbnails). View only: a click on it does nothing, it never takes the focus, and nothing is sent to the game.
-  Drag it where you like; it stays there.
-- **Setup says when a layout has its own window rules**: a layout card keeps the open layout's rules (Narrowest window
-  shape, Remove title bars, Cover the taskbar area), so its sizes can differ from the standard ones. A line under the cards
-  now says so in plain words – "This layout uses 5:4 windows (standard is 4:3)." – with **Use defaults**: the same as
-  Settings › Window rules › Use the defaults, one Ctrl+Z step. Hidden when the rules are the defaults; nothing is reset by itself.
 - **WoWBoxer Dev has a teal crest** at the top left of the title bar, the same as its taskbar icon, so the two apps are
   told apart at a glance. The normal app keeps its gold crest.
-- **Hide the Windows taskbar while WoWBoxer runs** (Setup, next to Hover to activate and Remove title bars; off by default): Windows' own "Automatically hide
-  the taskbar" on every monitor, so layouts use the full screen height. A layout that is still its preset is rebuilt for
-  the new height and the open windows move at once (not while stopped). Your own taskbar setting is saved first and comes
-  back when you turn it off, close WoWBoxer or uninstall it. A Windows setting – nothing is sent to the game.
-- Layouts follow the taskbar: when it is hidden, shown or moved in Windows, WoWBoxer places the windows again for the new
-  usable area (until now they stayed where they were until Re-arrange).
-- **Main window volume** for "Sound follows the main window": a second slider next to Followers (Setup and Settings) sets
-  the client that plays, in % of its own level – 100 % (the default) is its own level, 0 % mutes it. Live while you drag,
-  follows every swap, remembered. Only the WoW clients in Windows' volume mixer; every client still gets its own level
-  back when you turn it off, close WoWBoxer or uninstall it.
-- **The note under "Hover to activate windows" can be closed** (Setup): a small ✕ hides it until WoWBoxer starts again,
-  **Do not show again** hides it for good. **Settings › Windows › Show the note about hover to activate in Setup** brings
-  it back. The text itself is unchanged.
-
-## Details – Unreleased (Dev)
 - Hover note: setting `showHoverNote` (on by default; "Reset to first start" in WoWBoxer Dev shows the note again). The ✕ is
   not saved. `tools/layout-check.ps1` presses all three in the real view and reads the saved settings back.
 - Taskbar: `SHAppBarMessage` ABM_GETSTATE/ABM_SETSTATE, read back after each write (`Taskbar`, `TaskbarHiding`, tests
@@ -94,7 +63,7 @@ Dev build only (WoWBoxer Dev); no beta or stable yet.
 - AddOn bridge reader (`BridgeCharacters`, tests `BridgeCharactersTests` with made-up fixtures): reads the AddOn's
   version 1 (`character`, `realm`, `class`, `level`, `savedAt`, optional `slot`) and the QoL contract (`v`, `updated`,
   `chars["Name-Realm"]`, `last`), read-only and shared (never locks the file for WoW); a cut-off file reads as nothing.
-  `slot` matches an account to a slot only where no account is picked and the account is not picked elsewhere. A
+  `slot` is the order in the group and never picks a row. A
   `FileSystemWatcher` on `WTF\Account\*\SavedVariables\WoWBoxer.lua` (1.5 s debounce). Report a problem hides the
   AddOn's character names too.
 - Monitor setup key (`MonitorSetup`, tests `MonitorSetupTests`): monitor count, sizes, scaling and the primary, left to
@@ -110,7 +79,7 @@ Dev build only (WoWBoxer Dev); no beta or stable yet.
   checked first that WoW keeps a title it is given (Forever, 60 s in game, 2026-12-22). The window's own title is read
   before the first change; a title is written again only when the wanted one changes (name or class edited, style
   switched), checked once a second while placing.
-- Window identity (prototype, not used by the screens yet; `docs/window-identity.md`): `WindowMarkCode` reads the AddOn's
+- Window identity (`docs/window-identity.md`): `WindowMarkCode` reads the AddOn's
   window mark, `WindowIdentities` keeps who runs where per process, `WindowIdentityReader` reads the windows with
   `PrintWindow` only, `ClientWriteSampler`/`ClientAccounts` see which client writes an account's files. `wbx identity`
   prints window → character. Tests: `WindowMarkTests`, `WindowIdentityTests`, `WindowIdentityReaderTests`.
@@ -118,7 +87,7 @@ Dev build only (WoWBoxer Dev); no beta or stable yet.
   `Thumbnails`); tiles 220 wide in each client's own shape (`PreviewLayout`, tests `PreviewLayoutTests`); updated once a
   second, thumbnails made once per window; experimental id `live-previews`.
 
-## v0.7.8 – A thank-you to everyone who bought a coffee (unreleased)
+## v0.7.8 – A thank-you to everyone who bought a coffee (2026-12-22)
 - **Supporter thank-you:** a slim line at the bottom of the window with everyone who supported WoWBoxer on Ko-fi in the
   last 14 days – every name, all the same size, no amounts. It rolls by slowly and stops while the mouse is over it. With
   animations off (in Windows or in WoWBoxer) one name at a time fades in instead. Empty list, no line.
@@ -139,7 +108,7 @@ Dev build only (WoWBoxer Dev); no beta or stable yet.
   stops Dev from looking for builds, and a failed download is tried again.
 - For looking at it without the website: `WoWBoxer.exe --demo --supporters FILE`.
 
-## v0.7.7 – Maximise a window, clearer AddOn hints, WoWBoxer always opens (unreleased)
+## v0.7.7 – Maximise a window, clearer AddOn hints, WoWBoxer always opens (2026-12-22)
 Fixes for what you reported on Discord:
 
 - **Maximise a small window to see it full screen** – WoWBoxer leaves it alone, also when it floats on top. Restore it

@@ -3,10 +3,10 @@ namespace WoWBoxer.Layouts.Core.Tests;
 /// <summary>Your squad's rows with a start order that is not the squad order. Made-up names only.</summary>
 public class SquadRowsTests
 {
-    private static BridgeAccount Account(string name, string cls, int slot)
+    private static BridgeAccount Account(string name, string cls, int slot, uint? mark = 1)
     {
         var c = new BridgeCharacter(name, "", cls, 47, null, slot, 1);
-        return new BridgeAccount(c, [c], 1);
+        return new BridgeAccount(c, [c], 1) { WindowId = mark };
     }
 
     // squad: Leader slot 1, Healer slot 2, Caster slot 3
@@ -88,7 +88,7 @@ public class SquadRowsTests
     [Fact]
     public void A_name_without_a_certain_account_is_shown()
     {
-        var row = SquadRows.For([], [true], [new WindowIdentity(null, "Leader", "PALADIN", 47, 1, true, IdentityProof.None, false)], Bridge).Single();
+        var row = SquadRows.For([], [true], [new WindowIdentity(null, "Leader", "PALADIN", 47, 1, true, IdentityProof.None, false) { Marked = true }], Bridge).Single();
         Assert.Equal(("Leader", "", false), (row.Character!.Name, row.Account, row.NotMatched));
     }
 
@@ -169,5 +169,53 @@ public class SquadRowsTests
         var row = SquadRows.For(["ACC-L"], [true], [w], Bridge).Single();
         Assert.Equal(("", "ROGUE", 48, false), (row.NameOr(""), row.ClassOr("paladin"), row.Character!.Level, row.NotMatched));
         Assert.Equal("Rogue", SlotLabel.Text("", "Rogue"));
+    }
+
+    // ---------- an AddOn from before the window mark (1.3.1 or older): as before the marks, never a guess ----------
+
+    private static readonly Dictionary<string, BridgeAccount> OldAddon = Bridge.ToDictionary(b => b.Key, b => b.Value with { WindowId = null }, StringComparer.OrdinalIgnoreCase);
+
+    [Fact]
+    public void Old_addon_picked_accounts_put_no_names_on_open_windows()
+    {
+        // the clients may have been started in another order than the picks: nobody can tell, so nothing is claimed
+        var rows = SquadRows.For(SquadOrder, [true, true, true], [null, null, null], OldAddon);
+        Assert.All(rows, r => Assert.True(r is { Character: null, NotMatched: false, OtherAccount: "", Marked: false }));
+        Assert.Equal(SquadOrder, rows.Select(r => r.Account));   // the picks still choose each slot's action bars
+        Assert.Equal(("My name", "mage"), (rows[0].NameOr("My name"), rows[0].ClassOr("mage")));
+        Assert.Equal("", rows[0].NameOr(""));   // "Main", as before
+        Assert.Null(rows[0].ClassOr(null));
+    }
+
+    [Fact]
+    public void Old_addon_a_saved_file_does_not_name_the_window()
+    {
+        // logged out (files saved), then another character or account logs in: the file still has the first one
+        var known = new WindowIdentities();
+        known.ObserveWrite(Oldest, "ACC-C");
+        var who = known.Resolve(OldAddon.Select(b => new IdentityAccount(b.Key, b.Value, [b.Value.Last!.Name])).ToList())[Oldest];
+        Assert.Equal("Caster", who.Character);
+        foreach (var picked in new[] { "", "ACC-L" })
+        {
+            var row = SquadRows.For([picked], [true], [who], OldAddon).Single();
+            Assert.True(row is { Character: null, NotMatched: false, OtherAccount: "" });
+            Assert.Equal(picked, row.Account);
+        }
+    }
+
+    [Fact]
+    public void Old_addon_an_empty_row_still_tells_who_played_last_on_its_account() =>
+        Assert.Equal("Leader", SquadRows.For(["ACC-L"], [false], [null], OldAddon).Single().Character?.Name);
+
+    [Fact]
+    public void Just_updated_addon_is_read_from_its_mark_before_its_first_save()
+    {
+        // the number is in no file yet; one window is on the new AddOn, the other still on the old one
+        var known = new WindowIdentities();
+        known.Observe(Oldest, Mark(33, "Caster", "WARLOCK", 3));
+        var who = known.Resolve(OldAddon.Select(b => new IdentityAccount(b.Key, b.Value, [b.Value.Last!.Name])).ToList())[Oldest];
+        var rows = SquadRows.For(SquadOrder, [true, true], [who, null], OldAddon);
+        Assert.Equal(["Caster", "-"], Names(rows));
+        Assert.False(rows[1].NotMatched);
     }
 }

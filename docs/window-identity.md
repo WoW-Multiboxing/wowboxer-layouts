@@ -56,7 +56,8 @@ wins and `Conflict` is set.
 | Window resized | the AddOn redraws; a stretched picture is read at 2, 3 or 4 pixels per cell, else at the next look |
 | Black bars (narrower than 5:4) | the left edge is searched from top to bottom |
 | Copied WTF folders (same number twice) | told apart by character folders or written files, else no account |
-| AddOn missing, too old, or its mark off | only the written files; else "not matched" and the user's own pick |
+| AddOn missing, or too old for the mark (no `window.id` in its file) | as before the marks: only the name, class and account set by hand; no name from its files on an open window, no "not matched" |
+| Mark turned off after it was used | the user's own pick, else the written files, else "not matched" |
 | Interface hidden (Alt-Z) | the mark stays (its frame has no parent) |
 
 ## Not checked yet (needs the AddOn in the real game)
